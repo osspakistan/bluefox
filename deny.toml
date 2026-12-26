@@ -1,0 +1,45 @@
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+# The shared document's CRDT (loro, crates/f-office-docs-collab) names heapless and postcard,
+# which name atomic-polyfill, unmaintained. No target of F-Office builds it: heapless takes it
+# only on targets without native atomics.
+ignore = [
+    { id = "RUSTSEC-2023-0089", reason = "atomic-polyfill comes through loro's heapless and postcard and is built for no target of F-Office" },
+]
+
+[licenses]
+version = 2
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "OFL-1.1",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+# The CRDT of the shared document (loro, crates/f-office-docs-collab) needs three crates outside
+# the permissive list, each allowed for that crate alone.
+exceptions = [
+    { allow = ["MPL-2.0"], crate = "imbl" },
+    { allow = ["MPL-2.0"], crate = "imbl-sized-chunks" },
+    { allow = ["BSL-1.0"], crate = "xxhash-rust" },
+]
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

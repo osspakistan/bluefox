@@ -1,0 +1,82 @@
+{
+  "name": "@f-office/docs",
+  "version": "0.15.0",
+  "description": "Drop-in F-Office Docs Web Component (<f-office-docs>) backed by the Rust f-office-docs session engine and @f-office/core WebAssembly module.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/viewer/worker.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f-hq/f-office.git",
+    "directory": "packages/docs"
+  },
+  "homepage": "https://f-office.org",
+  "bugs": "https://github.com/f-hq/f-office/issues",
+  "keywords": [
+    "docx",
+    "docs",
+    "word",
+    "editor",
+    "viewer",
+    "pdf",
+    "web-component",
+    "office"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./chrome": {
+      "types": "./dist/chrome.d.ts",
+      "default": "./dist/chrome.js"
+    },
+    "./backend": {
+      "types": "./dist/backend.d.ts",
+      "default": "./dist/backend.js"
+    },
+    "./worker": {
+      "types": "./dist/viewer/worker.d.ts",
+      "default": "./dist/viewer/worker.js"
+    },
+    "./dictionaries": "./dist/dictionaries.postcard"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "@f-office/core": "^0.15.0",
+    "@f-office/locales": "^0.15.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@compatifont/fonts": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@compatifont/fonts": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/smoke.mjs && node --test scripts/i18n.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

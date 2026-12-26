@@ -1,0 +1,8 @@
+packages:
+  - "locales"
+  - "core"
+  - "convert"
+  - "docs"
+  - "docs-react"
+  - "docs-editor"
+  - "app"
