@@ -53,6 +53,10 @@ If you changed a folder in `crates/`, also run `cargo test -p <crate>` from the 
 
 For a change you can see, add a screenshot to the pull request.
 
+## Releases
+
+Maintainers release by pushing a version tag. See [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Translations
 
 Text lives in `locales/<language>.json`. Keys starting with `reader.` are the ones on screen in Bluefox. To add a language, copy `en.json`, translate it, and add it to the list in `editor/src/language.rs`. A test checks that no language is missing a message.
