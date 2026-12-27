@@ -7,7 +7,7 @@ Thank you for helping. Bug reports, translations and code are all welcome.
 A local reader for reading and presenting documents. Please keep three things true:
 
 1. **It never changes a user's file.**
-2. **It stays private.** No account, tracking or uploading. The network is used only when someone asks to open a link.
+2. **It stays private.** No account, tracking or uploading. The network is used only to open a link someone asked for and to look for updates, which can be turned off.
 3. **It stays simple.** A new control has to earn its place. Editing features are out of scope.
 
 ## Reporting a bug

@@ -2,6 +2,14 @@
 
 All notable changes to Bluefox Reader are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-27
+
+### Added
+
+- Automatic updates: Bluefox checks when it starts, and the AppImage downloads the new version by itself. You can turn this off on Home.
+- The size, what is new, and a progress bar with **Cancel** while updating, then **Restart Bluefox**.
+- A bar after an update that opens what changed.
+
 ## [0.1.2] - 2026-12-27
 
 ### Changed

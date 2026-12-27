@@ -32,7 +32,7 @@ Bluefox was built for that moment. It treats DOCX like any other file you were s
 - **Compare side by side.** Put up to four documents in one tab.
 - **Read late without glare.** Pick White, Soft or Dark pages.
 - **Install one file.** Everything it needs is inside.
-- **Your documents stay on your computer.** There is no account and no tracking. Bluefox goes online only when you open a link or check for updates.
+- **Your documents stay on your computer.** There is no account and no tracking. Bluefox goes online when you open a link, and to check for updates as it starts. You can turn that off on Home.
 - **Use it in your language.** Bluefox speaks 18.
 
 ## What else is out there
@@ -67,7 +67,7 @@ Need to edit? Use an office suite. It is good at that.
 
 ## Update
 
-Press **Check for updates** on Home. AppImage updates itself in one click. For other downloads, install the new file over the old one. Steps for each are in [docs/UPDATING.md](docs/UPDATING.md).
+Bluefox checks for a new version when it starts. The AppImage downloads it by itself and asks you to restart. Other downloads show a bar with a **Download** button. Turn this off with **Automatic updates** on Home. Steps are in [docs/UPDATING.md](docs/UPDATING.md).
 
 ## Shortcuts
 

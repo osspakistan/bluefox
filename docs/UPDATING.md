@@ -1,12 +1,17 @@
 # Updating Bluefox Reader
 
-On **Home**, press **Check for updates**. Bluefox goes online only when you press it. The button also shows which version you have.
+Bluefox checks for a new version when it starts.
 
-Version 0.1.0 does not have this button: update it once by hand, using the steps below.
+- **AppImage:** it downloads the new version by itself. Press **Restart** when the bar appears, or just open Bluefox next time.
+- **Other downloads:** a bar offers **Download**, and you install the file as below.
+
+After an update, a bar offers **What's new**, which opens the release notes.
+
+To stop the check at start, press **Automatic updates** on **Home**. You can still press **Check for updates** there, and the button shows which version you have. Version 0.1.0 has no updater: update it once by hand.
 
 ## AppImage
 
-Press **Update now**. Bluefox downloads the new file, checks it against the release's checksum and puts it in place of the old one. Close Bluefox and open it again. Your app menu entry keeps working.
+With automatic updates off, press **Update now**. Bluefox downloads the new file, checks it against the release's checksum and puts it in place of the old one. Close Bluefox and open it again. Your app menu entry keeps working.
 
 By hand: download [the newest AppImage](https://github.com/osspakistan/bluefox/releases/latest/download/Bluefox-Reader-x86_64.AppImage), allow it to run as a program, and replace your old file.
 
