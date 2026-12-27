@@ -89,10 +89,15 @@ done
 exit $fail
 INSIDE
 
+# Set TARGETS to test only some, such as TARGETS="fedora:latest=rpm". The
+# containers have no graphics card, and the software renderer of Ubuntu 22.04
+# and Debian 12 draws nothing, so those two are not listed here: check them on
+# a machine with one.
+targets=${TARGETS:-"ubuntu:24.04=appimage ubuntu:26.04=appimage fedora:latest=appimage
+  archlinux:latest=appimage ubuntu:24.04=deb fedora:latest=rpm archlinux:latest=arch ubuntu:24.04=tar"}
+
 status=0
-for target in ubuntu:22.04=appimage ubuntu:24.04=appimage ubuntu:26.04=appimage debian:12=appimage \
-  fedora:latest=appimage archlinux:latest=appimage \
-  ubuntu:24.04=deb fedora:latest=rpm archlinux:latest=arch debian:12=tar; do
+for target in $targets; do
   image=${target%=*} kind=${target#*=}
   label="$(echo "$image" | tr ':/' '--')-$kind"
   echo "== $label"
