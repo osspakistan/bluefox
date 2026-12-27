@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds one self-contained AppImage: the reader and the programs it runs
+# Builds the downloads: an AppImage, .deb, .rpm, Arch package and .tar.gz. Each
+# is self-contained, holding the reader and the programs it runs
 # (pandoc, the Poppler tools and the clipboard tools) with their libraries.
 # Run on the oldest Ubuntu to be supported, with poppler-utils, xclip,
 # wl-clipboard, patchelf, curl and file installed.
@@ -98,5 +99,57 @@ curl -fsSL -o "$work/appimagetool" \
 chmod 755 "$work/appimagetool"
 name="Bluefox-Reader-x86_64.AppImage"
 ARCH=x86_64 "$work/appimagetool" --appimage-extract-and-run "$app" "$out/$name"
-(cd "$out" && sha256sum "$name" >SHA256SUMS.txt)
+
+# The other packages hold the same self-contained tree, under /opt.
+NFPM_VERSION=2.49.2
+NFPM_SHA256=494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+curl -fsSL -o "$work/nfpm.tar.gz" \
+  "https://github.com/goreleaser/nfpm/releases/download/v$NFPM_VERSION/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+echo "$NFPM_SHA256  $work/nfpm.tar.gz" | sha256sum -c - >/dev/null
+tar -C "$work" -xzf "$work/nfpm.tar.gz" nfpm
+
+# The command on PATH: it puts the bundled tools first for the reader alone.
+cat >"$work/bluefox-reader" <<'RUN'
+#!/bin/sh
+PATH="/opt/bluefox-reader/bin:$PATH" exec /opt/bluefox-reader/bin/bluefox-reader "$@"
+RUN
+chmod 755 "$work/bluefox-reader"
+
+cat >"$work/nfpm.yaml" <<YAML
+name: bluefox-reader
+arch: amd64
+platform: linux
+version: "$version"
+section: text
+maintainer: OSS Pakistan <https://github.com/osspakistan>
+description: Calm, private document reader for reading and presenting
+homepage: https://github.com/osspakistan/bluefox
+license: MIT
+contents:
+  - { src: $app/usr/bin, dst: /opt/bluefox-reader/bin, type: tree }
+  - { src: $app/usr/lib, dst: /opt/bluefox-reader/lib, type: tree }
+  - { src: $app/usr/share/licenses, dst: /opt/bluefox-reader/share/licenses, type: tree }
+  - { src: $work/bluefox-reader, dst: /usr/bin/bluefox-reader }
+  - { src: $here/bluefox-reader.desktop, dst: /usr/share/applications/bluefox-reader.desktop }
+  - { src: $editor/assets/bluefox-launcher.png, dst: /usr/share/pixmaps/bluefox-reader.png }
+overrides:
+  deb:
+    depends: [libvulkan1, mesa-vulkan-drivers, libx11-6, libxcb1, libwayland-client0, libfontconfig1, libfreetype6]
+  rpm:
+    depends: [vulkan-loader, mesa-vulkan-drivers, libX11, libxcb, libwayland-client, fontconfig, freetype]
+  archlinux:
+    depends: [vulkan-icd-loader, libx11, libxcb, wayland, fontconfig, freetype2]
+YAML
+"$work/nfpm" package -f "$work/nfpm.yaml" -p deb -t "$out/bluefox-reader.deb"
+"$work/nfpm" package -f "$work/nfpm.yaml" -p rpm -t "$out/bluefox-reader.rpm"
+"$work/nfpm" package -f "$work/nfpm.yaml" -p archlinux -t "$out/bluefox-reader.pkg.tar.zst"
+
+# A folder to unpack anywhere and run.
+mkdir -p "$work/tar/bluefox-reader"
+cp -a "$app/." "$work/tar/bluefox-reader/"
+mv "$work/tar/bluefox-reader/AppRun" "$work/tar/bluefox-reader/bluefox-reader"
+tar -C "$work/tar" --owner=0 --group=0 -czf "$out/bluefox-reader-linux-x86_64.tar.gz" bluefox-reader
+
+(cd "$out" && sha256sum "$name" bluefox-reader.deb bluefox-reader.rpm bluefox-reader.pkg.tar.zst \
+  bluefox-reader-linux-x86_64.tar.gz >SHA256SUMS.txt)
 ls -l "$out"
