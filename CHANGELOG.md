@@ -6,7 +6,7 @@ All notable changes to Bluefox Reader are recorded here. The format follows [Kee
 
 ### Changed
 
-- The **Add to app menu** button. An AppImage is now left for you to set up as you like.
+- Removed the **Add to app menu** button. An AppImage is now left for you to set up as you like.
 
 ## [0.1.1] - 2026-12-27
 
