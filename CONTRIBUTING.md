@@ -16,12 +16,29 @@ Open an issue with your Linux distribution, whether you use Wayland or X11, the 
 
 ## Building
 
-Install the packages listed in the [README](README.md#install), then:
+You only need these to work on the code. People who use Bluefox download one file and need none of them.
 
 ```sh
+sudo apt install pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev
+sudo apt install poppler-utils pandoc wl-clipboard xclip
 cd editor
 cargo run --locked -- path/to/document.docx
 ```
+
+The Rust version in `rust-toolchain.toml` is picked up automatically.
+
+To build the downloadable file, with Docker installed:
+
+```sh
+editor/packaging/bluefox/docker-appimage.sh dist 0.1.0
+```
+
+| Folder | Contents |
+| --- | --- |
+| `editor/` | The desktop app |
+| `crates/` | The document engine that lays out and draws pages |
+| `locales/` | Translations |
+| `assets/` | Logo files |
 
 ## Before a pull request
 
