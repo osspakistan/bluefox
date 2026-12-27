@@ -283,7 +283,7 @@ impl Workspace {
             .border_color(palette.border.hsla())
             .child(
                 Button::new("home-language")
-                    .label(format!("🌐 {}: {own_name}", say(M::ReaderLanguage)))
+                    .label(format!("{}: {own_name}", say(M::ReaderLanguage)))
                     .ghost()
                     .on_click(cx.listener(|space, _, _, cx| {
                         space.home_languages = !space.home_languages;
