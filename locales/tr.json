@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} dk önce",
   "reader.hoursAgo": "{count} sa önce",
   "reader.yesterday": "Dün",
-  "reader.daysAgo": "{count} gün önce"
+  "reader.daysAgo": "{count} gün önce",
+  "reader.addToMenu": "Uygulama menüsüne ekle",
+  "reader.removeFromMenu": "Uygulama menüsünden kaldır"
 }

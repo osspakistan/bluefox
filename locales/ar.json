@@ -742,5 +742,7 @@
   "reader.minutesAgo": "قبل {count} دقيقة",
   "reader.hoursAgo": "قبل {count} ساعة",
   "reader.yesterday": "أمس",
-  "reader.daysAgo": "قبل {count} يوم"
+  "reader.daysAgo": "قبل {count} يوم",
+  "reader.addToMenu": "إضافة إلى قائمة التطبيقات",
+  "reader.removeFromMenu": "إزالة من قائمة التطبيقات"
 }

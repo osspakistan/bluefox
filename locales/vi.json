@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} phút trước",
   "reader.hoursAgo": "{count} giờ trước",
   "reader.yesterday": "Hôm qua",
-  "reader.daysAgo": "{count} ngày trước"
+  "reader.daysAgo": "{count} ngày trước",
+  "reader.addToMenu": "Thêm vào menu ứng dụng",
+  "reader.removeFromMenu": "Xóa khỏi menu ứng dụng"
 }

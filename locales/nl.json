@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} min geleden",
   "reader.hoursAgo": "{count} u geleden",
   "reader.yesterday": "Gisteren",
-  "reader.daysAgo": "{count} dagen geleden"
+  "reader.daysAgo": "{count} dagen geleden",
+  "reader.addToMenu": "Toevoegen aan app-menu",
+  "reader.removeFromMenu": "Verwijderen uit app-menu"
 }

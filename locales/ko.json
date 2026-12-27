@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count}분 전",
   "reader.hoursAgo": "{count}시간 전",
   "reader.yesterday": "어제",
-  "reader.daysAgo": "{count}일 전"
+  "reader.daysAgo": "{count}일 전",
+  "reader.addToMenu": "앱 메뉴에 추가",
+  "reader.removeFromMenu": "앱 메뉴에서 제거"
 }

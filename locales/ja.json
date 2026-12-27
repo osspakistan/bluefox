@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} 分前",
   "reader.hoursAgo": "{count} 時間前",
   "reader.yesterday": "昨日",
-  "reader.daysAgo": "{count} 日前"
+  "reader.daysAgo": "{count} 日前",
+  "reader.addToMenu": "アプリメニューに追加",
+  "reader.removeFromMenu": "アプリメニューから削除"
 }

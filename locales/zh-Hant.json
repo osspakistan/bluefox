@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} 分鐘前",
   "reader.hoursAgo": "{count} 小時前",
   "reader.yesterday": "昨天",
-  "reader.daysAgo": "{count} 天前"
+  "reader.daysAgo": "{count} 天前",
+  "reader.addToMenu": "新增到應用程式選單",
+  "reader.removeFromMenu": "從應用程式選單移除"
 }

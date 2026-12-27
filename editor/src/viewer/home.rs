@@ -15,6 +15,7 @@ use gpui_component::{
 use super::bluefox_mark;
 use super::footer::BAR_HEIGHT;
 use super::workspace::Workspace;
+use crate::app_menu;
 use crate::i18n::{Arg, MessageKey as M};
 use crate::language::{self, say, say_with};
 use crate::theme::{self, ChromeTheme};
@@ -291,6 +292,20 @@ impl Workspace {
                     })),
             )
             .children(choices)
+            .children(app_menu::appimage().map(|program| {
+                let added = app_menu::added(&program);
+                Button::new("home-app-menu")
+                    .label(say(if added {
+                        M::ReaderRemoveFromMenu
+                    } else {
+                        M::ReaderAddToMenu
+                    }))
+                    .ghost()
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        app_menu::set(&program, !added);
+                        cx.notify();
+                    }))
+            }))
     }
 
     pub(super) fn home_screen(&self, cx: &mut Context<Self>) -> impl IntoElement {

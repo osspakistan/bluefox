@@ -742,5 +742,7 @@
   "reader.minutesAgo": "há {count} min",
   "reader.hoursAgo": "há {count} h",
   "reader.yesterday": "Ontem",
-  "reader.daysAgo": "há {count} dias"
+  "reader.daysAgo": "há {count} dias",
+  "reader.addToMenu": "Adicionar ao menu de aplicativos",
+  "reader.removeFromMenu": "Remover do menu de aplicativos"
 }

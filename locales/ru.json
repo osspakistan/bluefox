@@ -742,5 +742,7 @@
   "reader.minutesAgo": "{count} мин назад",
   "reader.hoursAgo": "{count} ч назад",
   "reader.yesterday": "Вчера",
-  "reader.daysAgo": "{count} дн. назад"
+  "reader.daysAgo": "{count} дн. назад",
+  "reader.addToMenu": "Добавить в меню приложений",
+  "reader.removeFromMenu": "Убрать из меню приложений"
 }
