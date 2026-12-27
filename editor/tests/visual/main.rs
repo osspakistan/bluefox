@@ -64,7 +64,13 @@ fn scenes_match_their_golden_images() {
     let mut painter = Painter::new();
     let mut tiles = Vec::new();
     let mut failures = Vec::new();
+    // Scenes that draw with the computer's own fonts, and so look different on a
+    // computer with other fonts, are named here where they cannot be compared.
+    let skipped = std::env::var("BLUEFOX_SKIP_SCENES").unwrap_or_default();
     for scene in scenes::all() {
+        if skipped.split(',').any(|name| name == scene.name) {
+            continue;
+        }
         let picture = painter.scene(&scene);
         picture
             .save(pictures.join(format!("{}.png", scene.name)))
