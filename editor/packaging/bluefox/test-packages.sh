@@ -42,8 +42,10 @@ case $kind in
   *)
     case $kind in
       deb) apt-get install -y -qq --no-install-recommends /packages/bluefox-reader.deb >/dev/null ;;
-      rpm) dnf install -y -q /packages/bluefox-reader.rpm >/dev/null ;;
-      arch) pacman -U --noconfirm --quiet /packages/bluefox-reader.pkg.tar.zst >/dev/null ;;
+      # Mirrors sometimes fail; the package's own needs are fetched again.
+      rpm) dnf install -y -q --setopt=install_weak_deps=False /packages/bluefox-reader.rpm >/dev/null ||
+        dnf install -y -q --setopt=install_weak_deps=False /packages/bluefox-reader.rpm >/dev/null ;;
+      arch) pacman -U --noconfirm /packages/bluefox-reader.pkg.tar.zst >/dev/null ;;
     esac
     run=bluefox-reader tools=/opt/bluefox-reader/bin ;;
 esac
