@@ -20,13 +20,13 @@ if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
   apt-get install -y -qq --no-install-recommends xvfb xauth imagemagick mesa-vulkan-drivers libvulkan1 \
-    fontconfig fonts-dejavu-core libx11-6 libx11-xcb1 libxcb1 libwayland-client0 >/dev/null
+    fontconfig fonts-dejavu-core libx11-6 libx11-xcb1 libxcb1 libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 >/dev/null
 elif command -v dnf >/dev/null; then
   dnf install -y -q --disablerepo='*openh264*' xorg-x11-server-Xvfb ImageMagick mesa-vulkan-drivers vulkan-loader fontconfig \
-    dejavu-sans-fonts libX11 libX11-xcb libxcb libwayland-client >/dev/null
+    dejavu-sans-fonts libX11 libX11-xcb libxcb libwayland-client libxkbcommon libxkbcommon-x11 >/dev/null
 else
   pacman -Syu --noconfirm --quiet xorg-server-xvfb imagemagick vulkan-swrast vulkan-icd-loader \
-    fontconfig ttf-dejavu libx11 libxcb wayland >/dev/null
+    fontconfig ttf-dejavu libx11 libxcb wayland libxkbcommon libxkbcommon-x11 >/dev/null
 fi
 ! command -v pandoc && ! command -v pdftoppm || { echo "FAIL the system already has the tools"; exit 1; }
 

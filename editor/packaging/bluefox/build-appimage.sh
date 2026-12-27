@@ -42,8 +42,9 @@ for tool in $tools; do
 done
 
 # Libraries that must come from the computer the app runs on: the C library,
-# the graphics stack, and the parts that read the computer's font settings.
-host='^(ld-linux|libc|libm|libdl|libpthread|librt|libresolv|libgcc_s|libstdc\+\+|libfontconfig|libfreetype|libexpat|libz|libvulkan|libwayland-[a-z]+|libX11|libX11-xcb|libxcb|libGL[A-Za-z]*|libEGL|libdrm)\.so'
+# the graphics stack, and the parts that read the computer's font and keyboard
+# settings. An older keyboard library cannot read a newer system's layouts.
+host='^(ld-linux|libc|libm|libdl|libpthread|librt|libresolv|libgcc_s|libstdc\+\+|libfontconfig|libfreetype|libexpat|libz|libvulkan|libwayland-[a-z]+|libxkbcommon|libxkbcommon-x11|libX11|libX11-xcb|libxcb|libGL[A-Za-z]*|libEGL|libdrm)\.so'
 
 # Copies what the tools, and the reader's keyboard handling, link against.
 for program in "$app/usr/bin/bluefox-reader" "$app/usr/bin/pdfinfo" "$app/usr/bin/pdftoppm" \
@@ -134,11 +135,11 @@ contents:
   - { src: $editor/assets/bluefox-launcher.png, dst: /usr/share/pixmaps/bluefox-reader.png }
 overrides:
   deb:
-    depends: [libvulkan1, mesa-vulkan-drivers, libx11-6, libxcb1, libwayland-client0, libfontconfig1, libfreetype6]
+    depends: [libvulkan1, mesa-vulkan-drivers, libx11-6, libxcb1, libwayland-client0, libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0]
   rpm:
-    depends: [vulkan-loader, mesa-vulkan-drivers, libX11, libxcb, libwayland-client, fontconfig, freetype]
+    depends: [vulkan-loader, mesa-vulkan-drivers, libX11, libxcb, libwayland-client, fontconfig, freetype, libxkbcommon, libxkbcommon-x11]
   archlinux:
-    depends: [vulkan-icd-loader, libx11, libxcb, wayland, fontconfig, freetype2]
+    depends: [vulkan-icd-loader, libx11, libxcb, wayland, fontconfig, freetype2, libxkbcommon, libxkbcommon-x11]
 YAML
 "$work/nfpm" package -f "$work/nfpm.yaml" -p deb -t "$out/bluefox-reader.deb"
 "$work/nfpm" package -f "$work/nfpm.yaml" -p rpm -t "$out/bluefox-reader.rpm"
