@@ -53,7 +53,7 @@ That is all. Everything Bluefox needs is inside that one file.
 - To hide something sensitive, use **Solid**, not Blur.
 - Finding a word in a PDF takes you to the page but does not highlight it yet.
 - In a virtual machine without graphics acceleration, Ubuntu 22.04 and Debian 12 may show a blank window.
-- macOS and Windows are not available yet.
+- Bluefox is made for Linux. There are no macOS or Windows versions, and none are planned.
 
 ## Shortcuts
 
