@@ -30,7 +30,7 @@ install -m755 "$binary" "$app/usr/bin/bluefox-reader"
 strip "$app/usr/bin/bluefox-reader"
 
 # Pandoc's own release is one static program with its data built in.
-curl -fsSL -o "$work/pandoc.tar.gz" \
+curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$work/pandoc.tar.gz" \
   "https://github.com/jgm/pandoc/releases/download/$PANDOC_VERSION/pandoc-$PANDOC_VERSION-linux-amd64.tar.gz"
 echo "$PANDOC_SHA256  $work/pandoc.tar.gz" | sha256sum -c - >/dev/null
 tar -C "$work" -xzf "$work/pandoc.tar.gz"
@@ -82,7 +82,7 @@ done | cut -d: -f1 | sort -u | while read -r package; do
 done | sort -u >>"$app/usr/share/licenses/SOURCES.txt"
 cp "$editor/../LICENSE" "$editor/../NOTICE" "$app/usr/share/licenses/"
 cp "$work/pandoc-$PANDOC_VERSION/share/doc/pandoc/COPYRIGHT" "$app/usr/share/licenses/pandoc.txt" 2>/dev/null ||
-  curl -fsSL -o "$app/usr/share/licenses/pandoc.txt" "https://raw.githubusercontent.com/jgm/pandoc/$PANDOC_VERSION/COPYRIGHT"
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$app/usr/share/licenses/pandoc.txt" "https://raw.githubusercontent.com/jgm/pandoc/$PANDOC_VERSION/COPYRIGHT"
 
 install -m644 "$here/bluefox-reader.desktop" "$app/bluefox-reader.desktop"
 "$here/install-icons.sh" "$app/usr"
@@ -97,7 +97,7 @@ exec "$here/usr/bin/bluefox-reader" "$@"
 RUN
 chmod 755 "$app/AppRun"
 
-curl -fsSL -o "$work/appimagetool" \
+curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$work/appimagetool" \
   https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 chmod 755 "$work/appimagetool"
 name="Bluefox-Reader-x86_64.AppImage"
@@ -106,7 +106,7 @@ ARCH=x86_64 "$work/appimagetool" --appimage-extract-and-run "$app" "$out/$name"
 # The other packages hold the same self-contained tree, under /opt.
 NFPM_VERSION=2.49.2
 NFPM_SHA256=494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
-curl -fsSL -o "$work/nfpm.tar.gz" \
+curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$work/nfpm.tar.gz" \
   "https://github.com/goreleaser/nfpm/releases/download/v$NFPM_VERSION/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
 echo "$NFPM_SHA256  $work/nfpm.tar.gz" | sha256sum -c - >/dev/null
 tar -C "$work" -xzf "$work/nfpm.tar.gz" nfpm
