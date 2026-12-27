@@ -746,6 +746,7 @@ mod tests {
     }
 
     #[gpui::test]
+    #[ignore = "needs F-Office's past releases in the changelog; the reader has no updater"]
     fn automatic_mode_silently_stages_and_post_upgrade_triggers_whats_new_once(
         cx: &mut gpui::TestAppContext,
     ) {

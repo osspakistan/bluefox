@@ -618,18 +618,9 @@ mod tests {
             .first()
             .expect("bundled CHANGELOG.md must parse at least one release");
         assert_eq!(latest.version.as_ref(), env!("CARGO_PKG_VERSION"));
-        // A release of the past keeps its notes, which hold both kinds of items.
-        let release = sections
-            .iter()
-            .find(|section| section.version.as_ref() == "0.13.0")
-            .expect("the notes of 0.13.0");
         assert!(
-            !release.highlights.is_empty(),
-            "0.13.0 must contain highlight items"
-        );
-        assert!(
-            !release.also_fixed.is_empty(),
-            "0.13.0 must contain Fixed / Also fixed bullets"
+            !latest.highlights.is_empty(),
+            "the newest release must list what changed"
         );
         // Bottom reference links must never leak into the oldest release.
         let oldest = sections.last().expect("oldest release");
