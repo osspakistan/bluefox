@@ -744,5 +744,15 @@
   "reader.yesterday": "昨天",
   "reader.daysAgo": "{count} 天前",
   "reader.addToMenu": "新增到應用程式選單",
-  "reader.removeFromMenu": "從應用程式選單移除"
+  "reader.removeFromMenu": "從應用程式選單移除",
+  "reader.checkUpdates": "檢查更新",
+  "reader.checkingUpdates": "正在檢查…",
+  "reader.upToDate": "Bluefox 已是最新版本。",
+  "reader.updateAvailable": "有新版本 {version}。",
+  "reader.updateNow": "立即更新",
+  "reader.downloadUpdate": "下載",
+  "reader.downloadingUpdate": "正在下載…",
+  "reader.updated": "已更新。請關閉 Bluefox 後重新開啟。",
+  "reader.updateFailed": "更新失敗：{error}",
+  "reader.installWith": "然後用以下指令安裝：{command}"
 }

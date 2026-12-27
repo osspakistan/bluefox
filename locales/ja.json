@@ -744,5 +744,15 @@
   "reader.yesterday": "昨日",
   "reader.daysAgo": "{count} 日前",
   "reader.addToMenu": "アプリメニューに追加",
-  "reader.removeFromMenu": "アプリメニューから削除"
+  "reader.removeFromMenu": "アプリメニューから削除",
+  "reader.checkUpdates": "更新を確認",
+  "reader.checkingUpdates": "確認中…",
+  "reader.upToDate": "Bluefox は最新です。",
+  "reader.updateAvailable": "バージョン {version} があります。",
+  "reader.updateNow": "今すぐ更新",
+  "reader.downloadUpdate": "ダウンロード",
+  "reader.downloadingUpdate": "ダウンロード中…",
+  "reader.updated": "更新しました。Bluefox を閉じて開き直してください。",
+  "reader.updateFailed": "更新できませんでした：{error}",
+  "reader.installWith": "次のコマンドでインストール：{command}"
 }

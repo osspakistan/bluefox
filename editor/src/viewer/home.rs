@@ -306,6 +306,7 @@ impl Workspace {
                         cx.notify();
                     }))
             }))
+            .child(self.home_update(cx))
     }
 
     pub(super) fn home_screen(&self, cx: &mut Context<Self>) -> impl IntoElement {

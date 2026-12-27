@@ -744,5 +744,15 @@
   "reader.yesterday": "Kemarin",
   "reader.daysAgo": "{count} hari lalu",
   "reader.addToMenu": "Tambahkan ke menu aplikasi",
-  "reader.removeFromMenu": "Hapus dari menu aplikasi"
+  "reader.removeFromMenu": "Hapus dari menu aplikasi",
+  "reader.checkUpdates": "Periksa pembaruan",
+  "reader.checkingUpdates": "Memeriksa…",
+  "reader.upToDate": "Bluefox sudah terbaru.",
+  "reader.updateAvailable": "Versi {version} tersedia.",
+  "reader.updateNow": "Perbarui sekarang",
+  "reader.downloadUpdate": "Unduh",
+  "reader.downloadingUpdate": "Mengunduh…",
+  "reader.updated": "Diperbarui. Tutup Bluefox lalu buka lagi.",
+  "reader.updateFailed": "Gagal memperbarui: {error}",
+  "reader.installWith": "Lalu pasang dengan: {command}"
 }

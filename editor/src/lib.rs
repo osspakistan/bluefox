@@ -445,3 +445,5 @@ mod app_menu;
 mod presentation;
 #[cfg(not(target_family = "wasm"))]
 mod presentation_overlay;
+#[cfg(not(target_family = "wasm"))]
+mod updates;

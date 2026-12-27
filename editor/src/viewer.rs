@@ -33,6 +33,7 @@ use crate::view::EditorView;
 mod footer;
 mod home;
 mod pdf;
+mod update;
 mod workspace;
 
 use footer::FooterMenu;

@@ -744,5 +744,15 @@
   "reader.yesterday": "Вчера",
   "reader.daysAgo": "{count} дн. назад",
   "reader.addToMenu": "Добавить в меню приложений",
-  "reader.removeFromMenu": "Убрать из меню приложений"
+  "reader.removeFromMenu": "Убрать из меню приложений",
+  "reader.checkUpdates": "Проверить обновления",
+  "reader.checkingUpdates": "Проверка…",
+  "reader.upToDate": "У вас последняя версия Bluefox.",
+  "reader.updateAvailable": "Доступна версия {version}.",
+  "reader.updateNow": "Обновить",
+  "reader.downloadUpdate": "Скачать",
+  "reader.downloadingUpdate": "Загрузка…",
+  "reader.updated": "Обновлено. Закройте Bluefox и откройте снова.",
+  "reader.updateFailed": "Не удалось обновить: {error}",
+  "reader.installWith": "Затем установите командой: {command}"
 }

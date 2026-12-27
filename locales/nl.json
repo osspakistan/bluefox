@@ -744,5 +744,15 @@
   "reader.yesterday": "Gisteren",
   "reader.daysAgo": "{count} dagen geleden",
   "reader.addToMenu": "Toevoegen aan app-menu",
-  "reader.removeFromMenu": "Verwijderen uit app-menu"
+  "reader.removeFromMenu": "Verwijderen uit app-menu",
+  "reader.checkUpdates": "Controleren op updates",
+  "reader.checkingUpdates": "Controleren…",
+  "reader.upToDate": "Bluefox is up-to-date.",
+  "reader.updateAvailable": "Versie {version} is beschikbaar.",
+  "reader.updateNow": "Nu bijwerken",
+  "reader.downloadUpdate": "Downloaden",
+  "reader.downloadingUpdate": "Downloaden…",
+  "reader.updated": "Bijgewerkt. Sluit Bluefox en open het opnieuw.",
+  "reader.updateFailed": "Bijwerken mislukt: {error}",
+  "reader.installWith": "Installeer daarna met: {command}"
 }

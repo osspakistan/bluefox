@@ -744,5 +744,15 @@
   "reader.yesterday": "Gestern",
   "reader.daysAgo": "vor {count} Tagen",
   "reader.addToMenu": "Zum App-Menü hinzufügen",
-  "reader.removeFromMenu": "Aus dem App-Menü entfernen"
+  "reader.removeFromMenu": "Aus dem App-Menü entfernen",
+  "reader.checkUpdates": "Nach Updates suchen",
+  "reader.checkingUpdates": "Suche läuft…",
+  "reader.upToDate": "Bluefox ist aktuell.",
+  "reader.updateAvailable": "Version {version} ist verfügbar.",
+  "reader.updateNow": "Jetzt aktualisieren",
+  "reader.downloadUpdate": "Herunterladen",
+  "reader.downloadingUpdate": "Wird heruntergeladen…",
+  "reader.updated": "Aktualisiert. Bluefox schließen und erneut öffnen.",
+  "reader.updateFailed": "Aktualisierung fehlgeschlagen: {error}",
+  "reader.installWith": "Dann installieren mit: {command}"
 }

@@ -744,5 +744,15 @@
   "reader.yesterday": "어제",
   "reader.daysAgo": "{count}일 전",
   "reader.addToMenu": "앱 메뉴에 추가",
-  "reader.removeFromMenu": "앱 메뉴에서 제거"
+  "reader.removeFromMenu": "앱 메뉴에서 제거",
+  "reader.checkUpdates": "업데이트 확인",
+  "reader.checkingUpdates": "확인 중…",
+  "reader.upToDate": "Bluefox는 최신 버전입니다.",
+  "reader.updateAvailable": "{version} 버전이 있습니다.",
+  "reader.updateNow": "지금 업데이트",
+  "reader.downloadUpdate": "다운로드",
+  "reader.downloadingUpdate": "다운로드 중…",
+  "reader.updated": "업데이트했습니다. Bluefox를 닫고 다시 여세요.",
+  "reader.updateFailed": "업데이트하지 못했습니다: {error}",
+  "reader.installWith": "그런 다음 설치: {command}"
 }
