@@ -5,7 +5,7 @@ A release is made by pushing a version tag. GitHub does the rest.
 ## Steps
 
 1. **Choose the version.** Follow [Semantic Versioning](https://semver.org): `0.1.1` for fixes, `0.2.0` for new features.
-2. **Set it** in `editor/Cargo.toml`, then run `cargo check` in `editor/` so `Cargo.lock` follows.
+2. **Set it** in `editor/Cargo.toml`, then run `cargo check` in `editor/` so `Cargo.lock` follows. Add the version to the `<releases>` list in `editor/packaging/bluefox/bluefox-reader.appdata.xml`.
 3. **Write the changelog.** In `CHANGELOG.md`, add `## [x.y.z] - YYYY-MM-DD` with what changed, in words a user understands. It becomes the release notes.
 4. **Commit and push** to `main`, and wait for CI to pass.
 5. **Tag and push:**
