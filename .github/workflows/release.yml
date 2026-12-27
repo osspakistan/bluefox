@@ -1,22 +1,26 @@
 name: Release
 
+# Push a tag such as v0.1.0 to build every download, test each on clean systems
+# and prepare a draft release. "Run workflow" does the same without a release.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   linux:
-    # The oldest supported system, so the file also runs on newer ones.
+    # The oldest supported system, so the files also run on newer ones.
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Check the tag matches the app version
+      - name: Read the app version and check it matches the tag
         run: |
           version=$(sed -n '/^name = "bluefox-editor"/,/^\[/ s/^version = "\(.*\)"/\1/p' editor/Cargo.toml)
-          test "v$version" = "$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
           echo "VERSION=$version" >>"$GITHUB_ENV"
       - name: Install native dependencies
         run: |
@@ -30,11 +34,28 @@ jobs:
         run: cargo build --release --locked --bin bluefox-reader
       - name: Package
         run: editor/packaging/bluefox/build-appimage.sh editor/target/release/bluefox-reader dist "$VERSION"
+      - name: Install and open documents on clean systems
+        run: editor/packaging/bluefox/test-packages.sh dist editor/packaging/bluefox/samples test-results
+        env:
+          CPUS: '4'
+      - name: Keep the test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: test-results/*.png
+      - name: Keep the downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloads
+          path: dist/*
       - name: Release notes from the changelog
+        if: github.ref_type == 'tag'
         run: |
           awk -v ver="$VERSION" 'index($0, "## [" ver "]") == 1 { on = 1; next } on && /^## / { exit } on' CHANGELOG.md >notes.md
       # A draft, so the notes and files can be checked before anyone sees them.
       - uses: softprops/action-gh-release@v2
+        if: github.ref_type == 'tag'
         with:
           draft: true
           body_path: notes.md
