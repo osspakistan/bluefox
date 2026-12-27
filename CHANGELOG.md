@@ -4,7 +4,7 @@ All notable changes to Bluefox Reader are recorded here. The format follows [Kee
 
 ## [0.1.0] - 2026-12-27
 
-First version of Bluefox Reader, built on the F-Office document engine.
+First version of Bluefox Reader, built on F-Office document engine.
 
 ### Added
 
