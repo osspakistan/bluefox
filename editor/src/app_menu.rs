@@ -47,11 +47,13 @@ fn exec_argument(program: &str) -> String {
     quoted
 }
 
-fn entry(program: &str) -> String {
+fn entry(program: &str, icon: &str) -> String {
     DESKTOP
         .lines()
         .map(|line| {
-            if line.starts_with("Exec=") {
+            if line.starts_with("Icon=") {
+                format!("Icon={icon}\n")
+            } else if line.starts_with("Exec=") {
                 format!("Exec={} %f\n", exec_argument(program))
             } else {
                 format!("{line}\n")
@@ -63,17 +65,16 @@ fn entry(program: &str) -> String {
 /// Whether the menu has an entry that starts this file.
 pub(crate) fn added(program: &Path) -> bool {
     data_home().is_some_and(|data| {
-        std::fs::read_to_string(files(&data).0)
-            .is_ok_and(|text| text == entry(&program.to_string_lossy()))
+        let (desktop, icon) = files(&data);
+        std::fs::read_to_string(desktop)
+            .is_ok_and(|text| text == entry(&program.to_string_lossy(), &icon.to_string_lossy()))
     })
 }
 
 fn add_to(data: &Path, program: &Path) -> std::io::Result<()> {
     let (desktop, icon) = files(data);
-    for (path, content) in [
-        (desktop, entry(&program.to_string_lossy())),
-        (icon, ICON.to_owned()),
-    ] {
+    let text = entry(&program.to_string_lossy(), &icon.to_string_lossy());
+    for (path, content) in [(desktop, text), (icon, ICON.to_owned())] {
         if let Some(folder) = path.parent() {
             std::fs::create_dir_all(folder)?;
         }
@@ -112,9 +113,9 @@ mod tests {
 
     #[test]
     fn the_entry_quotes_the_file_it_starts() {
-        let text = entry("/home/a b/Blue$fox 100%.AppImage");
+        let text = entry("/home/a b/Blue$fox 100%.AppImage", "/home/a b/fox.svg");
         assert!(text.contains("\nExec=\"/home/a b/Blue\\\\$fox 100%%.AppImage\" %f\n"));
-        assert!(text.contains("\nIcon=bluefox-reader\n"));
+        assert!(text.contains("\nIcon=/home/a b/fox.svg\n"));
     }
 
     #[test]
