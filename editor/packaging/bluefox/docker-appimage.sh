@@ -12,7 +12,7 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/../../.." && pwd)
 mkdir -p "$1"
 out=$(CDPATH='' cd -- "$1" && pwd)
 
-docker run --rm --cpus="${CPUS:-4}" \
+docker run --rm --cpus="${CPUS:-2}" \
   -v "$root:/src:ro" -v "$out:/out" \
   -v bluefox-cargo:/root/.cargo -v bluefox-rustup:/root/.rustup -v bluefox-target:/target \
   -e VERSION="$2" -e OWNER="$(id -u):$(id -g)" \

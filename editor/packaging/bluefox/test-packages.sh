@@ -85,7 +85,7 @@ for target in ubuntu:22.04=appimage ubuntu:24.04=appimage ubuntu:26.04=appimage 
   image=${target%=*} kind=${target#*=}
   label="$(echo "$image" | tr ':/' '--')-$kind"
   echo "== $label"
-  docker run --rm --name "bluefox-test-$label" --memory 4g --cpus="${CPUS:-4}" \
+  docker run --rm --name "bluefox-test-$label" --memory 4g --cpus="${CPUS:-2}" \
     -v "$packages:/packages:ro" -v "$samples:/samples:ro" -v "$results:/results" \
     "$image" sh /results/inside.sh "$kind" "$label" 2>&1 | grep -E "^(ok|FAIL)|error" || status=1
 done
