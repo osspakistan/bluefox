@@ -512,25 +512,6 @@ name = "bluefox-warnings"
 version = "0.15.0"
 
 [[package]]
-name = "bluefox-wasm"
-version = "0.15.0"
-dependencies = [
- "bluefox",
- "bluefox-cli",
- "bluefox-doc",
- "bluefox-docs",
- "bluefox-docs-collab",
- "bluefox-docx",
- "bluefox-fonts",
- "bluefox-paint",
- "bluefox-raster",
- "js-sys",
- "serde",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "bluefox-xml"
 version = "0.15.0"
 dependencies = [

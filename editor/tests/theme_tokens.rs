@@ -1,9 +1,9 @@
 //! Verifies that `editor/src/theme.rs` light and dark palettes stay byte-for-byte in sync with
-//! the canonical viewer design tokens in `packages/docs-react/src/tokens.css`.
+//! the canonical viewer design tokens in `theme_tokens.css`.
 
 use bluefox_editor::theme::{DARK, LIGHT, Palette, Token};
 
-const TOKENS_CSS: &str = include_str!("../../packages/docs-react/src/tokens.css");
+const TOKENS_CSS: &str = include_str!("theme_tokens.css");
 
 fn parse_hex(hex: &str) -> u32 {
     let hex = hex.trim().trim_start_matches('#');

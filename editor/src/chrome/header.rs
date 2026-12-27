@@ -37,7 +37,7 @@ use crate::i18n::{Arg, Catalog, MessageKey, t, t_fmt};
 use crate::theme::{ChromeTheme, size};
 
 /// The Bluefox mark of bluefox.invalid's header, the one file that its pages and this header draw.
-const MARK_SVG: &str = include_str!("../../../packages/docs-react/src/assets/mark.svg");
+const MARK_SVG: &str = include_str!("../../../assets/logo/mark.svg");
 
 /// The size that the mark's file names: 512 units of its square.
 const MARK_FILE_SIZE: &str = r#"width="512" height="512""#;
