@@ -2,10 +2,10 @@
 
 ## Reporting a vulnerability
 
-If you discover a security issue in Bluefox (for example, a crash, denial-of-service, or memory-exhaustion bug triggered by untrusted DOCX, image, font, or metafile input), please report it privately using GitHub Security Advisories on this repository rather than opening a public issue.
+Please report security problems privately, using **Security → Report a vulnerability** on this repository, not in a public issue.
 
-Do not attach confidential documents unless strictly necessary; minimal synthetic reproducers are strongly preferred.
+Bluefox opens files from other people, so crashes, hangs, memory exhaustion or anything run or fetched because a document was opened are all worth reporting. A small made-up file that reproduces the problem helps most. Do not send confidential documents.
 
 ## Supported versions
 
-Security fixes are released on the latest `0.y.z` minor line.
+Fixes are released for the newest version only.

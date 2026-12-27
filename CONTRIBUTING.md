@@ -1,33 +1,47 @@
-# Contributing to Bluefox
+# Contributing to Bluefox Reader
 
-Thank you for contributing to Bluefox!
+Thank you for helping. Bug reports, translations and code are all welcome.
 
-## Reporting bugs and Word layout mismatches
+## What Bluefox is
 
-- **Layout or page-break mismatch against Microsoft Word:** run a [Fidelity Check](https://github.com/osspakistan/bluefox) (drop the `.docx` on `github.com/osspakistan/bluefox`, use **Compare with Word…** in `@bluefox/docs-react`, or run `bluefox report <file> --access public-link --wait`) and paste the resulting check URL in your issue. Fidelity Check compares your pages against Microsoft Word, deletes uploaded files after 30 days by default (with instant erase), and never exposes the `.docx` file to other viewers.
-- **Do not attach private, confidential, or third-party copyrighted documents** directly to GitHub issues or pull requests. For non-layout bugs or test cases, attach a small, hand-written synthetic DOCX file.
+A local reader for reading and presenting documents. Please keep three things true:
 
-## Development checks
+1. **It never changes a user's file.**
+2. **It stays private.** No account, tracking or uploading. The network is used only when someone asks to open a link.
+3. **It stays simple.** A new control has to earn its place. Editing features are out of scope.
 
-Before opening a pull request:
+## Reporting a bug
+
+Open an issue with your Linux distribution, whether you use Wayland or X11, the steps, and what you expected. **Never attach a private document.** Make a small sample that shows the same problem.
+
+## Building
+
+Install the packages listed in the [README](README.md#install), then:
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cd editor
+cargo run --locked -- path/to/document.docx
 ```
 
-For JavaScript/TypeScript changes under `packages/core/` or `packages/docs/`:
+## Before a pull request
 
 ```sh
-node packages/core/scripts/build.mjs
-node packages/core/scripts/smoke.mjs
-node packages/docs/scripts/build.mjs
-node packages/docs/scripts/smoke.mjs
+cargo fmt --all --check                 # engine
+cd editor
+cargo fmt --check                       # app
+cargo test --locked                     # app tests
 ```
 
-## Commits, changelog & licensing
+If you changed a folder in `crates/`, also run `cargo test -p <crate>` from the repository root.
 
-- Add a short user-facing bullet under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) for notable features, fixes, or breaking changes.
-- Use [Conventional Commits](https://www.conventionalcommits.org/) and sign off commits with `git commit -s` (Developer Certificate of Origin).
-- Unless explicitly stated otherwise, any contribution intentionally submitted for inclusion in Bluefox is licensed under the MIT License (`MIT`), without additional terms or conditions.
+For a change you can see, add a screenshot to the pull request.
+
+## Translations
+
+Text lives in `locales/<language>.json`. Keys starting with `reader.` are the ones on screen in Bluefox. To add a language, copy `en.json`, translate it, and add it to the list in `editor/src/language.rs`. A test checks that no language is missing a message.
+
+## Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/), such as `fix: keep the page in place when zooming`. Sign off your commits with `git commit -s`.
+
+By contributing you agree that your work is released under the [MIT License](LICENSE), and that you will follow the [Code of Conduct](CODE_OF_CONDUCT.md).
