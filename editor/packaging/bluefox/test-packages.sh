@@ -101,8 +101,13 @@ for target in $targets; do
   image=${target%=*} kind=${target#*=}
   label="$(echo "$image" | tr ':/' '--')-$kind"
   echo "== $label"
-  docker run --rm --name "bluefox-test-$label" --memory 4g --cpus="${CPUS:-2}" \
+  # The exit status is the container's, not that of the filter that follows.
+  if ! docker run --rm --name "bluefox-test-$label" --memory 4g --cpus="${CPUS:-2}" \
     -v "$packages:/packages:ro" -v "$samples:/samples:ro" -v "$results:/results" \
-    "$image" sh /results/inside.sh "$kind" "$label" 2>&1 | grep -E "^(ok|FAIL)|error" || status=1
+    "$image" sh /results/inside.sh "$kind" "$label" >"$results/$label.log" 2>&1; then
+    status=1
+    echo "FAIL $label (full output: $results/$label.log)"
+  fi
+  grep -E "^(ok|FAIL)|error" "$results/$label.log" || true
 done
 exit $status
