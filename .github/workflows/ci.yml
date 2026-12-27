@@ -2,8 +2,12 @@ name: Bluefox CI
 
 on:
   pull_request:
+    # Documents and screenshots cannot break the build. CHANGELOG.md is not
+    # listed: a test reads it.
+    paths-ignore: ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'docs/**']
   push:
     branches: [main]
+    paths-ignore: ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'docs/**']
 
 permissions:
   contents: read
