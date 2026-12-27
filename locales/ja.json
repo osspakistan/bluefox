@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} 時間前",
   "reader.yesterday": "昨日",
   "reader.daysAgo": "{count} 日前",
-  "reader.addToMenu": "アプリメニューに追加",
-  "reader.removeFromMenu": "アプリメニューから削除",
   "reader.checkUpdates": "更新を確認",
   "reader.checkingUpdates": "確認中…",
   "reader.upToDate": "Bluefox は最新です。",

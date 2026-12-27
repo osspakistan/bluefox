@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count}시간 전",
   "reader.yesterday": "어제",
   "reader.daysAgo": "{count}일 전",
-  "reader.addToMenu": "앱 메뉴에 추가",
-  "reader.removeFromMenu": "앱 메뉴에서 제거",
   "reader.checkUpdates": "업데이트 확인",
   "reader.checkingUpdates": "확인 중…",
   "reader.upToDate": "Bluefox는 최신 버전입니다.",

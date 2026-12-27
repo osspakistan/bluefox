@@ -2,6 +2,12 @@
 
 All notable changes to Bluefox Reader are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- The **Add to app menu** button. An AppImage is now left for you to set up as you like.
+
 ## [0.1.1] - 2026-12-27
 
 ### Added

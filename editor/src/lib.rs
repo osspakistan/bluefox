@@ -440,8 +440,6 @@ mod tests {
 #[cfg(not(target_family = "wasm"))]
 mod annotation_scene;
 #[cfg(not(target_family = "wasm"))]
-mod app_menu;
-#[cfg(not(target_family = "wasm"))]
 mod presentation;
 #[cfg(not(target_family = "wasm"))]
 mod presentation_overlay;

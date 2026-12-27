@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} ชม. ที่แล้ว",
   "reader.yesterday": "เมื่อวาน",
   "reader.daysAgo": "{count} วันที่แล้ว",
-  "reader.addToMenu": "เพิ่มลงในเมนูแอป",
-  "reader.removeFromMenu": "นำออกจากเมนูแอป",
   "reader.checkUpdates": "ตรวจหาอัปเดต",
   "reader.checkingUpdates": "กำลังตรวจ…",
   "reader.upToDate": "Bluefox เป็นรุ่นล่าสุดแล้ว",

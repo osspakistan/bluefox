@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} godz. temu",
   "reader.yesterday": "Wczoraj",
   "reader.daysAgo": "{count} dni temu",
-  "reader.addToMenu": "Dodaj do menu aplikacji",
-  "reader.removeFromMenu": "Usuń z menu aplikacji",
   "reader.checkUpdates": "Sprawdź aktualizacje",
   "reader.checkingUpdates": "Sprawdzanie…",
   "reader.upToDate": "Bluefox jest aktualny.",

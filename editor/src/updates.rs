@@ -24,9 +24,16 @@ pub(crate) enum Install {
     Other,
 }
 
+/// The `AppImage` file this reader runs from, if it does.
+fn appimage() -> Option<PathBuf> {
+    std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
 impl Install {
     pub(crate) fn detect() -> Self {
-        if let Some(program) = crate::app_menu::appimage() {
+        if let Some(program) = appimage() {
             return Self::AppImage(program);
         }
         let packaged = std::env::current_exe()

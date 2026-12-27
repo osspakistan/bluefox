@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} 小时前",
   "reader.yesterday": "昨天",
   "reader.daysAgo": "{count} 天前",
-  "reader.addToMenu": "添加到应用菜单",
-  "reader.removeFromMenu": "从应用菜单中移除",
   "reader.checkUpdates": "检查更新",
   "reader.checkingUpdates": "正在检查…",
   "reader.upToDate": "Bluefox 已是最新版本。",

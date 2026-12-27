@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} giờ trước",
   "reader.yesterday": "Hôm qua",
   "reader.daysAgo": "{count} ngày trước",
-  "reader.addToMenu": "Thêm vào menu ứng dụng",
-  "reader.removeFromMenu": "Xóa khỏi menu ứng dụng",
   "reader.checkUpdates": "Kiểm tra cập nhật",
   "reader.checkingUpdates": "Đang kiểm tra…",
   "reader.upToDate": "Bluefox đã là bản mới nhất.",

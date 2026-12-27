@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} sa önce",
   "reader.yesterday": "Dün",
   "reader.daysAgo": "{count} gün önce",
-  "reader.addToMenu": "Uygulama menüsüne ekle",
-  "reader.removeFromMenu": "Uygulama menüsünden kaldır",
   "reader.checkUpdates": "Güncellemeleri denetle",
   "reader.checkingUpdates": "Denetleniyor…",
   "reader.upToDate": "Bluefox güncel.",

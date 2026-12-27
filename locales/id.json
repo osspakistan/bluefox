@@ -743,8 +743,6 @@
   "reader.hoursAgo": "{count} jam lalu",
   "reader.yesterday": "Kemarin",
   "reader.daysAgo": "{count} hari lalu",
-  "reader.addToMenu": "Tambahkan ke menu aplikasi",
-  "reader.removeFromMenu": "Hapus dari menu aplikasi",
   "reader.checkUpdates": "Periksa pembaruan",
   "reader.checkingUpdates": "Memeriksa…",
   "reader.upToDate": "Bluefox sudah terbaru.",
