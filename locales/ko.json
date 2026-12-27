@@ -754,5 +754,7 @@
   "reader.installWith": "그런 다음 설치: {command}",
   "reader.whatsNew": "새로운 기능",
   "reader.restart": "Bluefox 다시 시작",
-  "reader.updatedTo": "{version} 버전으로 업데이트했습니다."
+  "reader.updatedTo": "{version} 버전으로 업데이트했습니다.",
+  "reader.autoUpdatesOn": "자동 업데이트: 켜짐",
+  "reader.autoUpdatesOff": "자동 업데이트: 꺼짐"
 }

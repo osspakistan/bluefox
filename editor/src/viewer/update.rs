@@ -5,7 +5,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-use gpui::{Context, Div, ParentElement as _, Styled as _, div, px, relative};
+use gpui::{
+    Context, Div, InteractiveElement as _, ParentElement as _, Styled as _, div, px, relative,
+};
 use gpui_component::button::{Button, ButtonVariants as _};
 
 use super::workspace::Workspace;
@@ -33,12 +35,130 @@ pub(super) enum Update {
     Failed(String),
 }
 
+/// The bar at the foot of the window.
+#[derive(Clone, Debug)]
+pub(super) enum Notice {
+    /// This is the first run of a new version.
+    Updated(String),
+    /// A new version is in place and waits for a restart.
+    Ready(String),
+    /// A package can be downloaded.
+    Found(Release),
+}
+
 /// Bytes as megabytes, as download sizes are usually written.
 fn megabytes(bytes: u64) -> u64 {
     bytes.div_ceil(1024 * 1024)
 }
 
 impl Workspace {
+    /// As the reader starts: says what is new after an update, and otherwise
+    /// looks for one, unless that is turned off.
+    pub(super) fn start_updates(&mut self, cx: &mut Context<Self>) {
+        self.notice = updates::just_updated().map(Notice::Updated);
+        if !updates::automatic() {
+            return;
+        }
+        let checked = cx
+            .background_executor()
+            .spawn(async { updates::check(&Install::detect()) });
+        cx.spawn(async move |space, cx| {
+            // Being offline is not worth a message at start.
+            let Ok(Some(release)) = checked.await else {
+                return;
+            };
+            let _ = space.update(cx, |space, cx| {
+                if !matches!(space.update, Update::Idle) {
+                    return;
+                }
+                if matches!(Install::detect(), Install::AppImage(_)) {
+                    space.install_update(release, cx);
+                } else {
+                    space.notice = Some(Notice::Found(release.clone()));
+                    space.update = Update::Available(release);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// What is new, ready or found, until it is closed.
+    pub(super) fn update_notice(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let palette = ChromeTheme::palette(cx);
+        let notice = self.notice.clone()?;
+        let (text, action) = match &notice {
+            Notice::Updated(version) => (
+                say_with(M::ReaderUpdatedTo, &[("version", Arg::Str(version))]),
+                say(M::ReaderWhatsNew),
+            ),
+            Notice::Ready(version) => (
+                say_with(M::ReaderUpdatedTo, &[("version", Arg::Str(version))]),
+                say(M::ReaderRestart),
+            ),
+            Notice::Found(release) => (
+                say_with(
+                    M::ReaderUpdateAvailable,
+                    &[("version", Arg::Str(&release.version))],
+                ),
+                say(M::ReaderDownloadUpdate),
+            ),
+        };
+        let bar = div()
+            .flex()
+            .items_center()
+            .gap_3()
+            .px_3()
+            .py_2()
+            .rounded_md()
+            .border_1()
+            .border_color(palette.border.hsla())
+            .bg(palette.background.hsla())
+            .shadow_lg()
+            .occlude()
+            .text_sm()
+            .text_color(palette.foreground.hsla())
+            .child(text)
+            .child(
+                Button::new("notice-action")
+                    .label(action)
+                    .primary()
+                    .on_click(cx.listener(move |space, _, _, cx| {
+                        match &notice {
+                            Notice::Updated(version) => {
+                                cx.open_url(&updates::notes_link(version));
+                                space.notice = None;
+                            }
+                            Notice::Ready(_) => space.restart(cx),
+                            Notice::Found(release) => {
+                                cx.open_url(&Install::detect().link(&release.version));
+                                space.notice = None;
+                            }
+                        }
+                        cx.notify();
+                    })),
+            )
+            .child(
+                Button::new("notice-close")
+                    .label("×")
+                    .ghost()
+                    .on_click(cx.listener(|space, _, _, cx| {
+                        space.notice = None;
+                        cx.notify();
+                    })),
+            );
+        Some(
+            div()
+                .absolute()
+                .bottom(px(48.0))
+                .left_0()
+                .right_0()
+                .flex()
+                .justify_center()
+                .child(bar),
+        )
+    }
+
     fn check_for_updates(&mut self, cx: &mut Context<Self>) {
         self.update = Update::Checking;
         let checked = cx
@@ -85,6 +205,9 @@ impl Workspace {
                 // A cancelled download may end after another has begun.
                 let current = matches!(&space.update, Update::Downloading { stop, .. } if Arc::ptr_eq(stop, &ours));
                 if current {
+                    if matches!(result, Ok(true)) {
+                        space.notice = Some(Notice::Ready(version.clone()));
+                    }
                     space.update = match result {
                         Ok(true) => Update::Done(version),
                         Ok(false) => Update::Idle,
@@ -159,6 +282,20 @@ impl Workspace {
                 .ghost()
                 .on_click(cx.listener(|space, _, _, cx| space.check_for_updates(cx)))
         };
+        let automatic = updates::automatic();
+        let column = column.child(
+            Button::new("home-auto-update")
+                .label(say(if automatic {
+                    M::ReaderAutoUpdatesOn
+                } else {
+                    M::ReaderAutoUpdatesOff
+                }))
+                .ghost()
+                .on_click(cx.listener(move |_, _, _, cx| {
+                    updates::set_automatic(!automatic);
+                    cx.notify();
+                })),
+        );
         match &self.update {
             Update::Idle => column.child(check()),
             Update::Checking => column.child(line(say(M::ReaderCheckingUpdates))),

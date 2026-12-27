@@ -754,5 +754,7 @@
   "reader.installWith": "次のコマンドでインストール：{command}",
   "reader.whatsNew": "新機能",
   "reader.restart": "Bluefox を再起動",
-  "reader.updatedTo": "{version} に更新しました。"
+  "reader.updatedTo": "{version} に更新しました。",
+  "reader.autoUpdatesOn": "自動更新：オン",
+  "reader.autoUpdatesOff": "自動更新：オフ"
 }

@@ -754,5 +754,7 @@
   "reader.installWith": "Ardından şununla kurun: {command}",
   "reader.whatsNew": "Yenilikler",
   "reader.restart": "Bluefox’u yeniden başlat",
-  "reader.updatedTo": "{version} sürümüne güncellendi."
+  "reader.updatedTo": "{version} sürümüne güncellendi.",
+  "reader.autoUpdatesOn": "Otomatik güncelleme: açık",
+  "reader.autoUpdatesOff": "Otomatik güncelleme: kapalı"
 }

@@ -754,5 +754,7 @@
   "reader.installWith": "จากนั้นติดตั้งด้วย: {command}",
   "reader.whatsNew": "มีอะไรใหม่",
   "reader.restart": "เริ่ม Bluefox ใหม่",
-  "reader.updatedTo": "อัปเดตเป็น {version} แล้ว"
+  "reader.updatedTo": "อัปเดตเป็น {version} แล้ว",
+  "reader.autoUpdatesOn": "อัปเดตอัตโนมัติ: เปิด",
+  "reader.autoUpdatesOff": "อัปเดตอัตโนมัติ: ปิด"
 }

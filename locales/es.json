@@ -754,5 +754,7 @@
   "reader.installWith": "Luego instálalo con: {command}",
   "reader.whatsNew": "Novedades",
   "reader.restart": "Reiniciar Bluefox",
-  "reader.updatedTo": "Actualizado a {version}."
+  "reader.updatedTo": "Actualizado a {version}.",
+  "reader.autoUpdatesOn": "Actualizaciones automáticas: sí",
+  "reader.autoUpdatesOff": "Actualizaciones automáticas: no"
 }

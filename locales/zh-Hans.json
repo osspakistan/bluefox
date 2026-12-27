@@ -754,5 +754,7 @@
   "reader.installWith": "然后用以下命令安装：{command}",
   "reader.whatsNew": "更新内容",
   "reader.restart": "重新启动 Bluefox",
-  "reader.updatedTo": "已更新到 {version}。"
+  "reader.updatedTo": "已更新到 {version}。",
+  "reader.autoUpdatesOn": "自动更新：开",
+  "reader.autoUpdatesOff": "自动更新：关"
 }

@@ -21,7 +21,7 @@ unwrap_used = "deny"
 [package]
 name = "bluefox-editor"
 default-run = "bluefox-reader"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 license = "MIT"
 publish = false

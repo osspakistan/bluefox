@@ -754,5 +754,7 @@
   "reader.installWith": "Sau đó cài bằng: {command}",
   "reader.whatsNew": "Có gì mới",
   "reader.restart": "Khởi động lại Bluefox",
-  "reader.updatedTo": "Đã cập nhật lên {version}."
+  "reader.updatedTo": "Đã cập nhật lên {version}.",
+  "reader.autoUpdatesOn": "Tự động cập nhật: bật",
+  "reader.autoUpdatesOff": "Tự động cập nhật: tắt"
 }

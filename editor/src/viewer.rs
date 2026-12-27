@@ -88,6 +88,7 @@ pub fn run(paths: Vec<PathBuf>) {
             };
             let opened = cx.open_window(options, move |window, cx| {
                 let space = cx.new(|cx| Workspace::new(fonts, face_count, paths, window, cx));
+                space.update(cx, Workspace::start_updates);
                 cx.new(|cx| gpui_component::Root::new(space, window, cx))
             });
             cx.spawn(async move |cx| match opened.await {

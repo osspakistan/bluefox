@@ -21,7 +21,7 @@ use gpui_component::{
 };
 
 use super::footer::BAR_HEIGHT;
-use super::update::Update;
+use super::update::{Notice, Update};
 use super::{Reader, ReaderEvent, bluefox_mark, file_name};
 use crate::chrome::icons::Icon;
 use crate::contract::ThemeMode;
@@ -95,6 +95,7 @@ pub(super) struct Workspace {
     /// Home lists the languages.
     pub home_languages: bool,
     pub(super) update: Update,
+    pub(super) notice: Option<Notice>,
     /// The Open from URL box is open over a document.
     pub url_box: bool,
     pub url: Entity<InputState>,
@@ -140,6 +141,7 @@ impl Workspace {
             languages: false,
             home_languages: false,
             update: Update::default(),
+            notice: None,
             url_box: false,
             url,
             _url_events: url_events,
@@ -1266,6 +1268,7 @@ impl Render for Workspace {
             .child(div().flex_1().min_h_0().overflow_hidden().child(body))
             .children(self.file_menu(cx))
             .children(self.tab_list(cx))
+            .children(self.update_notice(cx))
             .children(self.url_dialog(cx))
     }
 }

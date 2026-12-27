@@ -754,5 +754,7 @@
   "reader.installWith": "Затем установите командой: {command}",
   "reader.whatsNew": "Что нового",
   "reader.restart": "Перезапустить Bluefox",
-  "reader.updatedTo": "Обновлено до {version}."
+  "reader.updatedTo": "Обновлено до {version}.",
+  "reader.autoUpdatesOn": "Автообновление: вкл.",
+  "reader.autoUpdatesOff": "Автообновление: выкл."
 }

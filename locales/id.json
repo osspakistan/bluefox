@@ -754,5 +754,7 @@
   "reader.installWith": "Lalu pasang dengan: {command}",
   "reader.whatsNew": "Yang baru",
   "reader.restart": "Mulai ulang Bluefox",
-  "reader.updatedTo": "Diperbarui ke {version}."
+  "reader.updatedTo": "Diperbarui ke {version}.",
+  "reader.autoUpdatesOn": "Pembaruan otomatis: aktif",
+  "reader.autoUpdatesOff": "Pembaruan otomatis: nonaktif"
 }

@@ -24,6 +24,54 @@ pub(crate) struct Release {
     pub(crate) notes: Vec<String>,
 }
 
+fn state(name: &str) -> Option<PathBuf> {
+    crate::library::user_folder("XDG_DATA_HOME", ".local/share").map(|folder| folder.join(name))
+}
+
+fn write_state(name: &str, value: &str) {
+    let Some(file) = state(name) else { return };
+    let saved = file
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&file, value));
+    if let Err(error) = saved {
+        eprintln!("Bluefox could not save its update settings: {error}");
+    }
+}
+
+/// Whether the reader looks for updates as it starts. It does unless turned off.
+pub(crate) fn automatic() -> bool {
+    state("auto-update")
+        .and_then(|file| std::fs::read_to_string(file).ok())
+        .is_none_or(|saved| saved.trim() != "off")
+}
+
+pub(crate) fn set_automatic(on: bool) {
+    write_state("auto-update", if on { "on" } else { "off" });
+}
+
+/// Whether a reader that last ran as `last` has since been updated. Versions
+/// before 0.1.3 left no record, so an existing recent list stands for one.
+fn was_updated(last: Option<&str>, used_before: bool, current: &str) -> bool {
+    last.map_or(used_before, |last| newer(current, last.trim()))
+}
+
+/// The version now running, the first time it runs after an update.
+pub(crate) fn just_updated() -> Option<String> {
+    let current = env!("CARGO_PKG_VERSION");
+    let last = state("version").and_then(|file| std::fs::read_to_string(file).ok());
+    let used_before = state("recent.json").is_some_and(|file| file.is_file());
+    if last.as_deref().map(str::trim) != Some(current) {
+        write_state("version", current);
+    }
+    was_updated(last.as_deref(), used_before, current).then(|| current.to_owned())
+}
+
+/// The page that says what changed in `version`.
+pub(crate) fn notes_link(version: &str) -> String {
+    format!("{RELEASES}/tag/v{version}")
+}
+
 /// How this copy was installed, which decides how it is updated.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Install {
@@ -180,7 +228,8 @@ fn matches_sum(sums: &str, file: &str, bytes: &[u8]) -> bool {
 fn replace(program: &Path, bytes: &[u8]) -> Result<()> {
     use std::os::unix::fs::PermissionsExt as _;
     let mut name = program.file_name().context("No file name")?.to_owned();
-    name.push(".new");
+    // Its own name, so that two readers updating at once do not share it.
+    name.push(format!(".new-{}", std::process::id()));
     let next = program.with_file_name(name);
     let written = std::fs::write(&next, bytes)
         .and_then(|()| std::fs::set_permissions(&next, std::fs::Permissions::from_mode(0o755)))
@@ -244,6 +293,15 @@ mod tests {
         assert_eq!(found.size, 7);
         assert_eq!(found.notes, ["Faster start", "Fix Esc"]);
         assert_eq!(release(body, "b.rpm", "9.0.0").expect("read"), None);
+    }
+
+    #[test]
+    fn an_update_is_announced_once_after_it_happens() {
+        assert!(was_updated(Some("0.1.2"), false, "0.1.3"));
+        assert!(!was_updated(Some("0.1.3\n"), true, "0.1.3"));
+        // No record yet: an earlier reader, or a first run.
+        assert!(was_updated(None, true, "0.1.3"));
+        assert!(!was_updated(None, false, "0.1.3"));
     }
 
     #[test]
