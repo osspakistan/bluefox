@@ -8,7 +8,7 @@ use std::{
     collections::HashMap,
     path::PathBuf,
     sync::{
-        Arc,
+        Arc, Weak,
         atomic::{AtomicU8, Ordering},
     },
 };
@@ -130,8 +130,8 @@ pub(crate) fn current(dark_app: bool) -> PageLook {
 
 #[derive(Default)]
 struct Cache {
-    images: HashMap<(ImageId, PageLook), Arc<RenderImage>>,
-    used: Vec<(ImageId, PageLook)>,
+    /// Each twin, and the drawing it was made from while that still exists.
+    images: HashMap<(ImageId, PageLook), (Weak<RenderImage>, Arc<RenderImage>)>,
 }
 
 thread_local! {
@@ -145,8 +145,7 @@ pub(crate) fn twin(image: &Arc<RenderImage>, look: PageLook) -> Arc<RenderImage>
     }
     CACHE.with_borrow_mut(|cache| {
         let key = (image.id, look);
-        cache.used.push(key);
-        if let Some(twin) = cache.images.get(&key) {
+        if let Some((_, twin)) = cache.images.get(&key) {
             return twin.clone();
         }
         let size = image.size(0);
@@ -159,17 +158,18 @@ pub(crate) fn twin(image: &Arc<RenderImage>, look: PageLook) -> Arc<RenderImage>
             return image.clone();
         };
         let twin = Arc::new(RenderImage::new([Frame::new(made)]));
-        cache.images.insert(key, twin.clone());
+        cache
+            .images
+            .insert(key, (Arc::downgrade(image), twin.clone()));
         twin
     })
 }
 
-/// Frees the twins that the paint just finished did not use.
+/// Frees the twins whose drawings are gone.
 pub(crate) fn sweep(window: &mut Window) {
     CACHE.with_borrow_mut(|cache| {
-        let used = std::mem::take(&mut cache.used);
-        cache.images.retain(|key, twin| {
-            let keep = used.contains(key);
+        cache.images.retain(|_, (drawing, twin)| {
+            let keep = drawing.strong_count() > 0;
             if !keep {
                 let _ = window.drop_image(twin.clone());
             }

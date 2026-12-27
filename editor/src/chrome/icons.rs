@@ -131,6 +131,8 @@ pub enum Icon {
     Arrow,
     /// A ring around a dot: point at something.
     Target,
+    /// Two columns: split the window into panes.
+    Columns,
 }
 
 /// One segment of a path on the 24-unit grid.
@@ -886,9 +888,19 @@ const TARGET: &[Shape] = &[
     dot!(12.0, 12.0),
 ];
 
+const COLUMNS: &[Shape] = &[round(&[
+    M(4.0, 5.0),
+    L(20.0, 5.0),
+    L(20.0, 19.0),
+    L(4.0, 19.0),
+    Z,
+    M(12.0, 5.0),
+    L(12.0, 19.0),
+])];
+
 impl Icon {
     /// Every icon.
-    pub const ALL: [Icon; 57] = [
+    pub const ALL: [Icon; 58] = [
         Icon::Undo,
         Icon::Redo,
         Icon::Print,
@@ -946,6 +958,7 @@ impl Icon {
         Icon::Eraser,
         Icon::Arrow,
         Icon::Target,
+        Icon::Columns,
     ];
 
     fn shapes(self) -> &'static [Shape] {
@@ -1007,6 +1020,7 @@ impl Icon {
             Icon::Eraser => ERASER,
             Icon::Arrow => ARROW,
             Icon::Target => TARGET,
+            Icon::Columns => COLUMNS,
         }
     }
 

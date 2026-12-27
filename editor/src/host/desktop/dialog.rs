@@ -74,25 +74,28 @@ pub const INSERT_IMAGE_SPEC: FilePickerSpec = FilePickerSpec {
     selection: PickerSelection::Single,
 };
 
-/// Prompts for one document the reader can open. Other files are not listed, and
+/// Prompts for documents the reader can open. Other files are not listed, and
 /// there is no "All files" choice.
 ///
 /// The Linux chooser matches names by case, so capital extensions are listed too.
-pub(crate) async fn pick_reader_file(directory: Option<PathBuf>) -> Option<PathBuf> {
+pub(crate) async fn pick_reader_files(directory: Option<PathBuf>) -> Vec<PathBuf> {
     let extensions: Vec<String> = crate::reader_formats::EXTENSIONS
         .iter()
         .flat_map(|ext| [(*ext).to_owned(), ext.to_ascii_uppercase()])
         .collect();
     let mut dialog = rfd::AsyncFileDialog::new()
-        .set_title("Open a document")
+        .set_title("Open documents")
         .add_filter("Documents", &extensions);
     if let Some(directory) = directory {
         dialog = dialog.set_directory(directory);
     }
     dialog
-        .pick_file()
+        .pick_files()
         .await
+        .into_iter()
+        .flatten()
         .map(|handle| handle.path().to_path_buf())
+        .collect()
 }
 
 /// Returns the starting directory for a file picker given the active document's on-disk path.

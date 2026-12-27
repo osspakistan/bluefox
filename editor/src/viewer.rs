@@ -6,7 +6,7 @@ use std::sync::{Arc, LazyLock};
 use anyhow::Context as _;
 use f_office_fonts::FontDb;
 use gpui::{
-    AppContext as _, Bounds, Context, Entity, ExternalPaths, FocusHandle, Focusable as _, Image,
+    AppContext as _, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable as _, Image,
     ImageFormat, InteractiveElement as _, KeyDownEvent, ParentElement as _, Render, SharedString,
     Styled as _, Subscription, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, size,
 };
@@ -19,21 +19,22 @@ use gpui_component::{
 
 use crate::chrome::icons::IconAssets;
 
-use crate::contract::{EditorCommand, FindQuery, ThemeMode, ZoomLevel};
+use crate::contract::{EditorCommand, FindQuery, ZoomLevel};
 use crate::doc::load_native_system_fonts;
-use crate::host::desktop::dialog;
 use crate::host::open_document;
-use crate::library::{self, Recent};
 use crate::page_look;
 use crate::presentation::{Done, Presentation, Source};
 use crate::reader_formats::{self, Document};
-use crate::theme::{self, ChromeTheme};
+use crate::theme::ChromeTheme;
 use crate::view::EditorView;
 
+mod footer;
+mod home;
 mod pdf;
-mod shell;
+mod workspace;
 
-use shell::FooterMenu;
+use footer::FooterMenu;
+use workspace::Workspace;
 
 use pdf::PdfView;
 
@@ -53,7 +54,7 @@ fn bluefox_mark(dark: bool) -> Arc<Image> {
     if dark { DARK.clone() } else { LIGHT.clone() }
 }
 
-pub fn run(path: Option<PathBuf>) {
+pub fn run(paths: Vec<PathBuf>) {
     page_look::load();
     let (fonts, face_count) = load_native_system_fonts();
     let icon = image::load_from_memory(include_bytes!("../assets/bluefox-launcher.png"))
@@ -81,69 +82,8 @@ pub fn run(path: Option<PathBuf>) {
                 ..TitleBar::window_options()
             };
             let opened = cx.open_window(options, move |window, cx| {
-                let reader = cx.new(|cx| {
-                    let find =
-                        cx.new(|cx| InputState::new(window, cx).placeholder("Find in document"));
-                    let find_events = cx.subscribe_in(
-                        &find,
-                        window,
-                        |reader: &mut Reader, _, event: &InputEvent, window, cx| {
-                            if matches!(event, InputEvent::PressEnter { .. }) {
-                                reader.find_next(window, cx);
-                            }
-                        },
-                    );
-                    let url = cx.new(|cx| {
-                        InputState::new(window, cx).placeholder("Paste a direct link to a document")
-                    });
-                    let url_events = cx.subscribe_in(
-                        &url,
-                        window,
-                        |reader: &mut Reader, _, event: &InputEvent, window, cx| {
-                            if matches!(event, InputEvent::PressEnter { .. }) {
-                                reader.open_typed_url(window, cx);
-                            }
-                        },
-                    );
-                    let mut reader = Reader {
-                        hidden: false,
-                        wheel: 0.0,
-                        home: false,
-                        menu: false,
-                        url_box: false,
-                        footer_menu: None,
-                        url,
-                        _url_events: url_events,
-                        recent: library::load_recent(),
-                        fonts,
-                        face_count,
-                        path: None,
-                        view: None,
-                        pdf: None,
-                        word_bytes: None,
-                        presentation: None,
-                        presenting: false,
-                        find,
-                        _find_events: find_events,
-                        show_find: false,
-                        find_message: None,
-                        find_text: String::new(),
-                        open_request: 0,
-                        opening: false,
-                        error: None,
-                        focus: cx.focus_handle(),
-                        _view_changes: None,
-                    };
-                    theme::apply_reader(ThemeMode::System, window.appearance(), cx);
-                    window.focus(&reader.focus, cx);
-                    if let Some(path) = path {
-                        // Recent documents are remembered by their full path.
-                        let path = std::path::absolute(&path).unwrap_or(path);
-                        reader.load(path, window, cx);
-                    }
-                    reader
-                });
-                cx.new(|cx| gpui_component::Root::new(reader, window, cx))
+                let space = cx.new(|cx| Workspace::new(fonts, face_count, paths, window, cx));
+                cx.new(|cx| gpui_component::Root::new(space, window, cx))
             });
             cx.spawn(async move |cx| match opened.await {
                 Ok(_) => cx.update(|cx| cx.activate(true)),
@@ -156,22 +96,27 @@ pub fn run(path: Option<PathBuf>) {
         });
 }
 
+/// What a document tells the window.
+pub(crate) enum ReaderEvent {
+    Opened,
+    Failed(SharedString),
+}
+
+impl EventEmitter<ReaderEvent> for Reader {}
+
 struct Reader {
     /// The bars were scrolled away.
     hidden: bool,
     /// Wheel travel in one direction, positive downward.
     wheel: f32,
-    /// Home is shown over an open document.
-    home: bool,
-    /// The File menu is open.
-    menu: bool,
-    /// The Open from URL box is open over a document.
-    url_box: bool,
+    /// The only pane shown, so its scrolling may hide the bars.
+    solo: bool,
+    /// The pane's width, 0 before the first layout.
+    width: f32,
+    /// The Word page was narrowed to fit a narrow pane.
+    fitted: bool,
     /// The menu open above the footer.
     footer_menu: Option<FooterMenu>,
-    url: Entity<InputState>,
-    _url_events: Subscription,
-    recent: Vec<Recent>,
     fonts: FontDb,
     face_count: usize,
     path: Option<PathBuf>,
@@ -198,55 +143,56 @@ enum LoadedDocument {
 }
 
 impl Reader {
-    fn open_typed_url(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let url = self.url.read(cx).value().trim().to_owned();
-        if !url.is_empty() {
-            self.open_url(url, window, cx);
+    fn new(fonts: FontDb, face_count: usize, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let find = cx.new(|cx| InputState::new(window, cx).placeholder("Find in document"));
+        let find_events = cx.subscribe_in(
+            &find,
+            window,
+            |reader: &mut Reader, _, event: &InputEvent, window, cx| {
+                if matches!(event, InputEvent::PressEnter { .. }) {
+                    reader.find_next(window, cx);
+                }
+            },
+        );
+        Self {
+            hidden: false,
+            wheel: 0.0,
+            solo: true,
+            width: 0.0,
+            fitted: false,
+            footer_menu: None,
+            fonts,
+            face_count,
+            path: None,
+            view: None,
+            pdf: None,
+            word_bytes: None,
+            presentation: None,
+            presenting: false,
+            find,
+            _find_events: find_events,
+            show_find: false,
+            find_message: None,
+            find_text: String::new(),
+            open_request: 0,
+            opening: false,
+            error: None,
+            focus: cx.focus_handle(),
+            _view_changes: None,
         }
     }
 
-    /// Downloads a direct link to a document, then opens it.
-    fn open_url(&mut self, url: String, window: &mut Window, cx: &mut Context<Self>) {
+    /// Frees the page images of a document being closed.
+    fn release(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_request += 1;
-        self.opening = true;
-        self.error = None;
-        let request = self.open_request;
-        let link = url.clone();
-        let fetched = cx
-            .background_executor()
-            .spawn(async move { library::download(&link) });
-        cx.spawn_in(window, async move |reader, cx| {
-            let result = fetched.await;
-            let _ = reader.update_in(cx, |reader, window, cx| {
-                if request != reader.open_request {
-                    return;
-                }
-                match result {
-                    Ok(path) => reader.load_from(path, Some(url), window, cx),
-                    Err(error) => {
-                        reader.opening = false;
-                        reader.error = Some(format!("{error:#}").into());
-                        cx.notify();
-                    }
-                }
-            });
-        })
-        .detach();
-        cx.notify();
+        if let Some(pdf) = self.pdf.take() {
+            for (_, page) in pdf.rendered {
+                cx.drop_image(page.image, Some(window));
+            }
+        }
     }
 
     fn load(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        self.load_from(path, None, window, cx);
-    }
-
-    /// Opens a file. `link` is where it was downloaded from, if it was.
-    fn load_from(
-        &mut self,
-        path: PathBuf,
-        link: Option<String>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
         self.open_request += 1;
         if let Some(pdf) = &mut self.pdf {
             pdf.rendering.clear();
@@ -260,7 +206,7 @@ impl Reader {
             .spawn(async move { reader_formats::open(&input_path) });
         cx.spawn_in(window, async move |reader, cx| {
             let result = opened.await;
-            let _ = reader.update_in(cx, |reader, window, cx| {
+            let _ = reader.update_in(cx, |reader, _, cx| {
                 if request != reader.open_request {
                     return;
                 }
@@ -299,21 +245,12 @@ impl Reader {
                                 reader.pdf = Some(PdfView::new(pdf));
                             }
                         }
-                        window.set_window_title(&format!("{} · Bluefox Reader", file_name(&path)));
-                        let source = link.unwrap_or_else(|| path.to_string_lossy().into_owned());
-                        library::remember(&mut reader.recent, source);
-                        library::save_recent(&reader.recent);
                         reader.path = Some(path);
-                        reader.home = false;
-                        reader.url_box = false;
-                        reader
-                            .url
-                            .update(cx, |url, cx| url.set_value("", window, cx));
-                        window.focus(&reader.focus, cx);
+                        cx.emit(ReaderEvent::Opened);
                     }
-                    Err(error) => {
-                        reader.error = Some(format!("{}: {error:#}", file_name(&path)).into());
-                    }
+                    Err(error) => cx.emit(ReaderEvent::Failed(
+                        format!("{}: {error:#}", file_name(&path)).into(),
+                    )),
                 }
                 cx.notify();
             });
@@ -389,18 +326,6 @@ impl Reader {
         cx.notify();
     }
 
-    fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let folder = dialog::starting_directory(self.path.as_deref());
-        cx.spawn_in(window, async move |reader, cx| {
-            if let Some(path) = dialog::pick_reader_file(folder).await {
-                let _ = reader.update_in(cx, |reader, window, cx| {
-                    reader.load(path, window, cx);
-                });
-            }
-        })
-        .detach();
-    }
-
     fn command(&mut self, command: EditorCommand, window: &Window, cx: &mut Context<Self>) {
         if let Some(pdf) = &mut self.pdf {
             match command {
@@ -465,31 +390,14 @@ impl Reader {
         cx.notify();
     }
 
-    /// Menus and boxes lie over everything, so Esc closes them before the
-    /// document or Present sees the key.
-    fn close_overlays(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !(self.menu || self.url_box || self.footer_menu.is_some()) {
-            return false;
-        }
-        self.menu = false;
-        self.url_box = false;
-        self.footer_menu = None;
-        window.focus(&self.focus, cx);
-        cx.notify();
-        true
-    }
-
-    /// One press of Esc undoes one layer: find, page text, fullscreen, then Home.
+    /// One press of Esc undoes one layer of this document.
     fn step_back(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.show_find {
             self.show_find = false;
-        } else if let Some(pdf) = self.pdf.as_mut().filter(|pdf| pdf.show_text && !self.home) {
+        } else if let Some(pdf) = self.pdf.as_mut().filter(|pdf| pdf.show_text) {
             pdf.show_text = false;
         } else if window.is_fullscreen() {
             window.toggle_fullscreen();
-        } else if self.home && self.has_document() {
-            self.home = false;
-            self.error = None;
         } else {
             return false;
         }
@@ -498,32 +406,56 @@ impl Reader {
         true
     }
 
+    /// Keys this document answers; the rest go on to the window.
     fn keys(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let key = &event.keystroke;
         if key.modifiers.control || key.modifiers.platform {
-            match key.key.as_str() {
-                "o" => {
-                    cx.stop_propagation();
-                    self.menu = false;
-                    self.open(window, cx);
-                }
-                "l" => {
-                    cx.stop_propagation();
-                    self.ask_url(window, cx);
-                }
-                "f" if !self.presenting && !self.show_home() && self.has_document() => {
-                    cx.stop_propagation();
-                    self.show_find = true;
-                    window.focus(&self.find.read(cx).focus_handle(cx), cx);
-                    cx.notify();
-                }
-                _ => {}
+            if key.key == "f" && !self.presenting && self.has_document() {
+                cx.stop_propagation();
+                self.show_find = true;
+                window.focus(&self.find.read(cx).focus_handle(cx), cx);
+                cx.notify();
             }
         } else if key.key == "escape" && self.step_back(window, cx) {
             cx.stop_propagation();
         }
     }
+
+    pub(super) fn has_document(&self) -> bool {
+        self.pdf.is_some() || self.view.is_some()
+    }
+
+    /// Lays the document out for a pane this wide.
+    fn fit_to(&mut self, width: f32, cx: &mut Context<Self>) {
+        self.width = width;
+        if let Some(pdf) = &mut self.pdf {
+            pdf.width = width;
+        }
+        let narrow = width < WORD_PAGE;
+        if let Some(view) = &self.view
+            && narrow != self.fitted
+        {
+            self.fitted = narrow;
+            let level = if narrow {
+                ZoomLevel::FitWidth
+            } else {
+                ZoomLevel::Actual
+            };
+            view.update(cx, |view, cx| {
+                // Zooming keeps the middle in place, which would push a page
+                // that was at its top partway down.
+                let at_top = view.scroll_y() < 40.0;
+                let _ = view.dispatch(EditorCommand::SetZoom(level), cx);
+                if at_top {
+                    view.scroll_by(-1.0e7, cx);
+                }
+            });
+        }
+    }
 }
+
+/// A pane narrower than this shows a Word page fitted to its width.
+const WORD_PAGE: f32 = 860.0;
 
 fn file_name(path: &Path) -> String {
     path.file_name()
@@ -535,8 +467,7 @@ fn file_name(path: &Path) -> String {
 impl Render for Reader {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl gpui::IntoElement {
         let palette = ChromeTheme::palette(cx);
-        let home = self.show_home();
-        if !home && !self.presenting {
+        if !self.presenting {
             self.follow_pdf(window, cx);
         }
         let hidden = self.bars_hidden();
@@ -565,10 +496,11 @@ impl Render for Reader {
         div()
             .id("bluefox-reader")
             .track_focus(&self.focus)
-            // Before the focused field or view, so an open menu closes first.
             .capture_key_down(cx.listener(|reader, event: &KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" && reader.close_overlays(window, cx) {
+                if event.keystroke.key == "escape" && reader.footer_menu.take().is_some() {
+                    window.focus(&reader.focus, cx);
                     cx.stop_propagation();
+                    cx.notify();
                 }
             }))
             .on_key_down(cx.listener(Self::keys))
@@ -576,16 +508,8 @@ impl Render for Reader {
             .size_full()
             .flex()
             .flex_col()
-            .on_drop(cx.listener(|reader, files: &ExternalPaths, window, cx| {
-                if let Some(path) = files.paths().first() {
-                    reader.load(path.clone(), window, cx);
-                }
-            }))
-            .bg(palette.background.hsla())
-            .text_color(palette.foreground.hsla())
-            .children((!hidden).then(|| self.title_bar(window, cx)))
             .children(
-                (self.opening && !home && !self.url_box)
+                self.opening
                     .then(|| div().px_4().py_2().child("Opening document…")),
             )
             .children(self.show_find.then(|| {
@@ -611,27 +535,20 @@ impl Render for Reader {
                             })),
                     )
             }))
-            .children(
-                self.error
-                    .clone()
-                    .filter(|_| !home && !self.url_box)
-                    .map(|error| {
-                        div()
-                            .px_4()
-                            .py_2()
-                            .text_color(palette.destructive.hsla())
-                            .child(error)
-                    }),
-            )
+            .children(self.error.clone().map(|error| {
+                div()
+                    .px_4()
+                    .py_2()
+                    .text_color(palette.destructive.hsla())
+                    .child(error)
+            }))
             .child(
                 div()
                     .relative()
                     .flex_1()
                     .min_h_0()
                     .overflow_hidden()
-                    .child(if home {
-                        div().size_full().child(self.home_screen(cx))
-                    } else if let Some(presentation) = active_presentation {
+                    .child(if let Some(presentation) = active_presentation {
                         div().size_full().child(presentation)
                     } else if let Some(pdf) = &self.pdf
                         && pdf.show_text
@@ -653,11 +570,9 @@ impl Render for Reader {
             )
             .children(
                 status
-                    .filter(|_| !self.presenting && !home && !hidden)
+                    .filter(|_| !self.presenting && !hidden)
                     .map(|(page, count, zoom)| self.footer(page, count, zoom, cx)),
             )
-            .children(self.file_menu(cx))
             .children(self.footer_menu(cx))
-            .children(self.url_dialog(cx))
     }
 }

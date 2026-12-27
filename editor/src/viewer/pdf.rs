@@ -41,6 +41,8 @@ pub(super) struct PdfView {
     pub failed: HashSet<usize>,
     /// The colors the rendered pages have.
     pub look: PageLook,
+    /// The pane's width, 0 before the first layout.
+    pub width: f32,
 }
 
 impl PdfView {
@@ -58,6 +60,7 @@ impl PdfView {
             rendering: HashSet::new(),
             failed: HashSet::new(),
             look: PageLook::White,
+            width: 0.0,
         }
     }
 
@@ -73,18 +76,23 @@ impl PdfView {
             * PIXELS_PER_POINT
     }
 
-    fn room(window: &Window) -> f32 {
-        (f32::from(window.viewport_size().width) - SIDES).max(100.0)
+    fn room(&self, window: &Window) -> f32 {
+        let width = if self.width > 0.0 {
+            self.width
+        } else {
+            f32::from(window.viewport_size().width)
+        };
+        (width - SIDES).max(100.0)
     }
 
     /// Screen pixels for each pixel at 100%.
     pub(super) fn scale(&self, window: &Window) -> f32 {
         self.zoom
-            .unwrap_or_else(|| (Self::room(window) / self.natural_width()).min(1.0))
+            .unwrap_or_else(|| (self.room(window) / self.natural_width()).min(1.0))
     }
 
     pub(super) fn fit_width(&mut self, window: &Window) {
-        let to = Self::room(window) / self.natural_width();
+        let to = self.room(window) / self.natural_width();
         self.zoom_to(to, window);
     }
 
@@ -267,7 +275,7 @@ impl Reader {
             .children(pages);
         let view = div().id("pdf-scroll").size_full().track_scroll(&pdf.scroll);
         // A page that fits cannot be pushed sideways.
-        if widest <= PdfView::room(window) {
+        if widest <= pdf.room(window) {
             view.overflow_y_scroll().child(column)
         } else {
             view.overflow_scroll().child(column.w(px(widest + SIDES)))

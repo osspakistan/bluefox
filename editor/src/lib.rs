@@ -46,10 +46,10 @@ pub mod host;
 pub mod i18n;
 mod input;
 pub mod latency;
-mod page_look;
 #[cfg(not(target_family = "wasm"))]
 mod library;
 pub mod overlays;
+mod page_look;
 pub mod perf;
 pub mod pictures;
 pub mod presence;
