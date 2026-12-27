@@ -1,0 +1,92 @@
+#!/bin/sh
+# Installs each download on a clean system in Docker, with no pandoc or Poppler,
+# opens sample documents and saves a screenshot of each.
+set -eu
+
+if [ "$#" -ne 3 ]; then
+  echo "Usage: $0 packages-directory samples-directory results-directory" >&2
+  exit 2
+fi
+
+packages=$(CDPATH='' cd -- "$1" && pwd)
+samples=$(CDPATH='' cd -- "$2" && pwd)
+mkdir -p "$3"
+results=$(CDPATH='' cd -- "$3" && pwd)
+
+cat >"$results/inside.sh" <<'INSIDE'
+set -eu
+kind=$1 label=$2
+if command -v apt-get >/dev/null; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq --no-install-recommends xvfb xauth imagemagick mesa-vulkan-drivers libvulkan1 \
+    fontconfig fonts-dejavu-core libx11-6 libx11-xcb1 libxcb1 libwayland-client0 >/dev/null
+elif command -v dnf >/dev/null; then
+  dnf install -y -q xorg-x11-server-Xvfb ImageMagick mesa-vulkan-drivers vulkan-loader fontconfig \
+    dejavu-sans-fonts libX11 libX11-xcb libxcb libwayland-client >/dev/null
+else
+  pacman -Syu --noconfirm --quiet xorg-server-xvfb imagemagick vulkan-swrast vulkan-icd-loader \
+    fontconfig ttf-dejavu libx11 libxcb wayland >/dev/null
+fi
+! command -v pandoc && ! command -v pdftoppm || { echo "FAIL the system already has the tools"; exit 1; }
+
+case $kind in
+  appimage)
+    cp /packages/*.AppImage /tmp/app && chmod +x /tmp/app
+    export APPIMAGE_EXTRACT_AND_RUN=1
+    (cd /tmp && ./app --appimage-extract >/dev/null)
+    run=/tmp/app tools=/tmp/squashfs-root/usr/bin ;;
+  tar)
+    tar -C /opt -xzf /packages/*.tar.gz
+    run=/opt/bluefox-reader/bluefox-reader tools=/opt/bluefox-reader/usr/bin ;;
+  *)
+    case $kind in
+      deb) apt-get install -y -qq --no-install-recommends /packages/bluefox-reader.deb >/dev/null ;;
+      rpm) dnf install -y -q /packages/bluefox-reader.rpm >/dev/null ;;
+      arch) pacman -U --noconfirm --quiet /packages/bluefox-reader.pkg.tar.zst >/dev/null ;;
+    esac
+    run=bluefox-reader tools=/opt/bluefox-reader/bin ;;
+esac
+
+fail=0
+check() { if "$@" >/tmp/check.log 2>&1; then echo "ok   $label tool: $(basename "$1")"; else echo "FAIL $label tool: $(basename "$1"): $(head -2 /tmp/check.log)"; fail=1; fi; }
+check "$tools/pandoc" /samples/sample.odt -t docx -o /tmp/out.docx
+check "$tools/pdftoppm" -r 40 -png /samples/page-two.pdf /tmp/page
+check "$tools/pdfinfo" /samples/page-two.pdf
+check "$tools/pdftotext" /samples/page-two.pdf /tmp/page.txt
+check "$tools/xclip" -version
+check "$tools/wl-copy" --version
+
+Xvfb :99 -screen 0 1280x860x24 >/dev/null 2>&1 &
+export DISPLAY=:99 HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/run LANG=C.UTF-8
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+sleep 2
+for file in sample.docx page-two.pdf sample.md sample.odt; do
+  "$run" "/samples/$file" >"/tmp/app.log" 2>&1 &
+  pid=$!
+  sleep 12
+  if kill -0 "$pid" 2>/dev/null; then
+    import -window root "/results/$label-${file##*.}.png"
+    echo "ok   $label opened $file"
+  else
+    echo "FAIL $label $file: $(tail -3 /tmp/app.log)"
+    fail=1
+  fi
+  pkill -f bluefox-reader 2>/dev/null || kill "$pid" 2>/dev/null || true
+  sleep 2
+done
+exit $fail
+INSIDE
+
+status=0
+for target in ubuntu:22.04=appimage ubuntu:24.04=appimage ubuntu:26.04=appimage debian:12=appimage \
+  fedora:latest=appimage archlinux:latest=appimage \
+  ubuntu:24.04=deb fedora:latest=rpm archlinux:latest=arch debian:12=tar; do
+  image=${target%=*} kind=${target#*=}
+  label="$(echo "$image" | tr ':/' '--')-$kind"
+  echo "== $label"
+  docker run --rm --name "bluefox-test-$label" --memory 4g --cpus="${CPUS:-4}" \
+    -v "$packages:/packages:ro" -v "$samples:/samples:ro" -v "$results:/results" \
+    "$image" sh /results/inside.sh "$kind" "$label" 2>&1 | grep -E "^(ok|FAIL)|error" || status=1
+done
+exit $status
