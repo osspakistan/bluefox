@@ -32,7 +32,7 @@ Bluefox was built for that moment. It treats DOCX like any other file you were s
 - **Compare side by side.** Put up to four documents in one tab.
 - **Read late without glare.** Pick White, Soft or Dark pages.
 - **Install one file.** Everything it needs is inside.
-- **Your documents stay on your computer.** There is no account and no tracking.
+- **Your documents stay on your computer.** There is no account and no tracking. Bluefox goes online only when you open a link or check for updates.
 - **Use it in your language.** Bluefox speaks 18.
 
 ## What else is out there
@@ -66,6 +66,10 @@ Using AppImage and want it in your app menu? Press **Add to app menu** on Home.
 | Unpack and run | [.tar.gz](https://github.com/osspakistan/bluefox/releases/latest/download/bluefox-reader-linux-x86_64.tar.gz) |
 
 [Checksums](https://github.com/osspakistan/bluefox/releases/latest/download/SHA256SUMS.txt) come with every release. See [which systems we tested](docs/TESTING.md).
+
+## Update
+
+Press **Check for updates** on Home. AppImage updates itself in one click. For other downloads, install the new file over the old one. Steps for each are in [docs/UPDATING.md](docs/UPDATING.md).
 
 ## Shortcuts
 

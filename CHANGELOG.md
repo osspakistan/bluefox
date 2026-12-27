@@ -2,6 +2,16 @@
 
 All notable changes to Bluefox Reader are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Check for updates** on Home. The AppImage replaces itself; packages are downloaded to install.
+
+### Fixed
+
+- The menu entry added from the AppImage could show without its icon.
+
 ## [0.1.0] - 2026-12-27
 
 First version of Bluefox Reader, built on F-Office document engine.
