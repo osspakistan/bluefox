@@ -85,7 +85,9 @@ cp "$work/pandoc-$PANDOC_VERSION/share/doc/pandoc/COPYRIGHT" "$app/usr/share/lic
   curl -fsSL -o "$app/usr/share/licenses/pandoc.txt" "https://raw.githubusercontent.com/jgm/pandoc/$PANDOC_VERSION/COPYRIGHT"
 
 install -m644 "$here/bluefox-reader.desktop" "$app/bluefox-reader.desktop"
-install -m644 "$editor/assets/bluefox-launcher.png" "$app/bluefox-reader.png"
+"$here/install-icons.sh" "$app/usr"
+install -m644 "$here/icons/256.png" "$app/bluefox-reader.png"
+install -Dm644 "$here/bluefox-reader.appdata.xml" "$app/usr/share/metainfo/bluefox-reader.appdata.xml"
 ln -s bluefox-reader.png "$app/.DirIcon"
 cat >"$app/AppRun" <<'RUN'
 #!/bin/sh
@@ -132,7 +134,8 @@ contents:
   - { src: $app/usr/share/licenses, dst: /opt/bluefox-reader/share/licenses, type: tree }
   - { src: $work/bluefox-reader, dst: /usr/bin/bluefox-reader }
   - { src: $here/bluefox-reader.desktop, dst: /usr/share/applications/bluefox-reader.desktop }
-  - { src: $editor/assets/bluefox-launcher.png, dst: /usr/share/pixmaps/bluefox-reader.png }
+  - { src: $app/usr/share/icons, dst: /usr/share/icons, type: tree }
+  - { src: $here/bluefox-reader.appdata.xml, dst: /usr/share/metainfo/bluefox-reader.appdata.xml }
 overrides:
   deb:
     depends: [libvulkan1, mesa-vulkan-drivers, libx11-6, libxcb1, libwayland-client0, libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0]

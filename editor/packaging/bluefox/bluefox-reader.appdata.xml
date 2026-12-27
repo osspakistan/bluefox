@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.osspakistan.bluefox</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Bluefox Reader</name>
+  <summary>Read and present DOCX, PDF and text files</summary>
+  <developer id="io.github.osspakistan">
+    <name>OSS Pakistan</name>
+  </developer>
+  <description>
+    <p>Open a DOCX or PDF file and read it, without opening an office suite. Your file stays as it arrived.</p>
+    <ul>
+      <li>Word, PDF, ODT, RTF, TXT and Markdown files</li>
+      <li>Tabs, with up to four documents side by side</li>
+      <li>Present: write, draw, highlight, point, hide and take screenshots</li>
+      <li>White, Soft and Dark pages, in 18 languages</li>
+      <li>No account and no tracking</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">bluefox-reader.desktop</launchable>
+  <url type="homepage">https://github.com/osspakistan/bluefox</url>
+  <url type="bugtracker">https://github.com/osspakistan/bluefox/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Present mode with a highlight, an arrow and a note</caption>
+      <image>https://raw.githubusercontent.com/osspakistan/bluefox/main/docs/screenshots/present.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Home with recent documents</caption>
+      <image>https://raw.githubusercontent.com/osspakistan/bluefox/main/docs/screenshots/home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Two documents side by side</caption>
+      <image>https://raw.githubusercontent.com/osspakistan/bluefox/main/docs/screenshots/panes.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-12-27" />
+  </releases>
+</component>

@@ -47,7 +47,12 @@ case $kind in
         dnf install -y -q --setopt=install_weak_deps=False --disablerepo='*openh264*' /packages/bluefox-reader.rpm >/dev/null ;;
       arch) pacman -U --noconfirm /packages/bluefox-reader.pkg.tar.zst >/dev/null ;;
     esac
-    run=bluefox-reader tools=/opt/bluefox-reader/bin ;;
+    run=bluefox-reader tools=/opt/bluefox-reader/bin
+    # A package must put the menu entry, its icons and its description in place.
+    for file in applications/bluefox-reader.desktop metainfo/bluefox-reader.appdata.xml \
+      icons/hicolor/48x48/apps/bluefox-reader.png icons/hicolor/scalable/apps/bluefox-reader.svg; do
+      [ -f "/usr/share/$file" ] || { echo "FAIL $label missing /usr/share/$file"; exit 1; }
+    done ;;
 esac
 
 fail=0
