@@ -69,6 +69,10 @@ Need to edit? Use an office suite. It is good at that.
 
 Bluefox checks for a new version when it starts. The AppImage downloads it by itself and asks you to restart. Other downloads show a bar with a **Download** button. Turn this off with **Automatic updates** on Home. Steps are in [docs/UPDATING.md](docs/UPDATING.md).
 
+| Downloading | After updating |
+| --- | --- |
+| ![Home showing download progress with a Cancel button](docs/screenshots/updating.png) | ![A bar saying Bluefox was updated, with a What's new button](docs/screenshots/updated.png) |
+
 ## Shortcuts
 
 | Keys | Action |
