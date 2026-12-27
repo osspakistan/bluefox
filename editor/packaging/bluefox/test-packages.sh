@@ -64,12 +64,21 @@ sleep 2
 for file in sample.docx page-two.pdf sample.md sample.odt; do
   "$run" "/samples/$file" >"/tmp/app.log" 2>&1 &
   pid=$!
-  sleep 12
-  if kill -0 "$pid" 2>/dev/null; then
+  # Without a graphics card the first frame can take a while, so wait for the
+  # screen to show more than a blank window before judging.
+  drawn=0
+  for _ in $(seq 1 30); do
+    sleep 4
+    import -window root /tmp/screen.png
+    colours=$(identify -format %k /tmp/screen.png)
+    [ "$colours" -gt 40 ] && { drawn=1; break; }
+  done
+  sleep 6
+  if kill -0 "$pid" 2>/dev/null && [ "$drawn" = 1 ]; then
     import -window root "/results/$label-${file##*.}.png"
     echo "ok   $label opened $file"
   else
-    echo "FAIL $label $file: $(tail -3 /tmp/app.log)"
+    echo "FAIL $label $file: nothing drawn. $(tail -3 /tmp/app.log)"
     fail=1
   fi
   pkill -f bluefox-reader 2>/dev/null || kill "$pid" 2>/dev/null || true
