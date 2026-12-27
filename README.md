@@ -1,36 +1,96 @@
-# Bluefox Reader
+<p align="center">
+  <img src="assets/logo/icon.svg" width="96" height="96" alt="Bluefox Reader">
+</p>
 
-Bluefox is a local, read-only document reader. It uses the Bluefox layout engine for Word and Poppler for PDF.
+<h1 align="center">Bluefox Reader</h1>
 
-| Formats | Reading support |
+<p align="center">A calm, local document reader for Linux, built for reading and presenting.</p>
+
+Bluefox opens Word, PDF and text documents on your own computer. It never edits your files, and there is no account, upload or tracking. The only time it uses the network is when you ask it to open a link.
+
+![Present mode with a highlight, an arrow and a note](docs/screenshots/present.png)
+
+## Features
+
+- **Reads** DOC, DOCX, DOCM, DOTX, DOTM, PDF, ODT, RTF, TXT and Markdown.
+- **Tabs and panes.** Each tab holds up to four documents side by side, as many as your window is wide enough for.
+- **Present mode.** Write a note, draw, highlight, point with a laser or spotlight, hide sensitive parts, and take a screenshot.
+- **Comfortable reading.** White, Soft or Dark pages, a light and dark theme, and bars that hide while you scroll.
+- **Open from a link.** Paste a direct link to a document.
+- **18 languages.** It follows your system, and you can change it on Home or in the File menu.
+
+| Home | Panes |
 | --- | --- |
-| `.doc`, `.docx`, `.docm`, `.dotx`, `.dotm` | Word layout, with legacy DOC converted in memory. Macros are never run. |
-| `.pdf` | Page navigation, zoom, find by page, and selectable or copyable extracted text. Scans render without OCR. |
-| `.txt`, `.md`, `.odt`, `.rtf` | Converted locally into a reading layout. Converted layouts can differ from the original and images are represented by their captions. |
+| ![Home with recent documents](docs/screenshots/home.png) | ![Two documents side by side](docs/screenshots/panes.png) |
 
-Install `poppler-utils` for PDF and Pandoc with Markdown, ODT, and RTF input support for the converted formats. Word viewing needs neither. Conversion and rendering leave the source file untouched.
+## Install
 
-Use **Ctrl+F** to find text. In PDFs, **Page text** opens a selectable text view and **Copy text** copies the current page's extracted text.
+There is no packaged release yet. For now, build it from source.
 
-## Presentation and screenshots
+### 1. What you need
 
-Click **Present** to open an annotation canvas. Pen, Highlight, Arrow, Laser, Spotlight, Text, Blur, Solid cover, Eraser, and Move work on the current page. Text supports plain labels, backed labels, and arrow callouts. Undo and Clear page act on the current page. Marks survive zoom, page changes, and leaving presentation mode for as long as this document remains open.
-
-For a PNG, choose **Page**, **Visible**, or **Area**. With Area, drag a rectangle on the page. Use **Copy screenshot** or **Save PNG**. Captures include annotations and opaque covers, but exclude the app controls and the area-selection outline. Solid cover replaces every pixel in its rectangle in the PNG. The original document is never edited. Prefer solid cover over blur when hiding sensitive content.
-
-On Linux, copying PNGs requires `wl-clipboard` on Wayland or `xclip` on X11.
-
-Run from `editor/`:
+Rust (the version in `rust-toolchain.toml` is picked up automatically), and on Ubuntu or Debian:
 
 ```sh
-cargo run --locked -- [document]
+sudo apt install pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev
+sudo apt install poppler-utils pandoc   # PDF, and ODT/RTF/TXT/Markdown
+sudo apt install wl-clipboard xclip     # copying screenshots
 ```
 
-To stage a Linux installation with the Bluefox executable, launcher icon and upstream notices:
+### 2. Build and run
 
 ```sh
-cargo build --locked --bin bluefox-reader
-./packaging/bluefox/stage-linux.sh target/debug/bluefox-reader /path/to/staging
+cd editor
+cargo run --release --locked -- path/to/document.pdf
 ```
 
-Bluefox is being prepared for [OSS Pakistan](https://github.com/osspakistan). Its DOCX engine comes from [Bluefox](https://github.com/osspakistan/bluefox). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for upstream attribution.
+The first build takes a while and uses a lot of processor.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl+O` / `Ctrl+L` | Open a file / a link |
+| `Ctrl+T` / `Ctrl+W` | Home / close the pane or tab |
+| `Ctrl+Tab` | Next tab |
+| `Ctrl+\` | Split into panes |
+| `Ctrl+F` | Find |
+| `Esc` | Step back: close a menu, put a tool down, leave Present |
+
+In Present mode: `T` text, `D` draw, `B` hide, `L` point, `S` screenshot, `Delete` remove the selection, `Ctrl+Z` undo, `Ctrl+Shift+Z` redo.
+
+## What works and what does not
+
+| | |
+| --- | --- |
+| ✅ | Ubuntu on Wayland and X11 |
+| ⚠️ | Other Linux distributions: not tested |
+| ❌ | macOS and Windows: not built yet |
+| ⚠️ | ODT, RTF, TXT and Markdown are converted, so layout can differ and images show as captions |
+| ⚠️ | Find in a PDF jumps to the matching page but does not highlight the word |
+| ⚠️ | Scanned PDFs can be viewed but not searched (no OCR) |
+| ⚠️ | On Dark pages, photos look like negatives. Use Soft or White |
+| ⚠️ | Arabic text is translated, but the layout is not mirrored |
+| ❌ | Marks made in Present are not saved into the document. Take a screenshot to keep them |
+| ❌ | Open tabs are not restored after closing |
+
+**Hiding sensitive content:** use **Solid**, not Blur. Blurred text can sometimes be recovered.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `editor/` | The desktop app |
+| `crates/` | The document engine that lays out and draws pages |
+| `locales/` | Translations |
+| `assets/` | Logo files |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License and credits
+
+[MIT](LICENSE). Bluefox Reader is built on [F-Office](https://github.com/f-hq/f-office) by Onur Solmaz and contributors, whose engine does the Word layout. Third-party notices are in [NOTICE](NOTICE).
+
+Made by [OSS Pakistan](https://github.com/osspakistan).
