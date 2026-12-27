@@ -20,7 +20,19 @@
 2. In your file manager, open its **Properties** and allow it to **run as a program**.
 3. **Double-click** it.
 
-That is all. Everything Bluefox needs is inside that one file. It works on Ubuntu 22.04 and newer, and other Linux systems of a similar age.
+That is all. Everything Bluefox needs is inside that one file.
+
+### Other downloads
+
+| Your system | File |
+| --- | --- |
+| Any Linux, nothing to install | [AppImage](https://github.com/osspakistan/bluefox/releases/latest/download/Bluefox-Reader-x86_64.AppImage) |
+| Ubuntu, Debian, Mint | [.deb](https://github.com/osspakistan/bluefox/releases/latest/download/bluefox-reader.deb) |
+| Fedora, RHEL | [.rpm](https://github.com/osspakistan/bluefox/releases/latest/download/bluefox-reader.rpm) |
+| Arch, Manjaro | [.pkg.tar.zst](https://github.com/osspakistan/bluefox/releases/latest/download/bluefox-reader.pkg.tar.zst) |
+| Unpack and run | [.tar.gz](https://github.com/osspakistan/bluefox/releases/latest/download/bluefox-reader-linux-x86_64.tar.gz) |
+
+[Checksums](https://github.com/osspakistan/bluefox/releases/latest/download/SHA256SUMS.txt) are published with every release.
 
 ## What it does
 
