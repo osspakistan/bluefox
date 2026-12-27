@@ -750,7 +750,9 @@
   "reader.updateNow": "立即更新",
   "reader.downloadUpdate": "下載",
   "reader.downloadingUpdate": "正在下載…",
-  "reader.updated": "已更新。請關閉 Bluefox 後重新開啟。",
   "reader.updateFailed": "更新失敗：{error}",
-  "reader.installWith": "然後用以下指令安裝：{command}"
+  "reader.installWith": "然後用以下指令安裝：{command}",
+  "reader.whatsNew": "更新內容",
+  "reader.restart": "重新啟動 Bluefox",
+  "reader.updatedTo": "已更新至 {version}。"
 }

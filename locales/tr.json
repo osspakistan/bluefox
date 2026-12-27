@@ -750,7 +750,9 @@
   "reader.updateNow": "Şimdi güncelle",
   "reader.downloadUpdate": "İndir",
   "reader.downloadingUpdate": "İndiriliyor…",
-  "reader.updated": "Güncellendi. Bluefox’u kapatıp yeniden açın.",
   "reader.updateFailed": "Güncellenemedi: {error}",
-  "reader.installWith": "Ardından şununla kurun: {command}"
+  "reader.installWith": "Ardından şununla kurun: {command}",
+  "reader.whatsNew": "Yenilikler",
+  "reader.restart": "Bluefox’u yeniden başlat",
+  "reader.updatedTo": "{version} sürümüne güncellendi."
 }

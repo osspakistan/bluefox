@@ -750,7 +750,9 @@
   "reader.updateNow": "Actualizar ahora",
   "reader.downloadUpdate": "Descargar",
   "reader.downloadingUpdate": "Descargando…",
-  "reader.updated": "Actualizado. Cierra Bluefox y vuelve a abrirlo.",
   "reader.updateFailed": "No se pudo actualizar: {error}",
-  "reader.installWith": "Luego instálalo con: {command}"
+  "reader.installWith": "Luego instálalo con: {command}",
+  "reader.whatsNew": "Novedades",
+  "reader.restart": "Reiniciar Bluefox",
+  "reader.updatedTo": "Actualizado a {version}."
 }

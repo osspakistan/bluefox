@@ -2,6 +2,7 @@
 //! an installed package is downloaded by the browser and installed by its user.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::{Context as _, Result, bail};
 use sha2::{Digest as _, Sha256};
@@ -12,6 +13,16 @@ const LATEST: &str = "https://api.github.com/repos/osspakistan/bluefox/releases/
 const RELEASES: &str = "https://github.com/osspakistan/bluefox/releases";
 const APPIMAGE: &str = "Bluefox-Reader-x86_64.AppImage";
 const APPIMAGE_LIMIT: usize = 500 * 1024 * 1024;
+
+/// A newer release, as it concerns this copy.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Release {
+    pub(crate) version: String,
+    /// The size of this copy's file in bytes, or 0 when the release does not say.
+    pub(crate) size: u64,
+    /// What changed, as the release notes list it.
+    pub(crate) notes: Vec<String>,
+}
 
 /// How this copy was installed, which decides how it is updated.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,26 +101,66 @@ fn newer(latest: &str, current: &str) -> bool {
 }
 
 fn fetch(url: &str, limit: usize) -> Result<Vec<u8>> {
-    http::download(url, limit, |hop| {
-        if hop.starts_with("https://") {
-            Ok(())
-        } else {
-            Err("The update link is not secure.".to_owned())
-        }
-    })
+    http::download(url, limit, secure)
 }
 
-/// The newest release's version, if it is newer than this one.
-pub(crate) fn check() -> Result<Option<String>> {
-    let body = fetch(LATEST, 2 * 1024 * 1024)?;
-    let release: serde_json::Value = serde_json::from_slice(&body)?;
-    let version = release
+fn secure(hop: &str) -> Result<(), String> {
+    if hop.starts_with("https://") {
+        Ok(())
+    } else {
+        Err("The update link is not secure.".to_owned())
+    }
+}
+
+/// The first few points of release notes, without their Markdown.
+fn points(notes: &str) -> Vec<String> {
+    notes
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- "))
+        .take(5)
+        .map(|point| point.replace("**", "").replace('`', ""))
+        .collect()
+}
+
+/// Reads the answer about the newest release.
+fn release(body: &[u8], file: &str, current: &str) -> Result<Option<Release>> {
+    let answer: serde_json::Value = serde_json::from_slice(body)?;
+    let version = answer
         .get("tag_name")
         .and_then(serde_json::Value::as_str)
         .map(|tag| tag.trim_start_matches('v'))
         .filter(|version| numbers(version).is_some())
         .context("The release has no version")?;
-    Ok(newer(version, env!("CARGO_PKG_VERSION")).then(|| version.to_owned()))
+    if !newer(version, current) {
+        return Ok(None);
+    }
+    let size = answer
+        .get("assets")
+        .and_then(serde_json::Value::as_array)
+        .and_then(|assets| {
+            assets
+                .iter()
+                .find(|asset| asset.get("name").and_then(serde_json::Value::as_str) == Some(file))
+        })
+        .and_then(|asset| asset.get("size"))
+        .and_then(serde_json::Value::as_u64)
+        .unwrap_or(0);
+    let notes = answer
+        .get("body")
+        .and_then(serde_json::Value::as_str)
+        .map(points)
+        .unwrap_or_default();
+    Ok(Some(Release {
+        version: version.to_owned(),
+        size,
+        notes,
+    }))
+}
+
+/// The newest release, if it is newer than this copy.
+pub(crate) fn check(install: &Install) -> Result<Option<Release>> {
+    let body = fetch(LATEST, 2 * 1024 * 1024)?;
+    release(&body, install.file(), env!("CARGO_PKG_VERSION"))
 }
 
 /// Whether `bytes` are the file that the checksum list names `file`.
@@ -140,18 +191,33 @@ fn replace(program: &Path, bytes: &[u8]) -> Result<()> {
     written.context("Could not replace the app file")
 }
 
-/// Downloads the release `version` over the `AppImage` at `program`.
-pub(crate) fn update_appimage(program: &Path, version: &str) -> Result<()> {
+/// Downloads the release `version` over the `AppImage` at `program`, counting
+/// the bytes into `done`. Returns `false` when `stop` ended it first.
+pub(crate) fn update_appimage(
+    program: &Path,
+    version: &str,
+    done: &AtomicU64,
+    stop: &AtomicBool,
+) -> Result<bool> {
     let install = Install::AppImage(program.to_owned());
     let sums = fetch(
         &format!("{RELEASES}/download/v{version}/SHA256SUMS.txt"),
         64 * 1024,
     )?;
-    let bytes = fetch(&install.link(version), APPIMAGE_LIMIT)?;
+    let downloaded =
+        http::download_watched(&install.link(version), APPIMAGE_LIMIT, secure, |bytes| {
+            done.store(bytes as u64, Ordering::Relaxed);
+            !stop.load(Ordering::Relaxed)
+        });
+    if stop.load(Ordering::Relaxed) {
+        return Ok(false);
+    }
+    let bytes = downloaded?;
     if !matches_sum(&String::from_utf8_lossy(&sums), APPIMAGE, &bytes) {
         bail!("The download does not match its checksum");
     }
-    replace(program, &bytes)
+    replace(program, &bytes)?;
+    Ok(true)
 }
 
 #[cfg(test)]
@@ -165,6 +231,19 @@ mod tests {
         assert!(!newer("0.1.0", "0.1.0"));
         assert!(!newer("0.0.9", "0.1.0"));
         assert!(!newer("next", "0.1.0"));
+    }
+
+    #[test]
+    fn a_release_gives_the_size_of_this_copys_file_and_what_changed() {
+        let body =
+            br###"{"tag_name":"v9.0.0","body":"## Changed\n\n- **Faster** start\n- Fix `Esc`",
+            "assets":[{"name":"a.deb","size":5},{"name":"b.rpm","size":7}]}"###;
+        let found = release(body, "b.rpm", "0.1.0")
+            .expect("read")
+            .expect("newer");
+        assert_eq!(found.size, 7);
+        assert_eq!(found.notes, ["Faster start", "Fix Esc"]);
+        assert_eq!(release(body, "b.rpm", "9.0.0").expect("read"), None);
     }
 
     #[test]

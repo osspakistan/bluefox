@@ -750,7 +750,9 @@
   "reader.updateNow": "อัปเดตเลย",
   "reader.downloadUpdate": "ดาวน์โหลด",
   "reader.downloadingUpdate": "กำลังดาวน์โหลด…",
-  "reader.updated": "อัปเดตแล้ว ปิด Bluefox แล้วเปิดใหม่",
   "reader.updateFailed": "อัปเดตไม่สำเร็จ: {error}",
-  "reader.installWith": "จากนั้นติดตั้งด้วย: {command}"
+  "reader.installWith": "จากนั้นติดตั้งด้วย: {command}",
+  "reader.whatsNew": "มีอะไรใหม่",
+  "reader.restart": "เริ่ม Bluefox ใหม่",
+  "reader.updatedTo": "อัปเดตเป็น {version} แล้ว"
 }

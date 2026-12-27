@@ -353,6 +353,15 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The path or link of every open document.
+    pub(super) fn open_sources(&self) -> Vec<String> {
+        self.tabs
+            .iter()
+            .flat_map(|tab| tab.panes.iter().flatten())
+            .map(|doc| doc.source.clone())
+            .collect()
+    }
+
     /// How many panes the window is wide enough for.
     fn room_for(window: &Window) -> usize {
         ((content_width(window) / PANE_WIDTH) as usize).clamp(1, MOST_PANES)

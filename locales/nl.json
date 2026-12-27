@@ -750,7 +750,9 @@
   "reader.updateNow": "Nu bijwerken",
   "reader.downloadUpdate": "Downloaden",
   "reader.downloadingUpdate": "Downloaden…",
-  "reader.updated": "Bijgewerkt. Sluit Bluefox en open het opnieuw.",
   "reader.updateFailed": "Bijwerken mislukt: {error}",
-  "reader.installWith": "Installeer daarna met: {command}"
+  "reader.installWith": "Installeer daarna met: {command}",
+  "reader.whatsNew": "Nieuw",
+  "reader.restart": "Bluefox opnieuw starten",
+  "reader.updatedTo": "Bijgewerkt naar {version}."
 }

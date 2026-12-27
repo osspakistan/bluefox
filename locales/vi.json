@@ -750,7 +750,9 @@
   "reader.updateNow": "Cập nhật ngay",
   "reader.downloadUpdate": "Tải xuống",
   "reader.downloadingUpdate": "Đang tải xuống…",
-  "reader.updated": "Đã cập nhật. Đóng Bluefox rồi mở lại.",
   "reader.updateFailed": "Không cập nhật được: {error}",
-  "reader.installWith": "Sau đó cài bằng: {command}"
+  "reader.installWith": "Sau đó cài bằng: {command}",
+  "reader.whatsNew": "Có gì mới",
+  "reader.restart": "Khởi động lại Bluefox",
+  "reader.updatedTo": "Đã cập nhật lên {version}."
 }

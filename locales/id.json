@@ -750,7 +750,9 @@
   "reader.updateNow": "Perbarui sekarang",
   "reader.downloadUpdate": "Unduh",
   "reader.downloadingUpdate": "Mengunduh…",
-  "reader.updated": "Diperbarui. Tutup Bluefox lalu buka lagi.",
   "reader.updateFailed": "Gagal memperbarui: {error}",
-  "reader.installWith": "Lalu pasang dengan: {command}"
+  "reader.installWith": "Lalu pasang dengan: {command}",
+  "reader.whatsNew": "Yang baru",
+  "reader.restart": "Mulai ulang Bluefox",
+  "reader.updatedTo": "Diperbarui ke {version}."
 }

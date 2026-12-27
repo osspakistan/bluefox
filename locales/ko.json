@@ -750,7 +750,9 @@
   "reader.updateNow": "지금 업데이트",
   "reader.downloadUpdate": "다운로드",
   "reader.downloadingUpdate": "다운로드 중…",
-  "reader.updated": "업데이트했습니다. Bluefox를 닫고 다시 여세요.",
   "reader.updateFailed": "업데이트하지 못했습니다: {error}",
-  "reader.installWith": "그런 다음 설치: {command}"
+  "reader.installWith": "그런 다음 설치: {command}",
+  "reader.whatsNew": "새로운 기능",
+  "reader.restart": "Bluefox 다시 시작",
+  "reader.updatedTo": "{version} 버전으로 업데이트했습니다."
 }

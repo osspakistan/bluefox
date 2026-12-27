@@ -188,6 +188,17 @@ pub(super) fn get_bytes_following_redirects(
     max_bytes: usize,
     validate_url: impl Fn(&str) -> Result<(), String>,
 ) -> Result<Vec<u8>, HttpError> {
+    get_bytes_watched(url, max_bytes, validate_url, |_| true)
+}
+
+/// [`get_bytes_following_redirects`], telling `watch` how many bytes have
+/// arrived. The download stops when `watch` says `false`.
+fn get_bytes_watched(
+    url: &str,
+    max_bytes: usize,
+    validate_url: impl Fn(&str) -> Result<(), String>,
+    watch: impl Fn(usize) -> bool,
+) -> Result<Vec<u8>, HttpError> {
     let mut current = url.trim().to_owned();
     for hop in 0..=MAX_REDIRECTS {
         validate_url(&current).map_err(HttpError::Redirect)?;
@@ -221,7 +232,7 @@ pub(super) fn get_bytes_following_redirects(
         if !(200..=299).contains(&status) {
             return Err(HttpError::Status(status));
         }
-        return read_body_limited(response.body_mut(), max_bytes);
+        return read_body_watched(response.body_mut(), max_bytes, &watch);
     }
     Err(HttpError::Redirect(format!(
         "exceeded maximum of {MAX_REDIRECTS} redirects"
@@ -237,11 +248,29 @@ pub(crate) fn download(
     Ok(get_bytes_following_redirects(url, max_bytes, validate_url)?)
 }
 
+/// The redirect-following download, reporting its progress, for the updater.
+pub(crate) fn download_watched(
+    url: &str,
+    max_bytes: usize,
+    validate_url: impl Fn(&str) -> Result<(), String>,
+    watch: impl Fn(usize) -> bool,
+) -> anyhow::Result<Vec<u8>> {
+    Ok(get_bytes_watched(url, max_bytes, validate_url, watch)?)
+}
+
 /// Reads a response body up to `max_bytes` using [`Read::take(max_bytes + 1)`].
 ///
 /// Fails fast when `Content-Length` already exceeds `max_bytes`, and still enforces the cap when
 /// `Content-Length` is omitted (chunked encoding) or understated.
 fn read_body_limited(body: &mut ureq::Body, max_bytes: usize) -> Result<Vec<u8>, HttpError> {
+    read_body_watched(body, max_bytes, &|_| true)
+}
+
+fn read_body_watched(
+    body: &mut ureq::Body,
+    max_bytes: usize,
+    watch: &dyn Fn(usize) -> bool,
+) -> Result<Vec<u8>, HttpError> {
     let max_u64 = max_bytes as u64;
     if let Some(len) = body.content_length()
         && len > max_u64
@@ -250,10 +279,20 @@ fn read_body_limited(body: &mut ureq::Body, max_bytes: usize) -> Result<Vec<u8>,
     }
     let cap = max_u64.saturating_add(1);
     let mut out = Vec::new();
-    body.as_reader()
-        .take(cap)
-        .read_to_end(&mut out)
-        .map_err(|err| HttpError::Network(err.to_string()))?;
+    let mut reader = body.as_reader().take(cap);
+    let mut chunk = vec![0; 64 * 1024];
+    loop {
+        let read = match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(read) => read,
+            Err(err) if err.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(err) => return Err(HttpError::Network(err.to_string())),
+        };
+        out.extend_from_slice(chunk.get(..read).unwrap_or_default());
+        if !watch(out.len()) {
+            return Err(HttpError::Network("stopped".to_owned()));
+        }
+    }
     if out.len() > max_bytes {
         return Err(HttpError::TooLarge { max_bytes });
     }
