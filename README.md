@@ -67,6 +67,6 @@ That is all. Everything Bluefox needs is inside that one file.
 
 ---
 
-[Contribute or build it yourself](CONTRIBUTING.md) · [Report a security problem](SECURITY.md) · [MIT License](LICENSE)
+[Contribute or build it yourself](CONTRIBUTING.md) · [Tested systems](docs/TESTING.md) · [Report a security problem](SECURITY.md) · [MIT License](LICENSE)
 
 Built by [OSS Pakistan](https://github.com/osspakistan) on [F-Office](https://github.com/f-hq/f-office) by Onur Solmaz and contributors. Bundled programs keep their own licenses, listed inside the download. See [NOTICE](NOTICE).
