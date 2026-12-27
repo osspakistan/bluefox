@@ -1,6 +1,6 @@
 # Tested downloads
 
-Screenshots of Bluefox 0.1.0 taken on 27 December 2026. Each system was a clean Docker container **without Pandoc or Poppler installed**, so these show that each download carries what it needs.
+Screenshots of Bluefox Reader 0.1.0 taken on 27 December 2026. Each system was a clean Docker container **without Pandoc or Poppler installed**, so these show that each download carries what it needs.
 
 | System | Download | Word | PDF | Markdown | ODT |
 | --- | --- | --- | --- | --- | --- |

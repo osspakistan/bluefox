@@ -6,7 +6,7 @@ All notable changes to Bluefox Reader are recorded here. The format follows [Kee
 
 ### Changed
 
-- The app is now called **Bluefox**.
+- The app now shows as **Bluefox** in its window and app menu.
 
 ## [0.1.3] - 2026-12-27
 

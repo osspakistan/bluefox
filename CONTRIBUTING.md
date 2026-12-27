@@ -1,4 +1,4 @@
-# Contributing to Bluefox
+# Contributing to Bluefox Reader
 
 Thank you for helping. Bug reports, translations and code are all welcome.
 

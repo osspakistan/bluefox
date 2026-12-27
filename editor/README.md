@@ -1,4 +1,4 @@
-# Bluefox desktop
+# Bluefox Reader desktop
 
 From this directory, run `cargo run --locked -- [document]`. The Bluefox entry point is `src/bluefox.rs`. Its reader window uses the Bluefox document layout and rendering code from this workspace.
 

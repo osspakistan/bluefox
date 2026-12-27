@@ -2,7 +2,7 @@
   <img src="assets/logo/icon.svg" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">Bluefox</h1>
+<h1 align="center">Bluefox Reader</h1>
 
 <h3 align="center">Why open a whole office just to read one file?</h3>
 

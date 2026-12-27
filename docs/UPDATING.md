@@ -1,4 +1,4 @@
-# Updating Bluefox
+# Updating Bluefox Reader
 
 Bluefox checks for a new version when it starts.
 
