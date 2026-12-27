@@ -9,8 +9,8 @@ permissions:
 
 jobs:
   linux:
-    # Binaries built here need the glibc of Ubuntu 24.04 or newer.
-    runs-on: ubuntu-24.04
+    # The oldest supported system, so the file also runs on newer ones.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - name: Check the tag matches the app version
@@ -21,7 +21,7 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev
+          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev poppler-utils xclip wl-clipboard patchelf
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: editor -> target
@@ -29,7 +29,7 @@ jobs:
         working-directory: editor
         run: cargo build --release --locked --bin bluefox-reader
       - name: Package
-        run: editor/packaging/bluefox/package-linux.sh editor/target/release/bluefox-reader dist "$VERSION"
+        run: editor/packaging/bluefox/build-appimage.sh editor/target/release/bluefox-reader dist "$VERSION"
       - name: Release notes from the changelog
         run: |
           awk -v ver="$VERSION" 'index($0, "## [" ver "]") == 1 { on = 1; next } on && /^## / { exit } on' CHANGELOG.md >notes.md
