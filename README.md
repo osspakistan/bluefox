@@ -4,7 +4,9 @@
 
 <h1 align="center">Bluefox Reader</h1>
 
-<p align="center"><b>Open it. Read it. Present it.</b><br>Calm, private document reader for Linux. Your files never change.</p>
+<h3 align="center">Why open a whole office just to read one file?</h3>
+
+<p align="center">Bluefox opens DOCX and PDF files on Linux, so you can read them and get on with your day.</p>
 
 <p align="center">
   <a href="https://github.com/osspakistan/bluefox/releases/latest/download/Bluefox-Reader-x86_64.AppImage">
@@ -14,33 +16,34 @@
 
 ![Present mode with a highlight, an arrow and a note](docs/screenshots/present.png)
 
-## Ever opened a Word file just to read it?
+## A client sends you a DOCX
 
-On Linux that often means starting a whole office suite. You get toolbars for editing, a layout that may shift, and a file you can change by accident. Then you want to show it to someone, and you are hunting for a screen drawing tool.
+You were hoping for a PDF. PDF is made for sharing and DOCX is made for editing, but people send whatever they saved.
 
-We wanted one quiet window: open, read, point, done.
+You have nothing to edit. You want to read page two, maybe check a number, and close it. So you wait for an office suite to load, land in an editor, and try not to type into someone else's contract.
 
-## What was already there
-
-| Tool | Great at | Where it did not fit |
-| --- | --- | --- |
-| LibreOffice, ONLYOFFICE | Writing and editing | Built for editing, so heavy when you only want to read |
-| Okular | PDF and many other formats, with annotations | No DOCX in [its supported formats](https://okular.kde.org/formats/) |
-| Evince and other PDF viewers | Fast PDF reading | Made for PDF, not Word |
-| Browser | PDF, one tab away | Does not open Word files |
-
-These are good tools. Bluefox is for one job between them.
+Bluefox was built for that moment. It treats DOCX like any other file you were sent: you open it and read it. If you keep running into this too, go ahead and use it.
 
 ## What we do differently
 
-- **Read only, on purpose.** No save button, so nothing to break.
-- **Word and PDF in one window**, plus ODT, RTF, TXT and Markdown.
-- **Presenting is built in.** Write, draw, highlight, point, hide and screenshot, right on your page.
-- **Side by side.** Tabs, with up to four documents in one tab.
-- **Easy on eyes.** White, Soft or Dark pages, and bars that move out of your way.
-- **One download.** Nothing else to install.
-- **Private.** No account, no tracking. It goes online only when you open a link.
-- **18 languages.**
+- **Your file stays as it arrived.** Bluefox has no editing and no save button, so a stray key changes nothing.
+- **DOCX and PDF open in one place.** So do DOC, ODT, RTF, TXT and Markdown.
+- **You can present from it.** Highlight a line, point at a number or hide a price before you share your screen.
+- **Compare side by side.** Put up to four documents in one tab.
+- **Read late without glare.** Pick White, Soft or Dark pages.
+- **Install one file.** Everything it needs is inside.
+- **Your documents stay on your computer.** There is no account and no tracking.
+- **Use it in your language.** Bluefox speaks 18.
+
+## What else is out there
+
+| Tool | Good at | Why we still built Bluefox |
+| --- | --- | --- |
+| LibreOffice, ONLYOFFICE | Writing and editing | An editor is a lot to open when you only want to read |
+| Okular | PDF and many other formats, with annotations | DOCX is missing from [its format list](https://okular.kde.org/formats/) |
+| Evince and browsers | Quick PDF reading | They do not open your DOCX |
+
+Need to edit? Use an office suite. It is good at that.
 
 | Home | Side by side |
 | --- | --- |
@@ -48,9 +51,9 @@ These are good tools. Bluefox is for one job between them.
 
 ## Get it
 
-1. **Download** one file from table below.
+1. **Download** AppImage with button above, or pick your package below.
 2. For AppImage, open its **Properties** and allow it to **run as a program**.
-3. **Double-click.** That is all.
+3. **Double-click** it and open your file.
 
 | Your system | File |
 | --- | --- |
@@ -74,7 +77,7 @@ These are good tools. Bluefox is for one job between them.
 
 In Present mode: `T` text, `D` draw, `B` hide, `L` point, `S` screenshot.
 
-## Tech stack
+## What it is made of
 
 | Part | What we use |
 | --- | --- |
@@ -87,7 +90,7 @@ In Present mode: `T` text, `D` draw, `B` hide, `L` point, `S` screenshot.
 | Annotations | tiny-skia and cosmic-text |
 | Packaging | AppImage and nFPM, tested in Docker |
 
-## Architecture
+## How it fits together
 
 ```
           file, link or drop
@@ -136,7 +139,7 @@ bluefox/
 2. Marks live on top of pages, not inside your document.
 3. Everything a download needs travels with it.
 
-## Build and run
+## Run it from source
 
 On Ubuntu or Debian:
 
@@ -151,7 +154,7 @@ cargo run --locked -- path/to/file.docx
 
 Rust version is picked up from `rust-toolchain.toml`. First build takes a while.
 
-## Test
+## Check your changes
 
 ```sh
 cargo fmt --all --check    # in repository root
@@ -167,11 +170,11 @@ editor/packaging/bluefox/docker-appimage.sh dist 0.1.0
 editor/packaging/bluefox/test-packages.sh dist editor/packaging/bluefox/samples results
 ```
 
-## Release
+## Ship a release
 
 Push a version tag. GitHub builds all downloads, tests them and prepares a draft for review. Steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
-## What we have not solved yet
+## What it cannot do yet
 
 | Gap | For now |
 | --- | --- |
@@ -187,9 +190,9 @@ Push a version tag. GitHub builds all downloads, tests them and prepares a draft
 
 Bluefox is made for Linux only.
 
-## Your turn
+## Did it save you a wait?
 
-What slows you down when you read documents on Linux? [Tell us](https://github.com/osspakistan/bluefox/issues/new/choose). One sentence is enough.
+Or did a file open wrong? [Tell us what happened](https://github.com/osspakistan/bluefox/issues/new/choose). One sentence is enough.
 
 Want to help? Start with [contributing guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). Report security problems [privately](SECURITY.md).
 
