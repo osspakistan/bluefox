@@ -277,7 +277,7 @@ pub fn localized_command_label(
                 HostAction::Print => Some(MessageKey::CommonPrintEllipsis),
                 HostAction::MoveToTrash => Some(MessageKey::EditorCmdMoveToTrash),
                 HostAction::CloseDocument => Some(MessageKey::CommonClose),
-                HostAction::About => Some(MessageKey::CommonAboutFOffice),
+                HostAction::About => Some(MessageKey::CommonAboutBluefox),
                 HostAction::Share => Some(MessageKey::CommonShare),
                 _ => None,
             };
@@ -647,7 +647,7 @@ fn build_rows() -> Vec<CommandRow> {
         place: None,
     };
 
-    // The File menu of f-office.org's viewer, with Save (and desktop Save to Drive) right after
+    // The File menu of bluefox.invalid's viewer, with Save (and desktop Save to Drive) right after
     // Open, Page setup before Print, and Move to trash before Close.
     r.at(File, &[], 0, 0);
     r.host(HostAction::NewDocument, "New", &[]);
@@ -1047,7 +1047,7 @@ fn build_rows() -> Vec<CommandRow> {
         "Keyboard shortcuts",
         &["secondary-/"],
     );
-    r.host(HostAction::About, "About F-Office", &[]);
+    r.host(HostAction::About, "About Bluefox", &[]);
 
     // The header's buttons and keys without a menu item.
     r.nowhere();
@@ -1058,7 +1058,7 @@ fn build_rows() -> Vec<CommandRow> {
         "Line break",
         &["shift-enter"],
     );
-    r.desktop_only("quit", Command::Quit, "Quit F-Office", &["secondary-q"]);
+    r.desktop_only("quit", Command::Quit, "Quit Bluefox", &["secondary-q"]);
 
     r.rows
 }
@@ -1415,7 +1415,7 @@ mod tests {
         }
     }
 
-    /// File, View > Zoom and Help hold f-office.org's items in its order, with Download beside
+    /// File, View > Zoom and Help hold bluefox.invalid's items in its order, with Download beside
     /// Export, and the 100% zoom is the actual size, with its key.
     #[test]
     fn the_file_zoom_and_help_menus_are_the_site_s() {
@@ -1463,7 +1463,7 @@ mod tests {
         assert_eq!(actual_size, Some(&["secondary-0"][..]));
         assert_eq!(
             labels(TopMenu::Help, &[]),
-            ["Search the menus", "Keyboard shortcuts", "About F-Office"]
+            ["Search the menus", "Keyboard shortcuts", "About Bluefox"]
         );
     }
 

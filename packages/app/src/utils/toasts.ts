@@ -167,7 +167,7 @@ export interface AgentLike {
   readonly state: string;
 }
 
-/** Who made a change: its own client name, the foffice command, or the agent at work on it. */
+/** Who made a change: its own client name, the bluefox command, or the agent at work on it. */
 export function editActor(
   change: { readonly source: string; readonly client_name: string | null },
   agents: readonly AgentLike[],
@@ -177,7 +177,7 @@ export function editActor(
     return formatClientName(change.client_name);
   }
   if (change.source === "cli") {
-    return "foffice edit";
+    return "bluefox edit";
   }
   if (change.source !== "agent") {
     return null;

@@ -20,7 +20,7 @@ use std::time::Instant;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use f_office_docs_collab::CollabDoc;
+use bluefox_docs_collab::CollabDoc;
 use serde_json::{Value, json};
 
 use crate::host::desktop::websocket::tests::{ServerReader, server_text};

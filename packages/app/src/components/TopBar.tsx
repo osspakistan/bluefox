@@ -1,10 +1,10 @@
-import type { BackendDocMeta } from "@f-office/docs/backend";
+import type { BackendDocMeta } from "@bluefox/docs/backend";
 import {
   DocsMark,
   FidelityPill,
   ThemeButton,
   type Theme,
-} from "@f-office/docs-react/http";
+} from "@bluefox/docs-react/http";
 import {
   Columns2Icon,
   DownloadIcon,
@@ -126,7 +126,7 @@ export function TopBar(props: TopBarProps) {
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <h1 className="min-w-0 truncate text-lg leading-6 text-foreground">
-          {activeDoc ? activeDoc.name : "F-Office"}
+          {activeDoc ? activeDoc.name : "Bluefox"}
         </h1>
         {activeDoc?.dir_label ? (
           <span

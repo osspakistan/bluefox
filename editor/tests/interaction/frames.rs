@@ -4,10 +4,10 @@
 
 use std::time::Duration;
 
-use f_office_editor::contract::EditorCommand;
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::EDIT_PAUSE_MS;
-use f_office_editor::viewport::Strips;
+use bluefox_editor::contract::EditorCommand;
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::EDIT_PAUSE_MS;
+use bluefox_editor::viewport::Strips;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
 use crate::support::{open, place_caret, plain, select};

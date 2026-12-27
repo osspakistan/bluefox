@@ -164,7 +164,7 @@ export const COMMANDS: Readonly<Record<CommandId, Command>> = {
     taker: "page",
     needs: "nothing",
   },
-  about: { name: "About F-Office", keys: [], taker: "page", needs: "nothing" },
+  about: { name: "About Bluefox", keys: [], taker: "page", needs: "nothing" },
 };
 
 /** Whether command `id` can run while a file is open as `file` says, with text selected in it
@@ -309,7 +309,7 @@ export const COMMAND_MESSAGE_KEYS: Readonly<Record<CommandId, DocsMessageKey>> =
   "page-menu": "viewer.pageMenu.openCommand",
   advanced: "viewer.advanced.menu",
   shortcuts: "common.keyboardShortcuts",
-  about: "common.aboutFOffice",
+  about: "common.aboutBluefox",
 };
 
 /** Returns the localized (or default English) display label for command `id`. */

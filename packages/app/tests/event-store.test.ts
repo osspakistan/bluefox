@@ -15,7 +15,7 @@ const SAMPLE_STATE: AppState = {
     pid: 1234,
     base_url: "http://127.0.0.1:4190",
     mcp_url: "http://127.0.0.1:4190/mcp",
-    discovery_label: "~/.cache/foffice/sessions/default/server.json",
+    discovery_label: "~/.cache/bluefox/sessions/default/server.json",
     network_mode: "localhost",
     allowed_roots: [],
   },

@@ -15,8 +15,8 @@ const pkgDir = path.resolve(scriptsDir, "..");
 const repoDir = path.resolve(pkgDir, "..", "..");
 const distDir = path.join(pkgDir, "dist");
 
-// Link workspace @f-office packages locally when running outside npm registry install.
-const scopeDir = path.join(pkgDir, "node_modules", "@f-office");
+// Link workspace @bluefox packages locally when running outside npm registry install.
+const scopeDir = path.join(pkgDir, "node_modules", "@bluefox");
 mkdirSync(scopeDir, { recursive: true });
 for (const [name, target] of [
   ["core", path.join(repoDir, "packages", "core")],
@@ -52,7 +52,7 @@ const bin = (name) => {
   return existsSync(local) ? local : name;
 };
 
-console.log("Building @f-office/docs-react bundle and styles.css...");
+console.log("Building @bluefox/docs-react bundle and styles.css...");
 execFileSync(bin("vite"), ["build"], { cwd: pkgDir, stdio: "inherit" });
 rmSync(path.join(distDir, "styles.js"), { force: true });
 copyFileSync(
@@ -60,7 +60,7 @@ copyFileSync(
   path.join(distDir, "tokens.css"),
 );
 
-console.log("Emitting @f-office/docs-react TypeScript declarations...");
+console.log("Emitting @bluefox/docs-react TypeScript declarations...");
 execFileSync(bin("tsc"), ["-p", path.join(pkgDir, "tsconfig.build.json")], {
   cwd: pkgDir,
   stdio: "inherit",

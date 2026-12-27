@@ -3,9 +3,9 @@
 //! internal fragment; the browser's paste event gives the router every format, which
 //! `EditorView::paste_payload` takes as the browser's paste listener does.
 
-use f_office_editor::clipboard::{self, PasteKind};
-use f_office_editor::contract::{CommandOutcome, EditorCommand, Fragment};
-use f_office_editor::view::EditorView;
+use bluefox_editor::clipboard::{self, PasteKind};
+use bluefox_editor::contract::{CommandOutcome, EditorCommand, Fragment};
+use bluefox_editor::view::EditorView;
 use gpui::{ClipboardItem, Entity, TestAppContext, VisualTestContext};
 
 use crate::support::{

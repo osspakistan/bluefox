@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { initSync } from "./wasm/f_office_wasm.js";
+import { initSync } from "./wasm/bluefox_wasm.js";
 import { initWithDefaultLoader } from "./core.js";
 import type { WasmInitSource } from "./types.js";
 
@@ -59,7 +59,7 @@ export {
 } from "./core.js";
 
 /**
- * Initializes the F-Office WebAssembly module in Node.js by reading the bundled `.wasm` binary
+ * Initializes the Bluefox WebAssembly module in Node.js by reading the bundled `.wasm` binary
  * directly from disk when `source` is omitted.
  */
 export function init(source?: WasmInitSource): Promise<void> {

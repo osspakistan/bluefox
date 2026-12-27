@@ -24,7 +24,7 @@ use gpui::{App, ClipboardEntry, ClipboardItem};
 use crate::contract::{EditorCommand, Fragment};
 
 /// The type of the internal fragment on the browser's clipboard.
-pub const FRAGMENT_TYPE: &str = "application/x-f-office-fragment";
+pub const FRAGMENT_TYPE: &str = "application/x-bluefox-fragment";
 /// The type of HTML on the browser's clipboard.
 pub const HTML_TYPE: &str = "text/html";
 /// The type of plain text on the browser's clipboard.

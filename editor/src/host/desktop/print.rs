@@ -67,9 +67,9 @@ pub fn default_print_temp_dir() -> PathBuf {
     if let Ok(runtime) = std::env::var("XDG_RUNTIME_DIR")
         && !runtime.is_empty()
     {
-        return PathBuf::from(runtime).join("f-office-print");
+        return PathBuf::from(runtime).join("bluefox-print");
     }
-    std::env::temp_dir().join(format!("f-office-print-{}", std::process::id()))
+    std::env::temp_dir().join(format!("bluefox-print-{}", std::process::id()))
 }
 
 /// Sanitizes a document title into a safe single filename stem (no path separators or control
@@ -309,7 +309,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-print-test-{label}-{}-{id}",
+            "bluefox-print-test-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);

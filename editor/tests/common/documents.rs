@@ -1,6 +1,6 @@
 //! Documents that the edit session builds, which the interaction and the visual tests share.
 
-use f_office_editor::contract::{EditorCommand, EditorSession};
+use bluefox_editor::contract::{EditorCommand, EditorSession};
 
 /// A document that `commands` of the edit session build from a blank one, in order.
 pub fn built(commands: &[EditorCommand]) -> Vec<u8> {

@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
-import type { DocsChrome, FOfficeDocsElement } from "@f-office/docs";
+import type { DocsChrome, BluefoxDocsElement } from "@bluefox/docs";
 
 declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
-      "f-office-docs": DetailedHTMLProps<
-        HTMLAttributes<FOfficeDocsElement>,
-        FOfficeDocsElement
+      "bluefox-docs": DetailedHTMLProps<
+        HTMLAttributes<BluefoxDocsElement>,
+        BluefoxDocsElement
       > & {
         chrome?: DocsChrome;
         locale?: string;

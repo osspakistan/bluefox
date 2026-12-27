@@ -13,7 +13,10 @@ use std::{
     },
 };
 
-use gpui::{ImageId, RenderImage, Window};
+use gpui::{ImageId, RenderImage, SharedString, Window};
+
+use crate::i18n::MessageKey as M;
+use crate::language::say;
 use image::{Frame, RgbaImage};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -36,6 +39,15 @@ impl PageLook {
             Self::Soft => "Soft",
             Self::Dark => "Dark",
         }
+    }
+
+    /// The name shown, in the reader's language. `name` is what is saved.
+    pub(crate) fn label(self) -> SharedString {
+        say(match self {
+            Self::White => M::ReaderWhite,
+            Self::Soft => M::ReaderSoft,
+            Self::Dark => M::CommonThemeDark,
+        })
     }
 
     pub(crate) fn paper(self) -> u32 {

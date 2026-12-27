@@ -2,8 +2,8 @@
 //! (`instance.sock` for single-instance forwarding and `agent.sock` for local MCP/CLI bridges).
 //!
 //! Security invariants enforced identically for every desktop local socket:
-//! - Lives inside a strictly `0700`, non-symlink, user-owned directory (`$XDG_RUNTIME_DIR/f-office`
-//!   on Linux/Unix, `~/Library/Application Support/F-Office` on macOS, or `<temp>/f-office-uid-<uid>`
+//! - Lives inside a strictly `0700`, non-symlink, user-owned directory (`$XDG_RUNTIME_DIR/bluefox`
+//!   on Linux/Unix, `~/Library/Application Support/Bluefox` on macOS, or `<temp>/bluefox-uid-<uid>`
 //!   when neither is set).
 //! - Stale socket cleanup refuses symlinks, regular files, and sockets owned by any other user.
 //! - Socket file permissions are tightened to `0600`, propagating chmod errors instead of ignoring.
@@ -462,33 +462,33 @@ mod tests {
             socket_dir_for_channel(Channel::Stable, DesktopOs::Unix, 1000, tmp, |k| {
                 (k == "XDG_RUNTIME_DIR").then(|| "/run/user/1000".to_owned())
             }),
-            PathBuf::from("/run/user/1000/f-office")
+            PathBuf::from("/run/user/1000/bluefox")
         );
         assert_eq!(
             socket_dir_for_channel(Channel::Preview, DesktopOs::Unix, 1000, tmp, |k| {
                 (k == "XDG_RUNTIME_DIR").then(|| "/run/user/1000".to_owned())
             }),
-            PathBuf::from("/run/user/1000/f-office-preview")
+            PathBuf::from("/run/user/1000/bluefox-preview")
         );
         assert_eq!(
             socket_dir_for_channel(Channel::Stable, DesktopOs::MacOs, 501, tmp, |k| {
                 (k == "HOME").then(|| "/Users/alice".to_owned())
             }),
-            PathBuf::from("/Users/alice/Library/Application Support/F-Office")
+            PathBuf::from("/Users/alice/Library/Application Support/Bluefox")
         );
         assert_eq!(
             socket_dir_for_channel(Channel::Preview, DesktopOs::MacOs, 501, tmp, |k| {
                 (k == "HOME").then(|| "/Users/alice".to_owned())
             }),
-            PathBuf::from("/Users/alice/Library/Application Support/F-Office Preview")
+            PathBuf::from("/Users/alice/Library/Application Support/Bluefox Preview")
         );
         assert_eq!(
             socket_dir_for_channel(Channel::Stable, DesktopOs::Unix, 1000, tmp, |_| None),
-            PathBuf::from("/tmp/f-office-uid-1000")
+            PathBuf::from("/tmp/bluefox-uid-1000")
         );
         assert_eq!(
             socket_dir_for_channel(Channel::Preview, DesktopOs::Unix, 1000, tmp, |_| None),
-            PathBuf::from("/tmp/f-office-preview-uid-1000")
+            PathBuf::from("/tmp/bluefox-preview-uid-1000")
         );
     }
 }

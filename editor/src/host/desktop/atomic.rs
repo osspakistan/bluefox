@@ -192,7 +192,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-atomic-{label}-{}-{id}",
+            "bluefox-atomic-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);

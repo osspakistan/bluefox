@@ -1,5 +1,5 @@
 import { useCallback, useRef, type RefObject } from "react";
-import type { FOfficeDocsElement } from "@f-office/docs";
+import type { BluefoxDocsElement } from "@bluefox/docs";
 import type { OpenFile } from "./use-docs-persistence.js";
 
 /** The media type of a Word document. */
@@ -22,7 +22,7 @@ function exportFilename(sourceName: string, extension: string): string {
 }
 
 export type UseDocsExportsOptions = {
-  elementRef: RefObject<FOfficeDocsElement | null>;
+  elementRef: RefObject<BluefoxDocsElement | null>;
   file: OpenFile | null;
   onError: (why: string) => void;
 };

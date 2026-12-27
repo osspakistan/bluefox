@@ -8,9 +8,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as docsPkg from "@f-office/docs";
-import type { CommentInfo, Revision } from "@f-office/docs";
-import { FOfficeDocs } from "../src/f-office-docs.js";
+import * as docsPkg from "@bluefox/docs";
+import type { CommentInfo, Revision } from "@bluefox/docs";
+import { BluefoxDocs } from "../src/bluefox-docs.js";
 import { MarkupModeSwitcher } from "../src/markup-mode-switcher.js";
 import {
   acceptAllRevisionsOp,
@@ -389,19 +389,19 @@ describe("ReviewSidebar", () => {
   });
 });
 
-describe("FOfficeDocs markupMode prop & DocsApp opt-in review", () => {
-  it("forwards markupMode to <f-office-docs>", async () => {
-    docsPkg.FOfficeDocsElement.createWorker = () => new SilentWorker();
+describe("BluefoxDocs markupMode prop & DocsApp opt-in review", () => {
+  it("forwards markupMode to <bluefox-docs>", async () => {
+    docsPkg.BluefoxDocsElement.createWorker = () => new SilentWorker();
     const setMarkupMode = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "setMarkupMode")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "setMarkupMode")
       .mockResolvedValue(undefined);
     vi.spyOn(
-      docsPkg.FOfficeDocsElement.prototype,
+      docsPkg.BluefoxDocsElement.prototype,
       "openSource",
     ).mockResolvedValue(undefined);
 
     const { rerender } = render(
-      <FOfficeDocs
+      <BluefoxDocs
         source={new Uint8Array([1, 2])}
         markupMode="simple-markup"
       />,
@@ -411,7 +411,7 @@ describe("FOfficeDocs markupMode prop & DocsApp opt-in review", () => {
     });
 
     rerender(
-      <FOfficeDocs source={new Uint8Array([1, 2])} markupMode="all-markup" />,
+      <BluefoxDocs source={new Uint8Array([1, 2])} markupMode="all-markup" />,
     );
     await waitFor(() => {
       expect(setMarkupMode).toHaveBeenCalledWith("all-markup");
@@ -427,19 +427,19 @@ describe("FOfficeDocs markupMode prop & DocsApp opt-in review", () => {
     const onDocumentChange = vi.fn();
     vi.spyOn(docsPkg, "init").mockResolvedValue(undefined);
     const setMarkupMode = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "setMarkupMode")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "setMarkupMode")
       .mockResolvedValue(undefined);
     const revisionsSpy = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "revisions")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "revisions")
       .mockResolvedValue(SAMPLE_REVISIONS);
     const commentsSpy = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "comments")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "comments")
       .mockResolvedValue(SAMPLE_COMMENTS);
     const highlightSpy = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "setDocsHighlights")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "setDocsHighlights")
       .mockImplementation(() => undefined);
     const scrollSpy = vi
-      .spyOn(docsPkg.FOfficeDocsElement.prototype, "scrollToRect")
+      .spyOn(docsPkg.BluefoxDocsElement.prototype, "scrollToRect")
       .mockImplementation(() => undefined);
     const nextBytes = new Uint8Array([7, 8, 9]);
     const applySpy = vi

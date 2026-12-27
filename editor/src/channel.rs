@@ -2,11 +2,11 @@
 //!
 //! Every channel-specific value in the desktop binary — app name, macOS bundle ID, isolated
 //! config/socket directories, Linux package/desktop ID, and Ed25519 update feed URL — derives
-//! strictly from the single `F_OFFICE_CHANNEL` constant validated at build time in `build.rs`
+//! strictly from the single `BLUEFOX_CHANNEL` constant validated at build time in `build.rs`
 //! against `editor/packaging/channels.toml`. Channel identity is never inferred from a bundle ID
 //! or executable path at runtime.
 
-/// Compiled-in desktop release channel (`F_OFFICE_CHANNEL`, defaulting to `stable`).
+/// Compiled-in desktop release channel (`BLUEFOX_CHANNEL`, defaulting to `stable`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Channel {
     Stable,
@@ -77,13 +77,13 @@ impl Channel {
         }
     }
 
-    /// User-visible application name (`"F-Office"` or `"F-Office Preview"`).
+    /// User-visible application name (`"Bluefox"` or `"Bluefox Preview"`).
     #[must_use]
     pub const fn app_name(self) -> &'static str {
         self.meta().app_name
     }
 
-    /// macOS bundle identifier (`"org.foffice.FOffice"` or `"org.foffice.FOffice.preview"`).
+    /// macOS bundle identifier (`"org.bluefox.Bluefox"` or `"org.bluefox.Bluefox.preview"`).
     #[must_use]
     pub const fn bundle_id(self) -> &'static str {
         self.meta().bundle_id
@@ -105,8 +105,8 @@ impl Channel {
     #[must_use]
     pub const fn apt_upgrade_command(self) -> &'static str {
         match self {
-            Self::Stable => "sudo apt update && sudo apt upgrade f-office",
-            Self::Preview => "sudo apt update && sudo apt upgrade f-office-preview",
+            Self::Stable => "sudo apt update && sudo apt upgrade bluefox",
+            Self::Preview => "sudo apt update && sudo apt upgrade bluefox-preview",
         }
     }
 
@@ -114,8 +114,8 @@ impl Channel {
     #[must_use]
     pub const fn dnf_upgrade_command(self) -> &'static str {
         match self {
-            Self::Stable => "sudo dnf upgrade f-office",
-            Self::Preview => "sudo dnf upgrade f-office-preview",
+            Self::Stable => "sudo dnf upgrade bluefox",
+            Self::Preview => "sudo dnf upgrade bluefox-preview",
         }
     }
 }
@@ -131,23 +131,23 @@ mod tests {
 
         assert_eq!(stable.id, "stable");
         assert_eq!(preview.id, "preview");
-        assert_eq!(stable.app_name, "F-Office");
-        assert_eq!(preview.app_name, "F-Office Preview");
-        assert_eq!(stable.bundle_id, "org.foffice.FOffice");
-        assert_eq!(preview.bundle_id, "org.foffice.FOffice.preview");
-        assert_eq!(stable.macos_app_bundle, "F-Office.app");
-        assert_eq!(preview.macos_app_bundle, "F-Office Preview.app");
+        assert_eq!(stable.app_name, "Bluefox");
+        assert_eq!(preview.app_name, "Bluefox Preview");
+        assert_eq!(stable.bundle_id, "org.bluefox.Bluefox");
+        assert_eq!(preview.bundle_id, "org.bluefox.Bluefox.preview");
+        assert_eq!(stable.macos_app_bundle, "Bluefox.app");
+        assert_eq!(preview.macos_app_bundle, "Bluefox Preview.app");
         assert_eq!(stable.macos_ls_handler_rank, "Owner");
         assert_eq!(preview.macos_ls_handler_rank, "Alternate");
-        assert_eq!(stable.macos_icon_stem, "F-Office");
-        assert_eq!(preview.macos_icon_stem, "F-Office-Preview");
+        assert_eq!(stable.macos_icon_stem, "Bluefox");
+        assert_eq!(preview.macos_icon_stem, "Bluefox-Preview");
         assert_eq!(
             stable.update_manifest_url,
-            "https://f-office.org/downloads/releases.json"
+            "https://bluefox.invalid/downloads/releases.json"
         );
         assert_eq!(
             preview.update_manifest_url,
-            "https://f-office.org/downloads/preview/releases.json"
+            "https://bluefox.invalid/downloads/preview/releases.json"
         );
 
         // Zero collision across config dirs, socket dirs, Linux package/binary/desktop/repo paths.

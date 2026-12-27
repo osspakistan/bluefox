@@ -8,14 +8,14 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::{ChromeState, EditorShell, FontChoices};
-use f_office_editor::contract::{
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::{ChromeState, EditorShell, FontChoices};
+use bluefox_editor::contract::{
     Affinity, EditPosition, EditorCommand, EditorSession, NullHost, Selection, TriState,
 };
-use f_office_editor::doc::bundled_ui_font_faces;
-use f_office_editor::host::{HostedView, font_families, hosted_view, open_document};
-use f_office_fonts::FontDb;
+use bluefox_editor::doc::bundled_ui_font_faces;
+use bluefox_editor::host::{HostedView, font_families, hosted_view, open_document};
+use bluefox_fonts::FontDb;
 use gpui::{
     Bounds, DevicePixels, Entity, Font, FontId, FontMetrics, FontRun, GlyphId, LineLayout,
     Modifiers, NoopTextSystem, Pixels, PlatformTextSystem, RenderGlyphParams, Size, TestAppContext,

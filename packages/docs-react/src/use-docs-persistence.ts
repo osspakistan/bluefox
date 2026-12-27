@@ -1,4 +1,4 @@
-import type { DocsDownload } from "@f-office/docs";
+import type { DocsDownload } from "@bluefox/docs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answerBytes, readableCopy, reasonOf, stopped } from "./download.js";
 import { KEEP_NOTES, type Keeper, type Kept } from "./keep.js";

@@ -4,7 +4,7 @@ import type {
   FontMatchKind,
   FontStatus,
   Omission,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import {
   Popover,
   PopoverClose,
@@ -194,7 +194,7 @@ export interface FidelityPillProps {
 
 /**
  * Pure Document Fidelity indicator and popover backed by any {@link FidelityReport}.
- * Shared by both Wasm (`DocsFidelityPill`) and HTTP (`@f-office/app`) surfaces.
+ * Shared by both Wasm (`DocsFidelityPill`) and HTTP (`@bluefox/app`) surfaces.
  */
 export function FidelityPill({
   report,

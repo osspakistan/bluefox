@@ -26,7 +26,7 @@ export function clampZoom(factor: number): number {
 
 /**
  * Computes the continuous multiplicative zoom scale for one `ctrlKey`/`metaKey` wheel event.
- * Matches `@f-office/docs`'s Wasm viewer (`gesture.ts`): small trackpad pinch deltas zoom smoothly
+ * Matches `@bluefox/docs`'s Wasm viewer (`gesture.ts`): small trackpad pinch deltas zoom smoothly
  * while large mouse-wheel notches are capped at ~28%.
  */
 export function wheelZoomScale(

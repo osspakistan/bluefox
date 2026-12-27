@@ -20,7 +20,7 @@
 
 use std::sync::Arc;
 
-use f_office_docs::{Rect, TextRange};
+use bluefox_docs::{Rect, TextRange};
 use gpui::{Corners, Hsla, Pixels, Point, RenderImage, Window, fill, px, rgb};
 
 use crate::presence::{SELECTION_TINT, SQUARE_CORNER, square_of};

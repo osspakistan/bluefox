@@ -11,10 +11,10 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Duration;
 
-use f_office_docs::Zoom;
-use f_office_docx::blank::{BlankDocument, PageSize};
-use f_office_opc::{Limits, write_new_package};
-use f_office_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
+use bluefox_docs::Zoom;
+use bluefox_docx::blank::{BlankDocument, PageSize};
+use bluefox_opc::{Limits, write_new_package};
+use bluefox_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
 
 use super::{STRIP_ROWS, Viewport};
 use crate::contract::{
@@ -254,7 +254,7 @@ fn largest_difference_on(doc: &DocSession, viewport: &Viewport, index: usize) ->
         .drawing(index)
         .expect("a drawing of the page");
     let page = doc.engine_page(index).expect("the page");
-    let whole = f_office_raster::render_page(page, doc.fonts(), drawing.dpi())
+    let whole = bluefox_raster::render_page(page, doc.fonts(), drawing.dpi())
         .expect("the page is drawn whole")
         .value;
     let held = drawing.strips().pixels().expect("the drawing's pixels");
@@ -486,7 +486,7 @@ fn assert_matches_cold_viewer(
     label: &str,
     queries: &[&str],
 ) {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let mut ours = viewport.viewer.clone();
     let missing: Vec<usize> = (0..doc.layout_pages_count())
@@ -495,7 +495,7 @@ fn assert_matches_cold_viewer(
     for (&page, lines) in missing.iter().zip(&doc.text_maps(&missing)) {
         ours.set_page_text(page, lines);
     }
-    let mut cold = f_office_docs::Viewer::new(doc.page_sizes(), doc.outline());
+    let mut cold = bluefox_docs::Viewer::new(doc.page_sizes(), doc.outline());
     cold.set_caret_mode(true);
     cold.resize(1280.0, 800.0, 2.0);
     cold.set_story_text(TextStory::Body, doc.story_text(TextStory::Body));
@@ -539,7 +539,7 @@ fn assert_matches_cold_viewer(
 
 #[test]
 fn incremental_sync_matches_cold_viewport_across_edits_headings_links_search_and_undo_redo() {
-    use f_office_docs::CaretMove;
+    use bluefox_docs::CaretMove;
 
     let mut body = String::new();
     body.push_str(
@@ -728,7 +728,7 @@ fn assert_heads_match_the_viewer(doc: &DocSession, viewport: &Viewport, label: &
 /// slices the viewer copies, finds and reads every page as a viewer opened cold does.
 #[test]
 fn an_enter_while_paragraphs_wait_gives_the_viewer_the_paragraphs_of_its_pages() {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let (mut doc, mut viewport) = enter_at_the_top_with_the_first_page_shown(&lines(SINGLE, 400));
     assert_spliced(&viewport, "the Enter");
@@ -775,7 +775,7 @@ fn a_list_enter_while_paragraphs_wait_gives_the_new_labels_after_each_slice() {
 /// paragraph by its head to the viewer's text of it.
 #[test]
 fn a_document_opened_in_steps_gives_the_viewer_its_paragraphs_slice_by_slice() {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let body = lines(SINGLE, 400);
     let (whole, _) = open(&body, Extra::None);
@@ -911,7 +911,7 @@ fn cell_edit(
 /// Checks that the viewport's last sync gave the viewer a splice of the body's story, as after an
 /// edit that stays in its paragraphs: some of the story's paragraphs, fewer than half of them.
 fn assert_spliced(viewport: &Viewport, label: &str) {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let took = viewport.last_sync_timing().story_paragraphs;
     let story = viewport.viewer.story_paragraph_count(TextStory::Body);
@@ -929,7 +929,7 @@ fn assert_spliced(viewport: &Viewport, label: &str) {
 /// cold does.
 #[test]
 fn a_cell_edit_gives_the_viewer_a_splice_of_the_paragraphs_of_its_pages() {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let (mut doc, mut viewport) = open(&lines(EXACT, 400), Extra::None);
     viewport.ensure_all_page_text(&doc);
@@ -1026,7 +1026,7 @@ fn page_number_line(index: usize) -> String {
 /// the whole story.
 #[test]
 fn an_enter_gives_the_viewer_the_new_page_numbers_of_the_lines_on_its_pages() {
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let mut body = String::from(r#"<w:sdt><w:sdtPr><w:id w:val="7"/></w:sdtPr><w:sdtContent>"#);
     body.push_str(&paragraph(EXACT, "Inside a content control"));
@@ -1109,7 +1109,7 @@ fn parts_with_footnotes(body: &str, notes: &str) -> Vec<(&'static str, String)> 
 fn edits_in_a_document_with_notes_give_the_viewer_the_paragraphs_and_notes_of_their_pages() {
     use std::fmt::Write as _;
 
-    use f_office::TextStory;
+    use bluefox::TextStory;
 
     let mut body = String::new();
     let mut notes = String::new();

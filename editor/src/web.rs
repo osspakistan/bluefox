@@ -16,7 +16,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use gpui::{App, AppContext as _, ApplicationHandle, Modifiers, WindowHandle, WindowOptions};
 use gpui_component::theme::Theme;
 use js_sys::{Array, Object, Promise, Reflect, Uint8Array};
@@ -87,9 +87,9 @@ thread_local! {
     static MOUNTED_CANVAS: RefCell<Option<Element>> = const { RefCell::new(None) };
     /// Guards against concurrent overlapping [`start_editor`] calls while fonts/window initialize.
     static START_IN_FLIGHT: Cell<bool> = const { Cell::new(false) };
-    /// The editor's last snapshot, which `window.__foffice_editor_state` shows.
+    /// The editor's last snapshot, which `window.__bluefox_editor_state` shows.
     static SNAPSHOT: RefCell<Option<EditorSnapshot>> = const { RefCell::new(None) };
-    /// The getter of `window.__foffice_editor_state`, defined with the first snapshot.
+    /// The getter of `window.__bluefox_editor_state`, defined with the first snapshot.
     static STATE_GETTER: RefCell<Option<Closure<dyn Fn() -> JsValue>>> =
         const { RefCell::new(None) };
 }
@@ -135,7 +135,7 @@ async fn fetch_bytes(url: &str) -> Result<Vec<u8>, JsValue> {
     Ok(Uint8Array::new(&buf).to_vec())
 }
 
-/// Keeps the latest editor snapshot for `window.__foffice_editor_state`, the editor's state for
+/// Keeps the latest editor snapshot for `window.__bluefox_editor_state`, the editor's state for
 /// the page's tests, whose getter makes the state's object from it each time the page reads it,
 /// so that a render copies nothing to the page, such as the body's text.
 pub fn publish_snapshot(snap: EditorSnapshot) {
@@ -157,7 +157,7 @@ pub fn publish_snapshot(snap: EditorSnapshot) {
         let descriptor = Object::new();
         let _ = Reflect::set(&descriptor, &"get".into(), get.as_ref());
         let _ = Reflect::set(&descriptor, &"configurable".into(), &JsValue::TRUE);
-        Object::define_property(&window, &"__foffice_editor_state".into(), &descriptor);
+        Object::define_property(&window, &"__bluefox_editor_state".into(), &descriptor);
         *getter.borrow_mut() = Some(get);
     });
 }
@@ -550,7 +550,7 @@ pub async fn start_editor(
             }
             Err(error) => {
                 web_sys::console::warn_1(&JsValue::from_str(&format!(
-                    "F-Office editor: skipped font {url}: {error:?}"
+                    "Bluefox editor: skipped font {url}: {error:?}"
                 )));
             }
         }
@@ -731,7 +731,7 @@ pub async fn document_docx() -> Result<Uint8Array, JsValue> {
     Ok(Uint8Array::from(bytes.as_slice()))
 }
 
-/// The DOCX file of a new document, F-Office's blank document, which the page opens for New, as
+/// The DOCX file of a new document, Bluefox's blank document, which the page opens for New, as
 /// its own file, before the editor starts or in place of the editor's document. It needs no
 /// started editor.
 ///
@@ -744,9 +744,9 @@ pub fn new_document_docx() -> Result<Uint8Array, JsValue> {
     Ok(Uint8Array::from(bytes.as_slice()))
 }
 
-/// F-Office's blank document as a DOCX file, which the editor opens once, as any other file.
+/// Bluefox's blank document as a DOCX file, which the editor opens once, as any other file.
 /// Its East Asian text takes the language and the font of the person's language when that is
-/// Japanese, Chinese or Korean ([`f_office::EastAsianDefaults::of_tag`]), as a new document of
+/// Japanese, Chinese or Korean ([`bluefox::EastAsianDefaults::of_tag`]), as a new document of
 /// Word set up for that language does: the page's `locale` when the editor started, or else
 /// the browser's first language.
 fn blank_docx() -> Result<Vec<u8>, JsValue> {
@@ -754,9 +754,9 @@ fn blank_docx() -> Result<Vec<u8>, JsValue> {
         .with(|slot| slot.borrow().clone())
         .or_else(crate::host::web::browser_language)
         .unwrap_or_default();
-    let mut options = f_office::BlankDocument::default();
-    options.east_asian = f_office::EastAsianDefaults::of_tag(&locale);
-    f_office::blank_document(&options)
+    let mut options = bluefox::BlankDocument::default();
+    options.east_asian = bluefox::EastAsianDefaults::of_tag(&locale);
+    bluefox::blank_document(&options)
         .map_err(|err| JsValue::from_str(&format!("cannot make a new document: {err}")))
 }
 
@@ -769,9 +769,9 @@ fn blank_docx() -> Result<Vec<u8>, JsValue> {
 /// Returns an error if `docx` is not a readable OOXML package.
 #[wasm_bindgen]
 pub fn document_font_needs(docx: &[u8]) -> Result<Array, JsValue> {
-    let package = f_office_opc::Package::open(docx, &f_office_opc::Limits::default())
+    let package = bluefox_opc::Package::open(docx, &bluefox_opc::Limits::default())
         .map_err(|err| JsValue::from_str(&format!("cannot open docx package: {err}")))?;
-    let prepared = f_office_docx::PreparedDocx::open(package, &f_office_docx::Options::default())
+    let prepared = bluefox_docx::PreparedDocx::open(package, &bluefox_docx::Options::default())
         .map_err(|err| JsValue::from_str(&format!("cannot scan docx fonts: {err}")))?;
     let mut seen = std::collections::BTreeSet::new();
     let out = Array::new();
@@ -1198,7 +1198,7 @@ fn with_application<R>(f: impl FnOnce(&mut App) -> Result<R, String>) -> Result<
 
 fn push_error(msg: &str) {
     if let Some(window) = web_sys::window()
-        && let Ok(arr) = Reflect::get(&window, &"__foffice_editor_errors".into())
+        && let Ok(arr) = Reflect::get(&window, &"__bluefox_editor_errors".into())
         && let Ok(arr) = arr.dyn_into::<Array>()
     {
         arr.push(&JsValue::from_str(msg));

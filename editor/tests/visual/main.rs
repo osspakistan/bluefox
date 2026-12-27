@@ -5,7 +5,7 @@
 //! of the tests, `target/tmp/visual/`.
 //!
 //! A scene without a golden image, or one that differs from it, fails the test. With
-//! `F_OFFICE_EDITOR_GOLDEN=write` each scene's picture becomes its golden image: read the
+//! `BLUEFOX_EDITOR_GOLDEN=write` each scene's picture becomes its golden image: read the
 //! contact sheet before committing them.
 
 mod compare;
@@ -24,7 +24,7 @@ use scenes::Scene;
 use sheet::{ContactSheet, Tile};
 
 /// The variable that makes each scene's picture its golden image, when it says `write`.
-const WRITE_GOLDEN: &str = "F_OFFICE_EDITOR_GOLDEN";
+const WRITE_GOLDEN: &str = "BLUEFOX_EDITOR_GOLDEN";
 
 /// The folder of the golden images.
 fn golden_folder() -> PathBuf {

@@ -6,3 +6,6 @@ packages:
   - "docs-react"
   - "docs-editor"
   - "app"
+
+# The packages are not published under this name: use the local ones.
+linkWorkspacePackages: true

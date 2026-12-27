@@ -5,8 +5,8 @@
 
 use std::time::Duration;
 
-use f_office_editor::contract::EditorCommand;
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::contract::EditorCommand;
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
 use gpui::{Modifiers, MouseButton, TestAppContext, point, px};
 
 use crate::support::{

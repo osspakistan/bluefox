@@ -1,16 +1,16 @@
-//! OS file-open URL and `f-office://` deep-link parsing, and single-instance Unix domain socket
+//! OS file-open URL and `bluefox://` deep-link parsing, and single-instance Unix domain socket
 //! IPC.
 //!
-//! On Linux, launching `f-office-desktop foo.docx` (or `foffice foo.docx`, or the browser's
-//! `f-office://` link through `xdg-open`) while another instance is already running forwards the
+//! On Linux, launching `bluefox-desktop foo.docx` (or `bluefox foo.docx`, or the browser's
+//! `bluefox://` link through `xdg-open`) while another instance is already running forwards the
 //! resolved file path(s) and deep links over a user-private Unix domain socket
-//! (`<private_socket_dir>/instance.sock`, inside `$XDG_RUNTIME_DIR/f-office` or a `0700`
+//! (`<private_socket_dir>/instance.sock`, inside `$XDG_RUNTIME_DIR/bluefox` or a `0700`
 //! uid-scoped fallback in `std::env::temp_dir()`) so the running instance opens a new window
 //! immediately without cold-loading system fonts.
 //!
-//! A deep link is one of two `f-office://` URLs: `f-office://auth/callback?code=…&state=…`, which
-//! ends a browser sign-in, and `f-office://open/<handle>`, which opens a file of the user's
-//! f-office.org Drive. Every other `f-office://` URL is ignored.
+//! A deep link is one of two `bluefox://` URLs: `bluefox://auth/callback?code=…&state=…`, which
+//! ends a browser sign-in, and `bluefox://open/<handle>`, which opens a file of the user's
+//! bluefox.invalid Drive. Every other `bluefox://` URL is ignored.
 //!
 //! Shares the exact same `0700` directory, `0600` socket, symlink/owner checks, and kernel
 //! peer-UID verification as [`super::agent_ipc`] via [`super::local_socket`].
@@ -47,7 +47,7 @@ const MAX_IPC_LINE_BYTES: usize = 64 * 1024;
 
 /// Parses a platform open-URL string (such as `file:///Users/a/My%20Doc.docx` from macOS Finder
 /// or a raw filesystem path) into a [`PathBuf`]. Non-file URLs (`http://`, `https://`, etc.),
-/// every text of the `f-office:` scheme, which only [`parse_deep_link`] reads, and empty strings
+/// every text of the `bluefox:` scheme, which only [`parse_deep_link`] reads, and empty strings
 /// return `None`.
 #[must_use]
 pub fn parse_open_url(raw: &str) -> Option<PathBuf> {
@@ -96,7 +96,7 @@ fn percent_decode(input: &str) -> Option<String> {
 }
 
 /// The scheme of the desktop app's deep links, as the system and the browser hand them over.
-pub const DEEP_LINK_SCHEME: &str = "f-office";
+pub const DEEP_LINK_SCHEME: &str = "bluefox";
 
 /// The number of characters of the handle of a Drive file (`^[A-Za-z0-9_-]{22}$`).
 const CLOUD_HANDLE_LEN: usize = 22;
@@ -111,7 +111,7 @@ pub(crate) fn is_base64url(value: &str) -> bool {
         .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-/// The handle of a file of the user's f-office.org Drive, as in `f-office.org/docs/<handle>`:
+/// The handle of a file of the user's bluefox.invalid Drive, as in `bluefox.invalid/docs/<handle>`:
 /// exactly 22 base64url characters.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct CloudHandle(String);
@@ -130,10 +130,10 @@ impl CloudHandle {
     }
 }
 
-/// A `f-office://` link that the system or the browser handed to the desktop app.
+/// A `bluefox://` link that the system or the browser handed to the desktop app.
 #[derive(Clone, PartialEq, Eq)]
 pub enum DeepLink {
-    /// `f-office://auth/callback?code=<code>&state=<state>`: the browser's half of a sign-in,
+    /// `bluefox://auth/callback?code=<code>&state=<state>`: the browser's half of a sign-in,
     /// with the one-time sign-in code and the `state` that the app sent.
     AuthCallback {
         /// The one-time sign-in code (`fo_dcode_…`).
@@ -141,7 +141,7 @@ pub enum DeepLink {
         /// The `state` of the sign-in that the code belongs to.
         state: String,
     },
-    /// `f-office://open/<handle>`: open a file of the user's Drive.
+    /// `bluefox://open/<handle>`: open a file of the user's Drive.
     OpenCloudFile(CloudHandle),
 }
 
@@ -156,7 +156,7 @@ impl std::fmt::Debug for DeepLink {
 }
 
 impl DeepLink {
-    /// The link as a `f-office://` URL, which [`parse_deep_link`] reads back unchanged.
+    /// The link as a `bluefox://` URL, which [`parse_deep_link`] reads back unchanged.
     #[must_use]
     pub fn to_url(&self) -> String {
         match self {
@@ -171,7 +171,7 @@ impl DeepLink {
 }
 
 /// Reads `raw` as one of the desktop app's deep links. Returns `None` for any other text: a
-/// path, a `file://` or web URL, a `f-office://` URL of another form, a callback without exactly
+/// path, a `file://` or web URL, a `bluefox://` URL of another form, a callback without exactly
 /// one `code` and one `state` of the allowed characters and lengths, or a handle that is not
 /// exactly 22 base64url characters. Nothing here touches the network.
 #[must_use]
@@ -443,7 +443,7 @@ impl SingleInstanceServer {
             socket_path,
             owner_uid,
             peer_uid,
-            "f-office-ipc",
+            "bluefox-ipc",
             move |stream, _stop| {
                 if let Some(request) = handle_ipc_connection(stream) {
                     let _ = tx.unbounded_send(request);
@@ -505,22 +505,22 @@ mod tests {
             parse_open_url("/home/alice/contract.docx"),
             Some(PathBuf::from("/home/alice/contract.docx"))
         );
-        assert_eq!(parse_open_url("https://f-office.org/docs"), None);
+        assert_eq!(parse_open_url("https://bluefox.invalid/docs"), None);
         assert_eq!(parse_open_url("   "), None);
         assert_eq!(parse_open_url("file:///bad%ZZ.docx"), None);
     }
 
     #[test]
     fn resolves_relative_cli_paths_against_caller_cwd_and_keeps_deep_links_apart() {
-        let callback = format!("f-office://auth/callback?code=fo_dcode_abc&state={STATE}");
-        let open = format!("f-office://open/{HANDLE}");
+        let callback = format!("bluefox://auth/callback?code=fo_dcode_abc&state={STATE}");
+        let open = format!("bluefox://open/{HANDLE}");
         let args = vec![
             "draft.docx".to_owned(),
             callback.clone(),
             "file:///abs/path.docx".to_owned(),
             "/opt/report.docx".to_owned(),
-            "f-office://settings".to_owned(),
-            "https://f-office.org/docs".to_owned(),
+            "bluefox://settings".to_owned(),
+            "https://bluefox.invalid/docs".to_owned(),
             open.clone(),
         ];
         let request = LaunchRequest::from_args(&args, Path::new("/work/case"));
@@ -541,7 +541,7 @@ mod tests {
         );
         assert!(LaunchRequest::from_args(&[], Path::new("/w")).is_empty());
         assert!(
-            LaunchRequest::from_urls(&["f-office://open/short".to_owned()]).is_empty(),
+            LaunchRequest::from_urls(&["bluefox://open/short".to_owned()]).is_empty(),
             "an invalid link opens nothing, not even a blank window's worth of paths"
         );
     }
@@ -550,7 +550,7 @@ mod tests {
     fn parses_the_two_deep_links_strictly() {
         assert_eq!(
             parse_deep_link(&format!(
-                "f-office://auth/callback?code=fo_dcode_Ab-9_x&state={STATE}"
+                "bluefox://auth/callback?code=fo_dcode_Ab-9_x&state={STATE}"
             )),
             Some(DeepLink::AuthCallback {
                 code: "fo_dcode_Ab-9_x".to_owned(),
@@ -561,7 +561,7 @@ mod tests {
         // do not matter.
         assert_eq!(
             parse_deep_link(&format!(
-                " F-Office://auth/callback?state={STATE}&extra=1&code=fo%5Fdcode%5Fz#x "
+                " Bluefox://auth/callback?state={STATE}&extra=1&code=fo%5Fdcode%5Fz#x "
             )),
             Some(DeepLink::AuthCallback {
                 code: "fo_dcode_z".to_owned(),
@@ -569,7 +569,7 @@ mod tests {
             })
         );
         assert_eq!(
-            parse_deep_link(&format!("f-office://open/{HANDLE}")),
+            parse_deep_link(&format!("bluefox://open/{HANDLE}")),
             Some(DeepLink::OpenCloudFile(
                 CloudHandle::parse(HANDLE).expect("handle")
             ))
@@ -580,43 +580,43 @@ mod tests {
             String::new(),
             "/home/alice/a.docx".to_owned(),
             "file:///tmp/a.docx".to_owned(),
-            format!("https://f-office.org/open/{HANDLE}"),
-            format!("f-office:open/{HANDLE}"),
+            format!("https://bluefox.invalid/open/{HANDLE}"),
+            format!("bluefox:open/{HANDLE}"),
             // Unknown paths of the scheme.
-            "f-office://".to_owned(),
-            "f-office://settings".to_owned(),
-            format!("f-office://auth/callback/?code=c&state={STATE}"),
-            format!("f-office://auth/logout?code=c&state={STATE}"),
+            "bluefox://".to_owned(),
+            "bluefox://settings".to_owned(),
+            format!("bluefox://auth/callback/?code=c&state={STATE}"),
+            format!("bluefox://auth/logout?code=c&state={STATE}"),
             // Callbacks without exactly one code and one state, or with bad values.
-            "f-office://auth/callback".to_owned(),
-            format!("f-office://auth/callback?state={STATE}"),
-            "f-office://auth/callback?code=fo_dcode_a".to_owned(),
-            format!("f-office://auth/callback?code=a&code=b&state={STATE}"),
-            format!("f-office://auth/callback?code=a&state={STATE}&state={STATE}"),
-            format!("f-office://auth/callback?code=&state={STATE}"),
-            format!("f-office://auth/callback?code=a%20b&state={STATE}"),
-            format!("f-office://auth/callback?code=a%ZZ&state={STATE}"),
+            "bluefox://auth/callback".to_owned(),
+            format!("bluefox://auth/callback?state={STATE}"),
+            "bluefox://auth/callback?code=fo_dcode_a".to_owned(),
+            format!("bluefox://auth/callback?code=a&code=b&state={STATE}"),
+            format!("bluefox://auth/callback?code=a&state={STATE}&state={STATE}"),
+            format!("bluefox://auth/callback?code=&state={STATE}"),
+            format!("bluefox://auth/callback?code=a%20b&state={STATE}"),
+            format!("bluefox://auth/callback?code=a%ZZ&state={STATE}"),
             format!(
-                "f-office://auth/callback?code={}&state={STATE}",
+                "bluefox://auth/callback?code={}&state={STATE}",
                 "a".repeat(257)
             ),
-            "f-office://auth/callback?code=a&state=tooShortState".to_owned(),
-            format!("f-office://auth/callback?code=a&state={}", "s".repeat(129)),
-            format!("f-office://auth/callback?code=a&state={STATE}!"),
-            format!("f-office://auth/callback?code&state={STATE}"),
+            "bluefox://auth/callback?code=a&state=tooShortState".to_owned(),
+            format!("bluefox://auth/callback?code=a&state={}", "s".repeat(129)),
+            format!("bluefox://auth/callback?code=a&state={STATE}!"),
+            format!("bluefox://auth/callback?code&state={STATE}"),
             // Handles that are not exactly 22 base64url characters, or carry more.
-            "f-office://open/".to_owned(),
-            "f-office://open/AbCdEfGhIjKlMnOpQr_-1".to_owned(),
-            "f-office://open/AbCdEfGhIjKlMnOpQr_-123".to_owned(),
-            "f-office://open/AbCdEfGhIjKlMnOpQr_+12".to_owned(),
-            "f-office://open/AbCdEfGhIjKlMnOpQr%2F12".to_owned(),
-            format!("f-office://open/{HANDLE}/content"),
-            format!("f-office://open/{HANDLE}?download=1"),
-            format!("f-office://open/../{HANDLE}"),
+            "bluefox://open/".to_owned(),
+            "bluefox://open/AbCdEfGhIjKlMnOpQr_-1".to_owned(),
+            "bluefox://open/AbCdEfGhIjKlMnOpQr_-123".to_owned(),
+            "bluefox://open/AbCdEfGhIjKlMnOpQr_+12".to_owned(),
+            "bluefox://open/AbCdEfGhIjKlMnOpQr%2F12".to_owned(),
+            format!("bluefox://open/{HANDLE}/content"),
+            format!("bluefox://open/{HANDLE}?download=1"),
+            format!("bluefox://open/../{HANDLE}"),
         ];
         for raw in rejected {
             assert_eq!(parse_deep_link(&raw), None, "{raw:?} must be ignored");
-            if raw.starts_with("f-office") {
+            if raw.starts_with("bluefox") {
                 assert_eq!(
                     parse_open_url(&raw),
                     None,
@@ -663,7 +663,7 @@ mod tests {
         static SOCK_ID: AtomicU64 = AtomicU64::new(0);
         let id = SOCK_ID.fetch_add(1, Ordering::Relaxed);
         let dir =
-            std::env::temp_dir().join(format!("f-office-ipc-test-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-ipc-test-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::DirBuilder::new()
             .mode(0o700)
@@ -671,23 +671,23 @@ mod tests {
             .expect("create 0700 test dir");
         let sock = dir.join("instance.sock");
 
-        // 1. Socket path lives inside the private socket folder (never flat /tmp/f-office-editor-USER.sock).
+        // 1. Socket path lives inside the private socket folder (never flat /tmp/bluefox-editor-USER.sock).
         let tmp = Path::new("/tmp");
         assert_eq!(
             socket_path_for(DesktopOs::Unix, 1000, tmp, |k| {
                 (k == "XDG_RUNTIME_DIR").then(|| "/run/user/1000".to_owned())
             }),
-            PathBuf::from("/run/user/1000/f-office/instance.sock")
+            PathBuf::from("/run/user/1000/bluefox/instance.sock")
         );
         assert_eq!(
             socket_path_for(DesktopOs::Unix, 1000, tmp, |_| None),
-            PathBuf::from("/tmp/f-office-uid-1000/instance.sock")
+            PathBuf::from("/tmp/bluefox-uid-1000/instance.sock")
         );
         assert_eq!(
             socket_path_for(DesktopOs::MacOs, 501, tmp, |k| {
                 (k == "HOME").then(|| "/Users/alice".to_owned())
             }),
-            PathBuf::from("/Users/alice/Library/Application Support/F-Office/instance.sock")
+            PathBuf::from("/Users/alice/Library/Application Support/Bluefox/instance.sock")
         );
 
         // 2. Stale owned socket left behind by a dead listener is cleaned up cleanly.
@@ -748,7 +748,7 @@ mod tests {
         for (line, expected) in [
             (
                 format!(
-                    "{{\"paths\":[\"/tmp/p.docx\"],\"links\":[\"f-office://open/x\",\"{}\"]}}\n",
+                    "{{\"paths\":[\"/tmp/p.docx\"],\"links\":[\"bluefox://open/x\",\"{}\"]}}\n",
                     links[1].to_url()
                 ),
                 LaunchRequest {
@@ -790,7 +790,7 @@ mod tests {
         static ID: AtomicU64 = AtomicU64::new(1);
         let id = ID.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("f-office-ipc-sec-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-ipc-sec-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).expect("create root");
         let own_uid = current_euid();

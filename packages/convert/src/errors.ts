@@ -203,7 +203,7 @@ export function classifyRuntimeError(
   ) {
     return makeError(
       "too-large",
-      `${inputName} is too large for the browser. The free command-line tool handles bigger files: foffice convert ${inputName} --to pdf`,
+      `${inputName} is too large for the browser. The free command-line tool handles bigger files: bluefox convert ${inputName} --to pdf`,
       false,
       raw,
     );

@@ -17,18 +17,18 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use documents::{built, typed};
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::command_table::TopMenu;
-use f_office_editor::chrome::{ChromeConfig, ChromeState, EditorShell};
-use f_office_editor::contract::{
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::command_table::TopMenu;
+use bluefox_editor::chrome::{ChromeConfig, ChromeState, EditorShell};
+use bluefox_editor::contract::{
     BuiltInStyle, DocHost, EditorCommand, HostAction, HostCapabilities, LineSpacing, SyncStatus,
     ThemeMode, UiDialog,
 };
-use f_office_editor::doc::load_native_system_fonts;
-use f_office_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
-use f_office_editor::view::EditorView;
-use f_office_fonts::FontDb;
+use bluefox_editor::doc::load_native_system_fonts;
+use bluefox_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::view::EditorView;
+use bluefox_fonts::FontDb;
+use documents::{built, typed};
 use gpui::{
     AnyWindowHandle, AppContext as _, Entity, HeadlessAppContext, Keystroke, SharedString, Window,
     WindowHandle, px, size,
@@ -149,7 +149,7 @@ struct AppState {
     width: f32,
     /// The theme of the chrome and the pages.
     theme: ThemeMode,
-    /// Whether the chrome draws no header, as below the header of f-office.org's `/docs`.
+    /// Whether the chrome draws no header, as below the header of bluefox.invalid's `/docs`.
     embedded: bool,
     /// Puts the app in the state, and says what the test checked of it.
     act: fn(&mut HeadlessAppContext, &OpenApp) -> String,
@@ -295,7 +295,7 @@ fn states() -> Vec<AppState> {
         },
         AppState {
             name: "embedded-1280",
-            shows: "As f-office.org's /docs embeds it below its own header: the menu bar on top",
+            shows: "As bluefox.invalid's /docs embeds it below its own header: the menu bar on top",
             width: 1280.0,
             theme: ThemeMode::Light,
             embedded: true,

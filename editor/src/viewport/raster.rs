@@ -1,4 +1,4 @@
-//! The drawings that the viewport asks a raster worker for ([`f_office_raster::RasterWorkerEngine`]):
+//! The drawings that the viewport asks a raster worker for ([`bluefox_raster::RasterWorkerEngine`]):
 //! the engine of a thread of the desktop, of a Web Worker in the browser, or of the UI thread.
 //!
 //! Each drawing of a page is a raster task, which the lane sends to the worker as a few raster
@@ -20,10 +20,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Result, anyhow};
-use f_office::Page;
-use f_office_docs::DrawRequest;
-use f_office_fonts::FontDb;
-use f_office_raster::{
+use bluefox::Page;
+use bluefox_docs::DrawRequest;
+use bluefox_fonts::FontDb;
+use bluefox_raster::{
     PixelOrder, PixelRegion, Pixmap, RasterClient, RasterFailure, RasterRequest, RasterResponse,
     RequestIdentity, page_size,
 };

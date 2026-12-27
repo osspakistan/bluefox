@@ -1,4 +1,4 @@
-use f_office_opc::{Limits, Package};
+use bluefox_opc::{Limits, Package};
 
 use super::package::one_pixel_png;
 use super::stress::Stress;

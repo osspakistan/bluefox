@@ -9,17 +9,17 @@ export const viewerFilesSchema = z.object({
 });
 export type ViewerFiles = z.infer<typeof viewerFilesSchema>;
 
-/** The default module specifier that resolves `@f-office/core` natively through bundlers. */
-export const CORE_MODULE_SPECIFIER = "@f-office/core";
+/** The default module specifier that resolves `@bluefox/core` natively through bundlers. */
+export const CORE_MODULE_SPECIFIER = "@bluefox/core";
 
-/** Default unhashed filenames emitted by `wasm-bindgen` and `f-office-docs-data`. */
+/** Default unhashed filenames emitted by `wasm-bindgen` and `bluefox-docs-data`. */
 export const UNHASHED: ViewerFiles = {
-  module: "f_office_wasm.js",
-  wasm: "f_office_wasm_bg.wasm",
+  module: "bluefox_wasm.js",
+  wasm: "bluefox_wasm_bg.wasm",
   dictionaries: "dictionaries.postcard",
 };
 
-/** The URL of the bundled lazy ICU4X word-break dictionaries asset shipped in `@f-office/docs`. */
+/** The URL of the bundled lazy ICU4X word-break dictionaries asset shipped in `@bluefox/docs`. */
 export function defaultDictionariesUrl(): string {
   return new URL("../dictionaries.postcard", import.meta.url).href;
 }
@@ -34,7 +34,7 @@ export function viewerFiles(json: unknown): ViewerFiles | null {
 
 /**
  * The URLs of the module's glue, of its WebAssembly file when an attribute names one, and of
- * the word dictionaries, from the element's attributes. When `module` is `"@f-office/core"`,
+ * the word dictionaries, from the element's attributes. When `module` is `"@bluefox/core"`,
  * it is preserved as a bundler-resolvable specifier and `dictionaries` defaults to the bundled
  * `dictionaries.postcard` asset via `import.meta.url`. Otherwise explicit attributes resolve
  * against `base`, and `dictionaries` resolves next to the glue.
@@ -67,7 +67,7 @@ export function moduleUrls(
   };
 }
 
-/** The attributes of `<f-office-viewer>` that name the files of `files` in the folder `pkg/`. */
+/** The attributes of `<bluefox-viewer>` that name the files of `files` in the folder `pkg/`. */
 export function fileAttributes(files: ViewerFiles): [string, string][] {
   return Object.entries(files).map(([key, name]) => [key, `pkg/${name}`]);
 }

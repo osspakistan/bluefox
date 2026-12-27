@@ -1,12 +1,12 @@
 //! The account of the desktop app: the sign-in through the system browser, the session in the
-//! system key store, the profile in the header, Sign out, and the `f-office://` links that the
+//! system key store, the profile in the header, Sign out, and the `bluefox://` links that the
 //! system hands to the app.
 //!
 //! One account serves every window, as a GPUI [`Global`]. At start it reads the session from the
 //! key store and asks the site for the profile. Sign in opens the site's sign-in page with a PKCE
-//! challenge; the code comes back through the `f-office://auth/callback` link where the system
+//! challenge; the code comes back through the `bluefox://auth/callback` link where the system
 //! knows the app as the scheme's handler, through a listener on `127.0.0.1` otherwise, or as a
-//! code that the person pastes. A link `f-office://open/<handle>` opens that Drive file in a
+//! code that the person pastes. A link `bluefox://open/<handle>` opens that Drive file in a
 //! window, after a sign-in when nobody is signed in. The account also lists the folders of the
 //! Drive for the Files panel, and gives the Drive windows the session of the moment. Every call
 //! to the site runs off the UI thread, and no token, code or verifier reaches a log.
@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
 
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use gpui::{App, Global, SharedString, WeakEntity};
 
 use super::auth::{
@@ -55,7 +55,7 @@ pub struct CloudOpener {
 /// Where the browser hands the sign-in code back to this build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallbackRoute {
-    /// The `f-office://auth/callback` link: the system knows this app as the scheme's handler.
+    /// The `bluefox://auth/callback` link: the system knows this app as the scheme's handler.
     Scheme,
     /// A listener on `127.0.0.1`, for a build that the system does not know as the handler.
     Loopback,
@@ -114,7 +114,7 @@ struct Pending {
     attempt: Arc<SignInAttempt>,
     /// The listener of a loopback sign-in, which stops when the sign-in ends.
     _loopback: Option<LoopbackCallback>,
-    /// Whether F-Office trades a code for a session now.
+    /// Whether Bluefox trades a code for a session now.
     busy: bool,
 }
 
@@ -475,7 +475,7 @@ fn listed(
     notify_desktop_windows(cx);
 }
 
-/// Sets up the account of the app: the site from `F_OFFICE_APP_ORIGIN` or f-office.org, the
+/// Sets up the account of the app: the site from `BLUEFOX_APP_ORIGIN` or bluefox.invalid, the
 /// system key store of the channel, and the route of this build. An origin that the variable
 /// names wrongly turns the account off, so that no sign-in reaches a site that nobody chose.
 pub fn init_account(opener: CloudOpener, cx: &mut App) {
@@ -771,7 +771,7 @@ fn submit_code(text: &str, cx: &mut App) {
     }
 }
 
-/// Takes the `f-office://auth/callback` link of the sign-in: its state must be the open
+/// Takes the `bluefox://auth/callback` link of the sign-in: its state must be the open
 /// sign-in's, within [`SIGN_IN_TTL`]. A link with another state, or with no sign-in open, does
 /// nothing, so that no page can end or steer a sign-in.
 fn take_callback(code: &str, state: &str, cx: &mut App) {
@@ -924,11 +924,11 @@ fn sign_out(cx: &mut App) {
         .detach();
 }
 
-/// Carries out the `f-office://` links that the system handed to the app, and brings the app
+/// Carries out the `bluefox://` links that the system handed to the app, and brings the app
 /// to the front.
 pub fn handle_deep_links(links: Vec<DeepLink>, cx: &mut App) {
     if !cx.has_global::<DesktopAccountGlobal>() {
-        log_error("an f-office link came, but desktop sign-in is off");
+        log_error("an bluefox link came, but desktop sign-in is off");
         return;
     }
     for link in links {
@@ -1082,7 +1082,7 @@ pub(super) mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
 
-    use f_office_fonts::FontDb;
+    use bluefox_fonts::FontDb;
     use gpui::{App, TestAppContext};
 
     use super::{
@@ -1155,7 +1155,7 @@ pub(super) mod tests {
         fonts: (FontDb, usize),
     ) -> Arc<TempDesktopPlatform> {
         let root = std::env::temp_dir().join(format!(
-            "f-office-account-{}-{:?}",
+            "bluefox-account-{}-{:?}",
             std::process::id(),
             Instant::now()
         ));
@@ -1419,12 +1419,12 @@ pub(super) mod tests {
 
     #[test]
     fn only_a_build_that_the_system_knows_takes_the_link_back() {
-        let bundle = Path::new("/Applications/F-Office.app/Contents/MacOS/f-office-desktop");
+        let bundle = Path::new("/Applications/Bluefox.app/Contents/MacOS/bluefox-desktop");
         assert_eq!(
             route_for(bundle, DesktopOs::MacOs, Channel::Stable),
             CallbackRoute::Scheme
         );
-        let checkout = Path::new("/home/user/f-office/target/debug/f-office-editor");
+        let checkout = Path::new("/home/user/bluefox/target/debug/bluefox-editor");
         assert_eq!(
             route_for(checkout, DesktopOs::MacOs, Channel::Stable),
             CallbackRoute::Loopback

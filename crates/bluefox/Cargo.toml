@@ -1,0 +1,65 @@
+[package]
+name = "bluefox"
+description = "Renders Office Open XML documents the way Microsoft Office does."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bluefox-doc = { version = "0.15.0", path = "../bluefox-doc" }
+bluefox-docx = { version = "0.15.0", path = "../bluefox-docx", default-features = false }
+bluefox-fonts = { version = "0.15.0", path = "../bluefox-fonts" }
+bluefox-jpeg = { version = "0.15.0", path = "../bluefox-jpeg" }
+bluefox-opc = { version = "0.15.0", path = "../bluefox-opc" }
+bluefox-paint = { version = "0.15.0", path = "../bluefox-paint", features = ["decode"] }
+bluefox-pdf = { version = "0.15.0", path = "../bluefox-pdf" }
+bluefox-raster = { version = "0.15.0", path = "../bluefox-raster" }
+bluefox-svg = { version = "0.15.0", path = "../bluefox-svg" }
+bluefox-units = { version = "0.15.0", path = "../bluefox-units" }
+bluefox-warnings = { version = "0.15.0", path = "../bluefox-warnings" }
+bluefox-xml = { version = "0.15.0", path = "../bluefox-xml" }
+# The size of a picture's color under Flate, from which the writer of a target chooses JPEG.
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] }
+# The full case folding of a text search (`SearchQuery`).
+icu_casemap = "2.4.0"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+# The JSON form of an edit list (`edit::parse`), behind the feature `json`.
+serde_json = { version = "1.0.154", optional = true }
+
+[features]
+default = ["extended-hyphenation", "sea-line-break"]
+# Embed extended European, Nordic, Cyrillic, Turkish, and Greek hyphenation patterns.
+extended-hyphenation = ["bluefox-docx/extended-hyphenation"]
+# Embed ICU4X LSTM models for Southeast Asian (Thai, Lao, Khmer, Myanmar) line breaking.
+sea-line-break = ["bluefox-docx/sea-line-break"]
+# The JSON reader of an edit list (`edit::parse`); off by default. The configuration reads
+# JSON in any case, so the feature adds only that reader.
+json = ["dep:serde_json"]
+# Optional per-stage timing instrumentation; off by default.
+timing = ["bluefox-docx/timing"]
+# Exposes ParagraphIds for tests that build placed lines without layout; off by default.
+testing = ["bluefox-docx/testing"]
+# Preview non-Windows targets (`word-mac`, `word-web`) not yet included in stable releases;
+# off by default.
+preview-targets = ["bluefox-docx/preview-targets"]
+# Unstable profile overrides (`Options::overrides`) and target inspection helpers
+# (`suite::profile`, `suite::quirks` and `suite::pdf_navigation`); off by default.
+development = ["bluefox-docx/development", "bluefox-pdf/development"]
+
+[dev-dependencies]
+hayro = "0.9.0"
+bluefox-doc = { path = "../bluefox-doc", features = ["testing"] }
+bluefox-docx = { path = "../bluefox-docx", features = ["development", "testing"] }
+bluefox-fonts = { path = "../bluefox-fonts", features = ["arimo-cf", "caladea-math-cf"] }
+bluefox-paint = { path = "../bluefox-paint", features = ["testing"] }
+# Builds tiny deterministic synthetic fonts (e.g. CJK coverage) for text-extraction tests.
+write-fonts = { version = "=0.48.1", features = ["read"] }
+# A package of ZIP64 for the save check's tests; the same version as the package reader's.
+zip = { version = "9.3", default-features = false, features = ["deflate"] }

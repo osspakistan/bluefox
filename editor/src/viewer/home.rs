@@ -4,7 +4,8 @@ use std::path::Path;
 
 use gpui::{
     Context, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    SharedString, StatefulInteractiveElement as _, Styled as _, div, img, px, rgba,
+    SharedString, StatefulInteractiveElement as _, Styled as _, div, img,
+    prelude::FluentBuilder as _, px, rgba,
 };
 use gpui_component::{
     button::{Button, ButtonVariants as _},
@@ -14,6 +15,8 @@ use gpui_component::{
 use super::bluefox_mark;
 use super::footer::BAR_HEIGHT;
 use super::workspace::Workspace;
+use crate::i18n::{Arg, MessageKey as M};
+use crate::language::{self, say, say_with};
 use crate::theme::{self, ChromeTheme};
 
 const FORMATS: &str = "PDF · DOC · DOCX · DOCM · DOTX · DOTM · ODT · RTF · TXT · Markdown";
@@ -64,7 +67,7 @@ impl Workspace {
             .occlude()
             .child(
                 item("menu-open".into())
-                    .child("Open from computer…")
+                    .child(say(M::EditorDocumentsOpenFromComputer))
                     .child(hint("Ctrl+O".to_owned()))
                     .on_click(cx.listener(|space, _, window, cx| {
                         space.menu = false;
@@ -73,7 +76,7 @@ impl Workspace {
             )
             .child(
                 item("menu-url".into())
-                    .child("Open from URL…")
+                    .child(say(M::ReaderOpenUrl))
                     .child(hint("Ctrl+L".to_owned()))
                     .on_click(cx.listener(|space, _, window, cx| space.ask_url(window, cx))),
             )
@@ -85,9 +88,9 @@ impl Workspace {
                     .text_xs()
                     .text_color(palette.muted_foreground.hsla())
                     .child(if self.recent.is_empty() {
-                        "Open recent: nothing yet"
+                        say(M::ReaderOpenRecentEmpty)
                     } else {
-                        "Open recent"
+                        say(M::ReaderOpenRecent)
                     }),
             );
         for (index, entry) in self.recent.iter().take(6).enumerate() {
@@ -96,7 +99,7 @@ impl Workspace {
                 item(format!("menu-recent-{index}").into())
                     .child(div().min_w_0().truncate().child(entry.name()))
                     .child(hint(if entry.is_link() {
-                        "Link".to_owned()
+                        say(M::EditorCmdLink).to_string()
                     } else {
                         entry.age()
                     }))
@@ -108,8 +111,37 @@ impl Workspace {
         if !self.recent.is_empty() {
             panel = panel.child(rule()).child(
                 item("menu-clear".into())
-                    .child("Clear recent")
+                    .child(say(M::EditorDocumentsClearRecent))
                     .on_click(cx.listener(|space, _, _, cx| space.clear_recent(cx))),
+            );
+        }
+        let (current, own_name) = language::current();
+        panel = panel.child(rule()).child(
+            item("menu-language".into())
+                .child(say(M::ReaderLanguage))
+                .child(hint(own_name.to_owned()))
+                .on_click(cx.listener(|space, _, _, cx| {
+                    space.languages = !space.languages;
+                    cx.notify();
+                })),
+        );
+        if self.languages {
+            panel = panel.child(
+                div()
+                    .id("languages")
+                    .max_h(px(220.0))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .children(language::LANGUAGES.iter().map(|&(code, name, _)| {
+                        item(format!("language-{code}").into())
+                            .flex_none()
+                            .when(code == current, |row| row.bg(palette.accent.hsla()))
+                            .child(name)
+                            .on_click(cx.listener(move |space, _, window, cx| {
+                                space.speak(code, window, cx);
+                            }))
+                    })),
             );
         }
         Some(
@@ -146,9 +178,9 @@ impl Workspace {
             .child(
                 Button::new("open-link")
                     .label(if self.fetching {
-                        "Opening…"
+                        say(M::ViewerStatusOpening)
                     } else {
-                        "Open link"
+                        say(M::CommonOpenLink)
                     })
                     .on_click(cx.listener(|space, _, window, cx| space.open_typed_url(window, cx))),
             )
@@ -198,11 +230,11 @@ impl Workspace {
                                 .child(
                                     div()
                                         .font_weight(FontWeight::SEMIBOLD)
-                                        .child("Open from URL"),
+                                        .child(say(M::ReaderOpenUrlTitle)),
                                 )
                                 .child(
                                     Button::new("url-close")
-                                        .label("Cancel")
+                                        .label(say(M::CommonCancel))
                                         .ghost()
                                         .on_click(close),
                                 ),
@@ -216,10 +248,49 @@ impl Workspace {
                             None => div()
                                 .text_sm()
                                 .text_color(palette.muted_foreground.hsla())
-                                .child("Use the direct link to a document file."),
+                                .child(say(M::ReaderUrlHint)),
                         }),
                 ),
         )
+    }
+
+    /// The language choice at the foot of Home.
+    fn home_language(&self, cx: &mut Context<Self>) -> Div {
+        let palette = ChromeTheme::palette(cx);
+        let (current, own_name) = language::current();
+        let choices = self.home_languages.then(|| {
+            div().flex().flex_wrap().justify_center().gap_1().children(
+                language::LANGUAGES.iter().map(|&(code, name, _)| {
+                    let button = Button::new(code).label(name);
+                    let button = if code == current {
+                        button.primary()
+                    } else {
+                        button.ghost()
+                    };
+                    button.on_click(cx.listener(move |space, _, window, cx| {
+                        space.speak(code, window, cx);
+                    }))
+                }),
+            )
+        });
+        div()
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap_2()
+            .pt_3()
+            .border_t_1()
+            .border_color(palette.border.hsla())
+            .child(
+                Button::new("home-language")
+                    .label(format!("🌐 {}: {own_name}", say(M::ReaderLanguage)))
+                    .ghost()
+                    .on_click(cx.listener(|space, _, _, cx| {
+                        space.home_languages = !space.home_languages;
+                        cx.notify();
+                    })),
+            )
+            .children(choices)
     }
 
     pub(super) fn home_screen(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -246,7 +317,7 @@ impl Workspace {
                     .gap_3()
                     .child(
                         Button::new("home-open")
-                            .label("Open a file")
+                            .label(say(M::AppRailOpenFile))
                             .primary()
                             .on_click(cx.listener(|space, _, window, cx| space.open(window, cx))),
                     )
@@ -254,7 +325,7 @@ impl Workspace {
                         div()
                             .text_sm()
                             .text_color(muted)
-                            .child("or drop one anywhere in this window"),
+                            .child(say(M::ReaderDropHint)),
                     ),
             )
             .child(self.url_field(cx))
@@ -272,7 +343,7 @@ impl Workspace {
                     .p_3()
                     .text_sm()
                     .text_color(muted)
-                    .child("Documents you open will appear here."),
+                    .child(say(M::ReaderRecentEmpty)),
             );
         }
         for (index, entry) in self.recent.iter().enumerate() {
@@ -335,7 +406,7 @@ impl Workspace {
 
         let back = self.current_doc().map(|tab| {
             Button::new("back")
-                .label(format!("Back to {}", tab.name))
+                .label(say_with(M::ReaderBackTo, &[("name", Arg::Str(&tab.name))]))
                 .ghost()
                 .on_click(cx.listener(|space, _, window, cx| space.back_to_document(window, cx)))
         });
@@ -373,7 +444,7 @@ impl Workspace {
                                             div()
                                                 .text_sm()
                                                 .text_color(muted)
-                                                .child("Read and present your documents."),
+                                                .child(say(M::ReaderTagline)),
                                         ),
                                 )
                                 .children(back),
@@ -384,15 +455,23 @@ impl Workspace {
                                 .flex()
                                 .items_center()
                                 .justify_between()
-                                .child(div().font_weight(FontWeight::SEMIBOLD).child("Recent"))
+                                .child(
+                                    div()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .child(say(M::AppQuickOpenGroupRecent)),
+                                )
                                 .children((!self.recent.is_empty()).then(|| {
-                                    Button::new("home-clear").label("Clear").ghost().on_click(
-                                        cx.listener(|space, _, _, cx| space.clear_recent(cx)),
-                                    )
+                                    Button::new("home-clear")
+                                        .label(say(M::ReaderClear))
+                                        .ghost()
+                                        .on_click(
+                                            cx.listener(|space, _, _, cx| space.clear_recent(cx)),
+                                        )
                                 })),
                         )
                         .child(list)
-                        .child(div().text_xs().text_color(muted).child(FORMATS)),
+                        .child(div().text_xs().text_color(muted).child(FORMATS))
+                        .child(self.home_language(cx)),
                 ),
             )
     }

@@ -1,8 +1,8 @@
-import type { PageRect } from "@f-office/core";
+import type { PageRect } from "@bluefox/core";
 import {
-  defineFOfficeDocsElement,
+  defineBluefoxDocsElement,
   DOCS_TAG_NAME,
-  FOfficeDocsElement,
+  BluefoxDocsElement,
 } from "./element.js";
 import type { ViewerEvents } from "./viewer/element.js";
 import type {
@@ -16,12 +16,12 @@ import type {
 } from "./types.js";
 
 /**
- * Programmatic controller wrapping `<f-office-docs>` backed by the Rust `f-office-docs` session
- * engine and `@f-office/core` WebAssembly module.
+ * Programmatic controller wrapping `<bluefox-docs>` backed by the Rust `bluefox-docs` session
+ * engine and `@bluefox/core` WebAssembly module.
  */
-export class FOfficeDocs {
+export class BluefoxDocs {
   readonly #container: HTMLElement;
-  readonly #element: FOfficeDocsElement;
+  readonly #element: BluefoxDocsElement;
   readonly #options: DocsOptions;
   #pageCount = 0;
   #zoomSetting: ZoomSetting;
@@ -29,13 +29,13 @@ export class FOfficeDocs {
   #destroyed = false;
 
   constructor(container: HTMLElement, options: DocsOptions = {}) {
-    defineFOfficeDocsElement();
+    defineBluefoxDocsElement();
     this.#container = container;
     this.#options = options;
     this.#zoomSetting = options.zoom ?? "fit-width";
 
     const doc = container.ownerDocument;
-    const element = doc.createElement(DOCS_TAG_NAME) as FOfficeDocsElement;
+    const element = doc.createElement(DOCS_TAG_NAME) as BluefoxDocsElement;
     element.style.display = "block";
     element.style.width = "100%";
     element.style.height = "100%";
@@ -116,8 +116,8 @@ export class FOfficeDocs {
     this.#container.appendChild(element);
   }
 
-  /** The underlying `<f-office-docs>` custom element. */
-  get element(): FOfficeDocsElement {
+  /** The underlying `<bluefox-docs>` custom element. */
+  get element(): BluefoxDocsElement {
     return this.#element;
   }
 
@@ -149,7 +149,7 @@ export class FOfficeDocs {
   /** Opens a DOCX document from bytes, `ArrayBuffer`, `File`/`Blob`, or a download of it. */
   async open(source: DocsSource, name?: string): Promise<LoadedDocumentInfo> {
     if (this.#destroyed) {
-      throw new Error("FOfficeDocs instance has been destroyed");
+      throw new Error("BluefoxDocs instance has been destroyed");
     }
     this.#lastInfo = null;
     this.#element.setAttribute("zoom", String(this.#zoomSetting));
@@ -214,7 +214,7 @@ export class FOfficeDocs {
     return this.#element.exportMarkdown();
   }
 
-  /** Detaches the `<f-office-docs>` element and terminates its worker. */
+  /** Detaches the `<bluefox-docs>` element and terminates its worker. */
   destroy(): Promise<void> {
     if (this.#destroyed) return Promise.resolve();
     this.#destroyed = true;
@@ -223,10 +223,10 @@ export class FOfficeDocs {
   }
 }
 
-/** Creates and mounts a new `FOfficeDocs` instance inside `container`. */
-export function createFOfficeDocs(
+/** Creates and mounts a new `BluefoxDocs` instance inside `container`. */
+export function createBluefoxDocs(
   container: HTMLElement,
   options?: DocsOptions,
-): FOfficeDocs {
-  return new FOfficeDocs(container, options);
+): BluefoxDocs {
+  return new BluefoxDocs(container, options);
 }

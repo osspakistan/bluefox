@@ -1,0 +1,6 @@
+# Rust build caches
+/target/
+/editor/target/
+
+# JavaScript
+node_modules/

@@ -11,6 +11,6 @@ fn main() {
         Some("--help" | "-h") => {
             println!("Usage: bluefox-reader [document…]");
         }
-        _ => f_office_editor::viewer::run(args.into_iter().map(PathBuf::from).collect()),
+        _ => bluefox_editor::viewer::run(args.into_iter().map(PathBuf::from).collect()),
     }
 }

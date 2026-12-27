@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from "react";
-import { commandIsCmd, shortcutRows, TARGETS } from "@f-office/docs/chrome";
+import { commandIsCmd, shortcutRows, TARGETS } from "@bluefox/docs/chrome";
 import { DocsWordmark } from "./brand.js";
 import { useDocs, useDocsInternal } from "./docs-provider.js";
 import { useDocsI18n } from "./i18n.js";
@@ -44,7 +44,7 @@ function About() {
   const { t } = useDocsI18n();
   return (
     <>
-      <DialogTitle className="sr-only">{t("common.aboutFOffice")}</DialogTitle>
+      <DialogTitle className="sr-only">{t("common.aboutBluefox")}</DialogTitle>
       <DocsWordmark className="h-8 w-auto self-start" />
       <DialogDescription>{t("viewer.about.description")}</DialogDescription>
     </>

@@ -1,8 +1,8 @@
 /**
- * Wasm-free React UI exports from `@f-office/docs-react` for HTTP-backed shells
- * (such as `@f-office/app` embedded in `foffice serve`).
+ * Wasm-free React UI exports from `@bluefox/docs-react` for HTTP-backed shells
+ * (such as `@bluefox/app` embedded in `bluefox serve`).
  *
- * Imports zero `@f-office/docs/element`, `@f-office/docs/worker`, or `@f-office/core`
+ * Imports zero `@bluefox/docs/element`, `@bluefox/docs/worker`, or `@bluefox/core`
  * modules so consumer bundles stay strictly zero-Wasm.
  */
 export {

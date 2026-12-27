@@ -104,7 +104,7 @@ export interface ThemeButtonProps {
  * Theme switcher showing the active appearance (Sun in light mode, Moon in dark mode — never a
  * monitor icon) with a compact 3-way popover for Light, Dark, and System.
  *
- * The page's style chooses the icon from the theme of the F-Office Docs root around the button,
+ * The page's style chooses the icon from the theme of the Bluefox Docs root around the button,
  * so that a page rendered on a server shows the right icon before its script runs.
  */
 export function ThemeButton({
@@ -130,8 +130,8 @@ export function ThemeButton({
           aria-haspopup="menu"
           title={label}
         >
-          <SunIcon className="f-office-light-only size-5" aria-hidden="true" />
-          <MoonIcon className="f-office-dark-only size-5" aria-hidden="true" />
+          <SunIcon className="bluefox-light-only size-5" aria-hidden="true" />
+          <MoonIcon className="bluefox-dark-only size-5" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} className="w-36 p-1">

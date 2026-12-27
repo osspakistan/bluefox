@@ -1,6 +1,6 @@
 //! Exhaustive real-shell "No Dead Controls" contract and Google Docs UX regression tests.
 //!
-//! Runs every command in [`f_office_editor::chrome::command_table::rows`], every right-click
+//! Runs every command in [`bluefox_editor::chrome::command_table::rows`], every right-click
 //! [`PageMenuItem`], and every Phase 1 Google Docs UX flow through the real
 //! `EditorShell -> HostedView -> EditorView` stack so no dead control, broken observer seam, or
 //! Windows/macOS shortcut drift can slip through.
@@ -10,33 +10,33 @@ use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 use std::time::Duration;
 
-use f_office_docx::Target;
-use f_office_docx::package_check::PackageCheck;
-use f_office_editor::chrome::UpdateStatus;
-use f_office_editor::chrome::browser_keys::KeyHost;
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::command_table::{
+use bluefox_docx::Target;
+use bluefox_docx::package_check::PackageCheck;
+use bluefox_editor::chrome::UpdateStatus;
+use bluefox_editor::chrome::browser_keys::KeyHost;
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::command_table::{
     ClearRecentFiles, OpenRecentFile, Quit, TopMenu, key_bindings, row_with_id, rows,
 };
-use f_office_editor::chrome::dialogs::{menu_matches, shortcut_sections};
-use f_office_editor::chrome::rulers::Handle;
-use f_office_editor::chrome::toolbar::ToolbarGroup;
-use f_office_editor::chrome::{ChromeConfig, ChromeTarget as _, EditorShell, bind_keys};
-use f_office_editor::clipboard::PasteKind;
-use f_office_editor::contract::{
+use bluefox_editor::chrome::dialogs::{menu_matches, shortcut_sections};
+use bluefox_editor::chrome::rulers::Handle;
+use bluefox_editor::chrome::toolbar::ToolbarGroup;
+use bluefox_editor::chrome::{ChromeConfig, ChromeTarget as _, EditorShell, bind_keys};
+use bluefox_editor::clipboard::PasteKind;
+use bluefox_editor::contract::{
     Alignment, BorderStyle, BuiltInStyle, CaretMove, DocHost, EditingMode, EditorCommand,
     HostAction, HostActionKind, HostCapabilities, LineSpacingPreset, MeasurementUnit,
     NumberingChoice, SyncStatus, ThemeMode, UiDialog, ZoomLevel,
 };
-use f_office_editor::doc::load_native_system_fonts;
-use f_office_editor::host::desktop::drive_window::SAVE_TO_DRIVE_ITEM_ID;
-use f_office_editor::host::desktop::platform::TempUpdateBehavior;
-use f_office_editor::host::desktop::redline::COMPARE_DOCUMENTS_ITEM_ID;
-use f_office_editor::host::desktop::update_controller::DesktopUpdateGlobal;
-use f_office_editor::host::desktop::updater::{CHECK_FOR_UPDATES_ITEM_ID, WHATS_NEW_ITEM_ID};
-use f_office_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
-use f_office_editor::view::{EditorView, INPUT_SHORTCUTS, KeyAction, PageMenuItem, editing_key};
-use f_office_fonts::FontDb;
+use bluefox_editor::doc::load_native_system_fonts;
+use bluefox_editor::host::desktop::drive_window::SAVE_TO_DRIVE_ITEM_ID;
+use bluefox_editor::host::desktop::platform::TempUpdateBehavior;
+use bluefox_editor::host::desktop::redline::COMPARE_DOCUMENTS_ITEM_ID;
+use bluefox_editor::host::desktop::update_controller::DesktopUpdateGlobal;
+use bluefox_editor::host::desktop::updater::{CHECK_FOR_UPDATES_ITEM_ID, WHATS_NEW_ITEM_ID};
+use bluefox_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::view::{EditorView, INPUT_SHORTCUTS, KeyAction, PageMenuItem, editing_key};
+use bluefox_fonts::FontDb;
 use gpui::{
     ClipboardItem, Context, CursorStyle, Entity, Focusable as _, Keystroke, Modifiers,
     OperatingSystem, SharedString, TestAppContext, VisualTestContext, Window, point, px, size,
@@ -258,7 +258,7 @@ fn prepare_for_command_on_view(
         Command::Editor(E::ApplyNumbering(NumberingChoice::None)) => {
             dispatch(E::ToggleNumberedList, cx);
         }
-        Command::Editor(E::ApplyBullets(f_office_editor::contract::BulletChoice::None)) => {
+        Command::Editor(E::ApplyBullets(bluefox_editor::contract::BulletChoice::None)) => {
             dispatch(E::ToggleBulletedList, cx);
         }
         Command::Editor(E::SetColumns(1)) => {
@@ -311,7 +311,7 @@ fn is_table_command(command: &Command) -> bool {
 struct ShellSnapshot {
     revision: u64,
     selection: std::ops::Range<usize>,
-    view_state: f_office_editor::contract::EditorViewState,
+    view_state: bluefox_editor::contract::EditorViewState,
     has_copied_formatting: bool,
     host_actions: usize,
     saved: usize,
@@ -831,7 +831,7 @@ struct DesktopShellSnapshot {
     revision: u64,
     sync_status: SyncStatus,
     selection: std::ops::Range<usize>,
-    view_state: f_office_editor::contract::EditorViewState,
+    view_state: bluefox_editor::contract::EditorViewState,
     has_copied_formatting: bool,
     clipboard: Option<String>,
     doc_focused: bool,
@@ -1325,8 +1325,8 @@ fn desktop_macos_command_contract_and_100_percent_coverage_gate(cx: &mut TestApp
     rig.platform
         .set_update_behavior(TempUpdateBehavior::ManagedByPackageManager {
             manager: "apt",
-            upgrade_command: "sudo apt update && sudo apt upgrade f-office",
-            binary: std::path::PathBuf::from("/usr/libexec/f-office-desktop"),
+            upgrade_command: "sudo apt update && sudo apt upgrade bluefox",
+            binary: std::path::PathBuf::from("/usr/libexec/bluefox-desktop"),
             latest_version: Some("99.0.0".to_owned()),
             notes: "- Package update".to_owned(),
         });

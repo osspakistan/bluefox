@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI 레퍼런스"
-description: "F-Office CLI 커맨드라인 도구 완전 가이드: 명령어, 블록 주소, 출력 형식, 설정, 종료 코드."
+description: "Bluefox CLI 커맨드라인 도구 완전 가이드: 명령어, 블록 주소, 출력 형식, 설정, 종료 코드."
 section: "레퍼런스"
 order: 2
 ---
 
-`foffice`는 F-Office의 커맨드라인 도구입니다. 새 Word(`.docx`) 파일을 만들고, 기존 파일을 읽고 편집하며, PDF나 PNG로 변환하고, 두 파일을 페이지별로 비교합니다. 파일 구조를 검사하고 브라우저에서 로컬 미리보기를 제공하며, `foffice mcp`로 실행하면 코딩 에이전트용 MCP 서버가 됩니다. 같은 입력에는 항상 같은 출력을 내므로 스크립트와 CI에서 쓸 수 있습니다.
+`bluefox`는 Bluefox의 커맨드라인 도구입니다. 새 Word(`.docx`) 파일을 만들고, 기존 파일을 읽고 편집하며, PDF나 PNG로 변환하고, 두 파일을 페이지별로 비교합니다. 파일 구조를 검사하고 브라우저에서 로컬 미리보기를 제공하며, `bluefox mcp`로 실행하면 코딩 에이전트용 MCP 서버가 됩니다. 같은 입력에는 항상 같은 출력을 내므로 스크립트와 CI에서 쓸 수 있습니다.
 
 이 페이지에는 모든 명령어가 예제와 함께 나와 있습니다. 이어서 블록 주소와 출력 형식을 설명하고, 마지막으로 종료 코드를 보여 줍니다. 블록 주소는 `p12`나 `t2/r4/c1`처럼 문서의 문단, 표, 행, 셀 하나를 가리키는 이름입니다.
 
@@ -14,35 +14,35 @@ order: 2
 
 | 명령어                   | 용도                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------ |
-| `foffice new <file>`     | 유효한 빈 `.docx` 문서 생성 (`--page letter` 또는 `a4`)                        |
-| `foffice read <file>`    | 문단과 표를 블록 주소와 함께 출력 (`--at <addr>`)                              |
-| `foffice edit <file>`    | 수정하지 않은 패키지 XML을 보존하면서 JSON 편집 목록을 깔끔하게 적용           |
-| `foffice convert <file>` | 페이지를 PDF(`--to pdf`) 또는 PNG(`--to png --dpi 144 --pages 1-3`)로 내보내기 |
-| `foffice diff <a> <b>`   | 두 파일을 렌더링하고 변경된 정확한 페이지 영역을 보고                          |
-| `foffice check <file>`   | OOXML 스키마, 관계(relationships), 패키지 무결성 검증                          |
-| `foffice config`         | 활성화된 레이아웃, 프린터, 시간대, 폰트 설정 표시                              |
-| `foffice serve`          | 디스크에 있는 문서용 로컬 F-Office Docs 브라우저 미리보기 실행                 |
-| `foffice mcp`            | `foffice` 명령어를 stdio 기반 Model Context Protocol 도구로 노출               |
-| `foffice skill`          | AI 코딩 에이전트용 F-Office 스킬 가이드 출력 또는 설치                         |
-| `foffice update`         | 최신 배포된 CLI 릴리스 확인 또는 설치                                          |
+| `bluefox new <file>`     | 유효한 빈 `.docx` 문서 생성 (`--page letter` 또는 `a4`)                        |
+| `bluefox read <file>`    | 문단과 표를 블록 주소와 함께 출력 (`--at <addr>`)                              |
+| `bluefox edit <file>`    | 수정하지 않은 패키지 XML을 보존하면서 JSON 편집 목록을 깔끔하게 적용           |
+| `bluefox convert <file>` | 페이지를 PDF(`--to pdf`) 또는 PNG(`--to png --dpi 144 --pages 1-3`)로 내보내기 |
+| `bluefox diff <a> <b>`   | 두 파일을 렌더링하고 변경된 정확한 페이지 영역을 보고                          |
+| `bluefox check <file>`   | OOXML 스키마, 관계(relationships), 패키지 무결성 검증                          |
+| `bluefox config`         | 활성화된 레이아웃, 프린터, 시간대, 폰트 설정 표시                              |
+| `bluefox serve`          | 디스크에 있는 문서용 로컬 Bluefox Docs 브라우저 미리보기 실행                 |
+| `bluefox mcp`            | `bluefox` 명령어를 stdio 기반 Model Context Protocol 도구로 노출               |
+| `bluefox skill`          | AI 코딩 에이전트용 Bluefox 스킬 가이드 출력 또는 설치                         |
+| `bluefox update`         | 최신 배포된 CLI 릴리스 확인 또는 설치                                          |
 
 ## 자주 쓰는 예제
 
 ```sh
 # 문서 전체를 PDF로 변환
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # 2~4페이지를 144 DPI PNG로 렌더링
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # 두 번째 표만 JSON 형식으로 조회
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # 두 리비전을 시각적으로 비교하고 달라진 페이지가 있으면 종료 코드 1 반환
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # 단일 실행에 한해 레이아웃 설정값 재정의
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
 ## 블록 주소

@@ -1,0 +1,21 @@
+[package]
+name = "bluefox-xml"
+description = "Minimal read-only XML tree for Office Open XML and SVG parts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# The work counters of XML (`xml_work`), for the tests that bound the work of an edit; off by
+# default, when each count is a no-op.
+work-counters = []
+
+[dependencies]
+quick-xml = "0.42"

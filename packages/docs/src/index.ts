@@ -14,7 +14,7 @@ export {
   type RevisionKind,
   type TrackChangesOptions,
   type WasmInitSource,
-} from "@f-office/core";
+} from "@bluefox/core";
 export {
   createDocsTranslator,
   DOCS_ENGLISH_MESSAGES,
@@ -27,7 +27,7 @@ export {
   type PartialMessages,
   type Translate,
 } from "./i18n.js";
-export { createFOfficeDocs, FOfficeDocs } from "./docs.js";
+export { createBluefoxDocs, BluefoxDocs } from "./docs.js";
 export {
   LocalHttpDocumentBackend,
   type BackendDocMeta,
@@ -39,9 +39,9 @@ export {
   type DocumentBackendCapabilities,
 } from "./backend.js";
 export {
-  defineFOfficeDocsElement,
+  defineBluefoxDocsElement,
   DOCS_TAG_NAME,
-  FOfficeDocsElement,
+  BluefoxDocsElement,
   fontFetcherToSource,
 } from "./element.js";
 export {

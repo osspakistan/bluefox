@@ -49,7 +49,7 @@ function newTabId(): string {
  * The document of one browser tab, addressed by a readable `/d/<workspace-path>` URL (with
  * backwards-compatible support for legacy `/?doc=<doc_id>` links). Each browser tab keeps its
  * own document so the server's `active_doc_id` moves no other tab, while the last-used ("lead")
- * tab follows `foffice open` and agent focus signals.
+ * tab follows `bluefox open` and agent focus signals.
  */
 export function useDocRoute({ state, workspaceApi, onOpenError, storage }: DocRouteOptions): DocRoute {
   const [tabId] = useState(newTabId);

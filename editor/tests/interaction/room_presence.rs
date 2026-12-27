@@ -6,13 +6,13 @@
 
 use std::time::Duration;
 
-use f_office_docs_collab::CollabDoc;
-use f_office_editor::contract::{Affinity, EditPosition, EditRange, EditorCommand, Selection};
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::presence::{
+use bluefox_docs_collab::CollabDoc;
+use bluefox_editor::contract::{Affinity, EditPosition, EditRange, EditorCommand, Selection};
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::presence::{
     ActorKind, FLAG_FADE_OUT_MS, FLAG_HOLD_MS, Presence, Role, SharedPosition, SharedSelection,
 };
-use f_office_editor::view::EditorView;
+use bluefox_editor::view::EditorView;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
 use crate::support::{place_caret, plain, text};
@@ -359,7 +359,7 @@ fn a_caret_that_only_the_readers_typing_moved_shows_no_flag(cx: &mut TestAppCont
     });
     let flags: Vec<(String, f32)> = view.read_with(cx, |view, _| {
         view.presences()
-            .carets(f_office_editor::latency::now_ms(), None, |_| None)
+            .carets(bluefox_editor::latency::now_ms(), None, |_| None)
             .into_iter()
             .map(|caret| (caret.session_id, caret.flag))
             .collect()

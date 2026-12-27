@@ -3,4 +3,4 @@
 rustflags = ["-C", "target-feature=+simd128"]
 
 [env]
-F_OFFICE_UNIT_TEST_FONTS = { value = "tests/fonts", relative = true }
+BLUEFOX_UNIT_TEST_FONTS = { value = "tests/fonts", relative = true }

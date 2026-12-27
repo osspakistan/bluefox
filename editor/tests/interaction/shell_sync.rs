@@ -6,11 +6,11 @@
 
 use std::time::Duration;
 
-use f_office_editor::chrome::command::Command;
-use f_office_editor::clipboard::PasteKind;
-use f_office_editor::contract::{EditorCommand, Fragment, TriState, UiDialog};
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::GESTURE_PAUSE_MS;
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::clipboard::PasteKind;
+use bluefox_editor::contract::{EditorCommand, Fragment, TriState, UiDialog};
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::GESTURE_PAUSE_MS;
 use gpui::{
     Entity, Modifiers, MouseButton, Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px,

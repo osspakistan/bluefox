@@ -1,7 +1,7 @@
 {
-  "name": "@f-office/convert",
+  "name": "@bluefox/convert",
   "version": "0.15.0",
-  "description": "Headless in-browser batch Word (DOCX, DOTX, DOCM) to PDF converter backed by @f-office/core WebAssembly in Web Workers, with streaming ZIP download, Cache Storage font caching, and typed error classification.",
+  "description": "Headless in-browser batch Word (DOCX, DOTX, DOCM) to PDF converter backed by @bluefox/core WebAssembly in Web Workers, with streaming ZIP download, Cache Storage font caching, and typed error classification.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.20.0",
@@ -10,11 +10,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/f-hq/f-office.git",
+    "url": "git+https://github.com/osspakistan/bluefox.git",
     "directory": "packages/convert"
   },
-  "homepage": "https://f-office.org",
-  "bugs": "https://github.com/f-hq/f-office/issues",
+  "homepage": "https://bluefox.invalid",
+  "bugs": "https://github.com/osspakistan/bluefox/issues",
   "keywords": [
     "docx",
     "word",
@@ -46,7 +46,7 @@
     "NOTICE"
   ],
   "dependencies": {
-    "@f-office/core": "^0.15.0",
+    "@bluefox/core": "^0.15.0",
     "client-zip": "2.6.0",
     "zod": "^4.0.0"
   },

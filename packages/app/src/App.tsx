@@ -1,5 +1,5 @@
-import { LocalHttpDocumentBackend, type BackendDocMeta } from "@f-office/docs/backend";
-import type { HighlightItem } from "@f-office/docs";
+import { LocalHttpDocumentBackend, type BackendDocMeta } from "@bluefox/docs/backend";
+import type { HighlightItem } from "@bluefox/docs";
 import {
   DocsI18nProvider,
   HttpDocumentCanvas,
@@ -8,8 +8,8 @@ import {
   saveTheme,
   type HttpCanvasDocument,
   type Theme,
-} from "@f-office/docs-react/http";
-import type { PartialMessages } from "@f-office/locales";
+} from "@bluefox/docs-react/http";
+import type { PartialMessages } from "@bluefox/locales";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { CompareView } from "./components/CompareView.js";
 import { useDelayedFlag, useMediaQuery, useViewportWidth } from "./components/hooks.js";
@@ -48,9 +48,9 @@ import {
   type ToastItem,
 } from "./utils/toasts.js";
 
-const THEME_KEY = "f-office-local:theme";
-const RAIL_KEY = "f-office-local:rail-open";
-const RAIL_WIDTH_KEY = "f-office-local:rail-width";
+const THEME_KEY = "bluefox-local:theme";
+const RAIL_KEY = "bluefox-local:rail-open";
+const RAIL_WIDTH_KEY = "bluefox-local:rail-width";
 /** The rail docks beside the canvas from this width; below it, it is a drawer. */
 const RAIL_DOCK_QUERY = "(min-width: 1024px)";
 /** The banner shows only after the server stayed silent this long; short drops stay quiet. */
@@ -108,8 +108,8 @@ function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-export interface FOfficeAppProps {
-  /** Base URL of the `foffice serve` backend (default `""` same-origin). */
+export interface BluefoxAppProps {
+  /** Base URL of the `bluefox serve` backend (default `""` same-origin). */
   readonly baseUrl?: string;
   /** BCP-47 UI locale (drives `Intl` formatting and `dir`; defaults to `"en"`). */
   readonly locale?: string;
@@ -117,15 +117,15 @@ export interface FOfficeAppProps {
   readonly messages?: PartialMessages;
 }
 
-export function FOfficeApp({ baseUrl = "", locale, messages }: FOfficeAppProps = {}) {
+export function BluefoxApp({ baseUrl = "", locale, messages }: BluefoxAppProps = {}) {
   return (
     <DocsI18nProvider locale={locale} messages={messages}>
-      <FOfficeAppInner baseUrl={baseUrl} />
+      <BluefoxAppInner baseUrl={baseUrl} />
     </DocsI18nProvider>
   );
 }
 
-function FOfficeAppInner({ baseUrl }: { readonly baseUrl: string }) {
+function BluefoxAppInner({ baseUrl }: { readonly baseUrl: string }) {
   const { dir, t } = useAppI18n();
   const eventStore = useMemo(
     () => (baseUrl ? new LocalEventStore(baseUrl) : defaultEventStore),
@@ -256,7 +256,7 @@ function FOfficeAppInner({ baseUrl }: { readonly baseUrl: string }) {
   // ---- Persistence --------------------------------------------------------------------------
 
   useEffect(() => {
-    document.title = activeDoc ? `${activeDoc.name} — F-Office` : "F-Office";
+    document.title = activeDoc ? `${activeDoc.name} — Bluefox` : "Bluefox";
   }, [activeDoc]);
 
   useEffect(() => {
@@ -666,10 +666,10 @@ function FOfficeAppInner({ baseUrl }: { readonly baseUrl: string }) {
     <PortalThemeContext.Provider value={theme}>
       <div
         dir={dir}
-        data-f-office-theme={theme}
+        data-bluefox-theme={theme}
         onDragOver={(event) => event.preventDefault()}
         onDrop={handleDrop}
-        className="f-office-docs-root flex h-full w-full flex-col bg-background text-foreground"
+        className="bluefox-docs-root flex h-full w-full flex-col bg-background text-foreground"
       >
         <TopBar
           server={state?.server ?? null}
@@ -859,4 +859,4 @@ function FOfficeAppInner({ baseUrl }: { readonly baseUrl: string }) {
   );
 }
 
-export const App = FOfficeApp;
+export const App = BluefoxApp;

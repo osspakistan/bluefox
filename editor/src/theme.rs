@@ -1,5 +1,5 @@
 //! The editor's design tokens in light and dark, the same colors as the viewer's tokens of
-//! `@f-office/docs-react`, and their place in the component kit's theme.
+//! `@bluefox/docs-react`, and their place in the component kit's theme.
 //!
 //! The editor's window follows the theme that the user chose: Light, Dark, or System, which
 //! follows the system's appearance and changes with it.
@@ -191,7 +191,7 @@ const READER_DARK: Palette = Palette {
 /// Family name of the embedded 19-glyph Mac keycap symbol fallback font
 /// (`editor/assets/fonts/kbd-symbols.ttf`, subsetted from JetBrains Mono Regular v2.304 under
 /// SIL OFL 1.1 and renamed per OFL Section 3 so it never shadows any installed font).
-pub const KBD_SYMBOLS_FONT_FAMILY: &str = "F-Office Kbd Symbols";
+pub const KBD_SYMBOLS_FONT_FAMILY: &str = "Bluefox Kbd Symbols";
 
 /// Raw TTF bytes (3,104 bytes) for [`KBD_SYMBOLS_FONT_FAMILY`], covering every macOS/iOS shortcut
 /// symbol (`⌘ ⇧ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎ ↩ ⇥ ␣ ← → ↑ ↓ ⇞ ⇟ ↖ ↘`) plus `'m'` (`U+006D`, required by GPUI's
@@ -276,14 +276,14 @@ pub mod size {
     pub const RADIUS: f32 = 12.0;
     /// The radius of a control.
     pub const RADIUS_CONTROL: f32 = 8.0;
-    /// The height of the header row: f-office.org's title row and menu bar (from 6 to 56 pixels)
+    /// The height of the header row: bluefox.invalid's title row and menu bar (from 6 to 56 pixels)
     /// with 2 pixels under the menu bar's row, so that the toolbar's pill starts 8 pixels under
     /// the menu bar's text. The 40-pixel mark and buttons lie in its middle, from 9 to 49 pixels.
     pub const HEADER: f32 = 58.0;
     /// The height of the unified desktop title bar row (traffic lights / window controls, compact
     /// mark, document title, Save/Print, local AutoSave toggle, Local pill, Files, Theme).
     pub const UNIFIED_TITLEBAR: f32 = 40.0;
-    /// The side of the compact F-Office mark inside the unified desktop title bar.
+    /// The side of the compact Bluefox mark inside the unified desktop title bar.
     pub const UNIFIED_MARK: f32 = 22.0;
     /// The text size of the document title inside the unified desktop title bar.
     pub const UNIFIED_TITLE: f32 = 14.0;
@@ -295,14 +295,14 @@ pub mod size {
     pub const UNIFIED_SYNC_ICON: f32 = 16.0;
     /// The space between the slim Linux menu bar row and the toolbar pill below it.
     pub const UNIFIED_MENU_GAP: f32 = 4.0;
-    /// The space at each end of the header and between its controls: that of f-office.org's
+    /// The space at each end of the header and between its controls: that of bluefox.invalid's
     /// header on a window wider than 640 pixels (`px-4`, `gap-3`).
     pub const HEADER_GAP: f32 = 12.0;
     /// The padding at each end of the header.
     pub const HEADER_PADDING: f32 = 16.0;
     /// The side of the header's round buttons, such as the theme button (`size-10`).
     pub const HEADER_BUTTON: f32 = 40.0;
-    /// The side of the F-Office mark in its 40-pixel box (`size-10` with `p-1`).
+    /// The side of the Bluefox mark in its 40-pixel box (`size-10` with `p-1`).
     pub const MARK: f32 = 32.0;
     /// The side of the theme button's sun or moon (`size-5`).
     pub const HEADER_ICON: f32 = 20.0;

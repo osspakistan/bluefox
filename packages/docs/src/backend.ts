@@ -18,7 +18,7 @@ export interface BackendDocMeta {
   readonly smallestZoom: number;
 }
 
-/** One positioned line box on a page with its optional `foffice` element address. */
+/** One positioned line box on a page with its optional `bluefox` element address. */
 export interface BackendLineBox {
   readonly address: string | null;
   readonly story: string;
@@ -50,9 +50,9 @@ export interface DocumentBackendCapabilities {
 }
 
 /**
- * Transport-agnostic rendering backend consumed by F-Office viewer shells.
+ * Transport-agnostic rendering backend consumed by Bluefox viewer shells.
  *
- * Browser-only embeds use the WebAssembly worker (`WasmDocumentBackend`), whereas `foffice serve`
+ * Browser-only embeds use the WebAssembly worker (`WasmDocumentBackend`), whereas `bluefox serve`
  * uses [`LocalHttpDocumentBackend`] to stream natively rendered PNGs and geometry over localhost
  * without shipping Wasm.
  */
@@ -78,7 +78,7 @@ export interface DocumentBackend {
 }
 
 /**
- * [`DocumentBackend`] implementation backed by a local `foffice serve` HTTP server.
+ * [`DocumentBackend`] implementation backed by a local `bluefox serve` HTTP server.
  *
  * Uses `credentials: "same-origin"` so all requests authenticate via the server's `HttpOnly;
  * SameSite=Strict` session cookie without ever exposing bearer tokens to browser JavaScript.

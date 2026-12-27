@@ -17,7 +17,7 @@ function ContextMenuContent({
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
         data-slot="context-menu-content"
-        data-f-office-theme={themeAttribute(theme)}
+        data-bluefox-theme={themeAttribute(theme)}
         className={cn(MENU_PANEL, className)}
         {...props}
       />

@@ -1,7 +1,7 @@
 {
-  "name": "@f-office/docs",
+  "name": "@bluefox/docs",
   "version": "0.15.0",
-  "description": "Drop-in F-Office Docs Web Component (<f-office-docs>) backed by the Rust f-office-docs session engine and @f-office/core WebAssembly module.",
+  "description": "Drop-in Bluefox Docs Web Component (<bluefox-docs>) backed by the Rust bluefox-docs session engine and @bluefox/core WebAssembly module.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -10,11 +10,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/f-hq/f-office.git",
+    "url": "git+https://github.com/osspakistan/bluefox.git",
     "directory": "packages/docs"
   },
-  "homepage": "https://f-office.org",
-  "bugs": "https://github.com/f-hq/f-office/issues",
+  "homepage": "https://bluefox.invalid",
+  "bugs": "https://github.com/osspakistan/bluefox/issues",
   "keywords": [
     "docx",
     "docs",
@@ -58,8 +58,8 @@
     "NOTICE"
   ],
   "dependencies": {
-    "@f-office/core": "^0.15.0",
-    "@f-office/locales": "^0.15.0",
+    "@bluefox/core": "^0.15.0",
+    "@bluefox/locales": "^0.15.0",
     "zod": "^4.0.0"
   },
   "peerDependencies": {

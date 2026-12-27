@@ -4,7 +4,7 @@ import type { AppState } from "../store/types.js";
  * Routing of one browser tab to one document via GitHub/Jupyter-style readable workspace paths:
  *
  * - Single mounted folder:  `/d/<rel_path>` (e.g. `/d/q4/quarterly-report.docx`)
- * - Multiple folders:       `/d/<folder_name>/<rel_path>` (e.g. `/d/foffice-demo/q4/quarterly-report.docx`)
+ * - Multiple folders:       `/d/<folder_name>/<rel_path>` (e.g. `/d/bluefox-demo/q4/quarterly-report.docx`)
  * - Standalone file:        `/d/<name>` (disambiguated by `<dir_label>/<name>` or `~<id6>` only on collision)
  * - Fallback / legacy URLs: `/d/~<doc_id>` and `/?doc=<doc_id>` still resolve and upgrade in place.
  *
@@ -18,7 +18,7 @@ export const DOC_ROUTE_PREFIX = "/d/";
 export const DOC_PARAM = "doc";
 
 /** The local storage key that holds the id of the browser tab that the person used last. */
-export const LEAD_TAB_KEY = "f-office-local:lead-tab";
+export const LEAD_TAB_KEY = "bluefox-local:lead-tab";
 
 /** The parts of `window.location` that the routing reads. */
 export interface LocationLike {

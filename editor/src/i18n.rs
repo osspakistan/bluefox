@@ -348,7 +348,7 @@ pub fn t_fmt(cx: &App, key: MessageKey, args: &[(&str, Arg<'_>)]) -> SharedStrin
 /// Formats an ICU `MessageFormat` template string for `locale` with `args`.
 ///
 /// Supports `{name}`, `{count, number}`, `{count, plural, ...}` (exact `=N`, CLDR categories for
-/// all 18 F-Office languages, `#` count substitution), `{kind, select, ...}`, nested expressions,
+/// all 18 Bluefox languages, `#` count substitution), `{kind, select, ...}`, nested expressions,
 /// and ICU default apostrophe quoting (`''` -> `'`, `'{...}'` literal).
 #[must_use]
 pub fn format_icu_message(template: &str, locale: &str, args: &[(&str, Arg<'_>)]) -> String {
@@ -495,7 +495,7 @@ fn select_plural_branch<'a>(
         .map(|(_, body)| *body)
 }
 
-/// CLDR cardinal plural category for all 18 F-Office languages (`en`, `es`, `pt`, `de`, `fr`, `it`,
+/// CLDR cardinal plural category for all 18 Bluefox languages (`en`, `es`, `pt`, `de`, `fr`, `it`,
 /// `ja`, `zh-Hans`, `zh-Hant`, `ko`, `tr`, `ru`, `id`, `vi`, `pl`, `nl`, `th`, `ar`).
 #[must_use]
 pub fn cldr_cardinal_category(locale: &str, n: f64) -> &'static str {

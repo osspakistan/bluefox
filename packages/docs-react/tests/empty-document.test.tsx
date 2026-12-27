@@ -6,14 +6,14 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
+import { BluefoxDocsElement } from "@bluefox/docs";
 import { DocsCanvas } from "../src/docs-canvas.js";
 import { DocsProvider, useDocs } from "../src/docs-provider.js";
 import { must } from "./fake.js";
 import { files, leavePage, SilentWorker } from "./page-mount.js";
 
 beforeEach(() => {
-  FOfficeDocsElement.createWorker = () => new SilentWorker();
+  BluefoxDocsElement.createWorker = () => new SilentWorker();
 });
 
 afterEach(leavePage);
@@ -26,7 +26,7 @@ function EmptyProbe() {
 describe("DocsCanvas emptyDocument", () => {
   it("puts the hint in the viewer's slot and follows whether the open document is empty", async () => {
     const open = vi
-      .spyOn(FOfficeDocsElement.prototype, "open")
+      .spyOn(BluefoxDocsElement.prototype, "open")
       .mockResolvedValue(1);
     render(
       <DocsProvider keeper={null} readUrlParams={false}>
@@ -35,7 +35,7 @@ describe("DocsCanvas emptyDocument", () => {
       </DocsProvider>,
     );
     const viewer = must(
-      document.querySelector<FOfficeDocsElement>("f-office-docs"),
+      document.querySelector<BluefoxDocsElement>("bluefox-docs"),
     );
     const hint = must(viewer.querySelector('[slot="empty-document"]'));
     expect(hint.parentElement).toBe(viewer);
@@ -75,7 +75,7 @@ describe("DocsCanvas emptyDocument", () => {
         <DocsCanvas />
       </DocsProvider>,
     );
-    const viewer = must(document.querySelector("f-office-docs"));
+    const viewer = must(document.querySelector("bluefox-docs"));
     expect(viewer.children).toHaveLength(0);
   });
 });

@@ -27,7 +27,7 @@ export {
   type ZoomHudProps,
 } from "./page-zoom-hud.js";
 export { DocsDialogs, DocsWordmark } from "./dialogs.js";
-export { FOfficeDocs, type FOfficeDocsProps } from "./f-office-docs.js";
+export { BluefoxDocs, type BluefoxDocsProps } from "./bluefox-docs.js";
 export {
   DocsFidelityPill,
   FidelityPill,
@@ -121,7 +121,7 @@ export {
   type TabMemory,
 } from "./keep.js";
 export {
-  DEFAULT_F_OFFICE_VERSION,
+  DEFAULT_BLUEFOX_VERSION,
   DEFAULT_FIDELITY_ENDPOINT,
   resolveReportFidelity,
   submitFidelityCheck,

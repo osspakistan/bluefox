@@ -85,7 +85,7 @@ impl DesktopUpdateGlobal {
         let shadowed_install = platform.shadowed_install();
         if let Some(ref shadowed) = shadowed_install {
             log_error(&format!(
-                "duplicate F-Office install detected: running standalone binary {} while system package binary exists at {}; remove the stale copy to avoid version mismatches",
+                "duplicate Bluefox install detected: running standalone binary {} while system package binary exists at {}; remove the stale copy to avoid version mismatches",
                 shadowed.running_executable.display(),
                 shadowed.system_executable.display(),
             ));
@@ -228,7 +228,7 @@ impl DesktopUpdateGlobal {
         match commit_staged_update(&staged) {
             Ok(applied) => {
                 if relaunch && let Err(err) = relaunch_installed_target(&install_kind) {
-                    log_error(&format!("could not relaunch updated F-Office: {err}"));
+                    log_error(&format!("could not relaunch updated Bluefox: {err}"));
                 }
                 Some(Ok(applied.version))
             }
@@ -376,7 +376,7 @@ pub fn trigger_update_check(manual: bool, cx: &mut App) {
                     global.in_flight = false;
                     if manual {
                         global.status = UpdateStatus::Error {
-                            message: "Could not locate the running F-Office executable.".into(),
+                            message: "Could not locate the running Bluefox executable.".into(),
                         };
                     }
                     None
@@ -579,7 +579,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-update-ctrl-{label}-{}-{id}",
+            "bluefox-update-ctrl-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -591,7 +591,7 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
         listener.set_nonblocking(true).expect("nonblocking");
         let addr = listener.local_addr().expect("addr");
-        let url = format!("http://{addr}/f-office-v2");
+        let url = format!("http://{addr}/bluefox-v2");
         let stop = Arc::new(AtomicBool::new(false));
         let stop_bg = Arc::clone(&stop);
 
@@ -644,7 +644,7 @@ mod tests {
             channel: Channel::CURRENT.as_str().to_owned(),
             version: next_version.to_owned(),
             published_at: "2026-12-22T08:00:00Z".to_owned(),
-            notes_url: format!("https://f-office.org/releases/{next_version}"),
+            notes_url: format!("https://bluefox.invalid/releases/{next_version}"),
             notes: notes.to_owned(),
             artifacts,
         };
@@ -666,8 +666,8 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         let root = temp_dir("notify-only");
-        let exe_path = root.join(exe_name("f-office-desktop"));
-        let staged_path = root.join(staged_file_name("f-office-desktop"));
+        let exe_path = root.join(exe_name("bluefox-desktop"));
+        let staged_path = root.join(staged_file_name("bluefox-desktop"));
         write_executable(&exe_path, &stub_bytes("0.13.0", true));
         let v2_bytes = stub_bytes("99.0.0", true);
         let (url, stop) = spawn_artifact_server(v2_bytes.clone());
@@ -731,7 +731,7 @@ mod tests {
             UpdateStatus::ReadyToRestart { ref version, .. } if version.as_ref() == "99.0.0"
         ));
         assert!(staged_path.exists());
-        assert_eq!(run_version(&exe_path), "f-office 0.13.0");
+        assert_eq!(run_version(&exe_path), "bluefox 0.13.0");
 
         // On app quit, staged update swaps into place atomically!
         let committed = cx.update(|cx| {
@@ -739,7 +739,7 @@ mod tests {
                 .apply_staged_on_quit()
         });
         assert_eq!(committed, Some(Ok("99.0.0".to_owned())));
-        assert_eq!(run_version(&exe_path), "f-office 99.0.0");
+        assert_eq!(run_version(&exe_path), "bluefox 99.0.0");
 
         stop.store(true, Ordering::Relaxed);
         let _ = fs::remove_dir_all(&root);
@@ -750,8 +750,8 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         let root = temp_dir("auto-stage");
-        let exe_path = root.join(exe_name("f-office-desktop"));
-        let staged_path = root.join(staged_file_name("f-office-desktop"));
+        let exe_path = root.join(exe_name("bluefox-desktop"));
+        let staged_path = root.join(staged_file_name("bluefox-desktop"));
         write_executable(&exe_path, &stub_bytes("0.13.0", true));
         let v2_bytes = stub_bytes("99.1.0", true);
         let (url, stop) = spawn_artifact_server(v2_bytes.clone());

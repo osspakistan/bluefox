@@ -100,7 +100,7 @@ const sampleEntries = [
   ],
   [
     "word/document.xml",
-    '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="48"/></w:rPr><w:t>Hello F-Office</w:t></w:r></w:p></w:body></w:document>',
+    '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="48"/></w:rPr><w:t>Hello Bluefox</w:t></w:r></w:p></w:body></w:document>',
   ],
 ];
 const sampleDocx = makeZip(sampleEntries);
@@ -115,8 +115,8 @@ assert.ok(needs.length >= 1, "expected at least one font need");
 
 // Verify the generated WASM glue + declarations expose ONLY the 4 canonical open/discovery
 // methods and none of the 5 deleted legacy/alias exports.
-const rawGlue = await import(pathToFileURL(path.join(distDir, "wasm", "f_office_wasm.js")).href);
-const rawDts = readFileSync(path.join(distDir, "wasm", "f_office_wasm.d.ts"), "utf8");
+const rawGlue = await import(pathToFileURL(path.join(distDir, "wasm", "bluefox_wasm.js")).href);
+const rawDts = readFileSync(path.join(distDir, "wasm", "bluefox_wasm.d.ts"), "utf8");
 for (const removed of [
   "openDocxMobile",
   "openDocxWithOptions",
@@ -134,7 +134,7 @@ for (const removed of [
     "undefined",
     `expected instance Renderer.prototype.${removed} to be deleted`,
   );
-  assert.ok(!rawDts.includes(`${removed}(`), `expected ${removed} absent from f_office_wasm.d.ts`);
+  assert.ok(!rawDts.includes(`${removed}(`), `expected ${removed} absent from bluefox_wasm.d.ts`);
 }
 for (const staticName of ["fontsNeeded", "fontsNeededSource"]) {
   assert.equal(
@@ -304,15 +304,15 @@ try {
     assert.deepEqual(streamedPdf, Buffer.from(pdf));
 
     // Verify whole-document search over compact TextMap without rendering offscreen pages.
-    const hits = doc.search("f-office");
+    const hits = doc.search("bluefox");
     assert.equal(hits.length, 1);
     assert.equal(hits[0].page, 0);
     assert.equal(hits[0].range.start, 6);
     assert.equal(hits[0].range.end, 14);
-    assert.ok(hits[0].snippet.includes("Hello F-Office"));
+    assert.ok(hits[0].snippet.includes("Hello Bluefox"));
     assert.equal(hits[0].rects.length, 1);
     assert.ok(hits[0].rects[0].width > 0 && hits[0].rects[0].height > 0);
-    assert.equal(doc.search("f-office", { caseSensitive: true }).length, 0);
+    assert.equal(doc.search("bluefox", { caseSensitive: true }).length, 0);
     assert.equal(doc.search("Hello", { wholeWord: true }).length, 1);
     assert.equal(doc.search("Hell", { wholeWord: true }).length, 0);
   } finally {
@@ -423,7 +423,7 @@ try {
     assert.equal(woff2Doc.pageCount(), 1);
     const woff2Pdf = woff2Doc.writePdf();
     assert.equal(Buffer.from(woff2Pdf.subarray(0, 5)).toString("ascii"), "%PDF-");
-    assert.equal(woff2Doc.search("f-office").length, 1);
+    assert.equal(woff2Doc.search("bluefox").length, 1);
   } finally {
     woff2Doc.free();
   }
@@ -431,10 +431,10 @@ try {
   woff2Renderer.free();
 }
 
-const toolList = JSON.parse(readFileSync(path.join(pkgDir, "dist", "foffice-mcp.json"), "utf8"));
+const toolList = JSON.parse(readFileSync(path.join(pkgDir, "dist", "bluefox-mcp.json"), "utf8"));
 assert.ok(
   toolList.tools.some((tool) => tool.name === "convert"),
-  "expected the tool list of foffice mcp",
+  "expected the tool list of bluefox mcp",
 );
 assert.deepEqual(toolNeeds("read", { file: "/Drafts/a.docx" }), {
   layout: "optional",
@@ -618,9 +618,9 @@ const refused = await callTool(
     },
   },
 );
-assert.ok(refused.text.startsWith("error[network]: POST https://f-office.org/api/checks: "), refused.text);
+assert.ok(refused.text.startsWith("error[network]: POST https://bluefox.invalid/api/checks: "), refused.text);
 
-// Verify opt-in @f-office/core/compatifont shared CDN loader (zero dependencies, works in Node & browsers).
+// Verify opt-in @bluefox/core/compatifont shared CDN loader (zero dependencies, works in Node & browsers).
 const compatifont = await import("../dist/compatifont.js");
 assert.equal(compatifont.DEFAULT_COMPATIFONT_CDN, "https://cdn.compatifont.com/v0.3.0");
 assert.throws(() => compatifont.parseCompatifontCatalog(null), /expected an object/);
@@ -686,4 +686,4 @@ const badFetcher = compatifont.createCompatifontFetcher({
 });
 await assert.rejects(() => badFetcher("Calibri"), /SHA-256 mismatch/);
 
-console.log(`@f-office/core Node smoke test passed (wasmMemoryBytes=${wasmMemoryBytes()}).`);
+console.log(`@bluefox/core Node smoke test passed (wasmMemoryBytes=${wasmMemoryBytes()}).`);

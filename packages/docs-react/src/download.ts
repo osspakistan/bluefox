@@ -1,4 +1,4 @@
-import type { DocsDownload } from "@f-office/docs";
+import type { DocsDownload } from "@bluefox/docs";
 
 /**
  * A download of the same document that its reader may read: a copy of the answer of `download`,

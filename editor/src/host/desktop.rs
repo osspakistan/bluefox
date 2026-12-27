@@ -17,7 +17,7 @@
 //! - **Desktop printing** ([`print`]): renders to PDF on the PDF lane into a private temp file and
 //!   hands it directly to the platform viewer/print command without a shell.
 //! - **Local Compare Documents (Redline)** ([`redline`]): `Tools -> Compare documents…` compares
-//!   the open document against a revised `.docx` off the UI thread via `f_office::redline` and
+//!   the open document against a revised `.docx` off the UI thread via `bluefox::redline` and
 //!   opens the resulting tracked-changes `.docx` in a new window.
 
 pub mod account;
@@ -48,8 +48,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use f_office_docx::transaction::VersionId;
-use f_office_fonts::FontDb;
+use bluefox_docx::transaction::VersionId;
+use bluefox_fonts::FontDb;
 use gpui::{
     AnyWindowHandle, App, Context, Entity, Global, PromptLevel, SharedString, Subscription, Task,
     TaskExt as _, TitlebarOptions, WeakEntity, Window, WindowHandle, WindowOptions,
@@ -914,8 +914,8 @@ fn prepare_opened_bytes(
     path: Option<PathBuf>,
     bytes: Vec<u8>,
 ) -> Result<PreparedDocumentBytes, String> {
-    if f_office::is_ole_compound_file(&bytes) {
-        let converted = f_office::doc_to_docx(&bytes)
+    if bluefox::is_ole_compound_file(&bytes) {
+        let converted = bluefox::doc_to_docx(&bytes)
             .map_err(|error| format!("cannot convert legacy Word document: {error}"))?;
         let title_override = path
             .as_deref()
@@ -1273,7 +1273,7 @@ pub fn open_cloud_document(
 }
 
 /// Carries out a launch of the app, from its command line, the system's open events or a second
-/// launch: opens its files, hands its `f-office://` links to the account, and opens a new
+/// launch: opens its files, hands its `bluefox://` links to the account, and opens a new
 /// document when the launch names nothing, as Word does. A link that comes while no window is
 /// open opens a new document first, which holds the sign-in and which the link's file can take
 /// over.
@@ -1313,7 +1313,7 @@ pub fn open_window_with_platform(
     let bytes = match path.as_deref().map(std::fs::read) {
         Some(Ok(bytes)) => bytes,
         Some(Err(error)) => return log_error(&format!("cannot read the file: {error}")),
-        None => match f_office::blank_document(&f_office::BlankDocument::default()) {
+        None => match bluefox::blank_document(&bluefox::BlankDocument::default()) {
             Ok(bytes) => bytes,
             Err(error) => return log_error(&format!("cannot make a new document: {error}")),
         },
@@ -2799,7 +2799,7 @@ impl AppHost for DesktopHost {
     fn agent_popover_info(&self, cx: &App) -> AgentPopoverInfo {
         AgentPopoverInfo {
             agents: connected_agents_snapshot(cx),
-            mcp_executable: SharedString::from(agent_ipc::resolve_foffice_command()),
+            mcp_executable: SharedString::from(agent_ipc::resolve_bluefox_command()),
             current_file_path: self
                 .path
                 .as_deref()
@@ -3157,8 +3157,8 @@ mod tests {
             title_of(Path::new("/tmp/Quarterly plan.docx")),
             "Quarterly plan"
         );
-        let first = DesktopHost::new(f_office_fonts::FontDb::new(), 0, None, DocumentRevision(0));
-        let second = DesktopHost::new(f_office_fonts::FontDb::new(), 0, None, DocumentRevision(0));
+        let first = DesktopHost::new(bluefox_fonts::FontDb::new(), 0, None, DocumentRevision(0));
+        let second = DesktopHost::new(bluefox_fonts::FontDb::new(), 0, None, DocumentRevision(0));
         let first_number: usize = first.document_title()["Document".len()..]
             .parse()
             .expect("a number");
@@ -3172,7 +3172,7 @@ mod tests {
     #[test]
     fn the_desktop_draws_print_and_connect_agent_but_no_share_or_trash() {
         let host = DesktopHost::new(
-            f_office_fonts::FontDb::new(),
+            bluefox_fonts::FontDb::new(),
             0,
             Some("/tmp/Quarterly plan.docx".into()),
             DocumentRevision(0),
@@ -3190,9 +3190,9 @@ mod tests {
     #[test]
     fn a_desktop_file_is_local_and_modified_until_saved() {
         let path =
-            std::env::temp_dir().join(format!("f-office-editor-local-{}.docx", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-editor-local-{}.docx", std::process::id()));
         let mut host = DesktopHost::new(
-            f_office_fonts::FontDb::new(),
+            bluefox_fonts::FontDb::new(),
             0,
             Some(path.clone()),
             DocumentRevision(0),
@@ -3207,7 +3207,7 @@ mod tests {
         host.save_docx(b"docx").expect("the file saves");
         assert_eq!(host.sync_status(), local(false));
         std::fs::remove_file(&path).expect("the test's file goes");
-        let new = DesktopHost::new(f_office_fonts::FontDb::new(), 0, None, DocumentRevision(0));
+        let new = DesktopHost::new(bluefox_fonts::FontDb::new(), 0, None, DocumentRevision(0));
         assert_eq!(
             new.sync_status(),
             SyncStatus::Local {
@@ -3220,11 +3220,11 @@ mod tests {
     #[test]
     fn a_desktop_save_marks_only_its_own_revision_saved() {
         let path = std::env::temp_dir().join(format!(
-            "f-office-editor-background-save-{}.docx",
+            "bluefox-editor-background-save-{}.docx",
             std::process::id()
         ));
         let mut host = DesktopHost::new(
-            f_office_fonts::FontDb::new(),
+            bluefox_fonts::FontDb::new(),
             0,
             Some(path.clone()),
             DocumentRevision(0),
@@ -3314,12 +3314,12 @@ mod tests {
         assert_eq!(sanitize_title("   "), None);
 
         let dir =
-            std::env::temp_dir().join(format!("f-office-editor-rename-{}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-editor-rename-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let original = dir.join("Before.docx");
         std::fs::write(&original, b"docx").expect("write original");
         let mut host = DesktopHost::new(
-            f_office_fonts::FontDb::new(),
+            bluefox_fonts::FontDb::new(),
             0,
             Some(original.clone()),
             DocumentRevision(0),
@@ -3347,12 +3347,12 @@ mod tests {
     #[test]
     fn external_docx_overwrite_is_detected_and_reloaded_cleanly() {
         let dir =
-            std::env::temp_dir().join(format!("f-office-editor-extreload-{}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-editor-extreload-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
         let path = dir.join("collab.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let initial =
             DocSession::new(fonts.clone(), 0, vec!["Initial draft".to_owned()]).expect("v1 doc");
         let v1_job = DocxExportJob::capture(initial.session()).expect("capture v1");
@@ -3411,14 +3411,14 @@ mod tests {
         cx.update(gpui_component::init);
 
         let dir =
-            std::env::temp_dir().join(format!("f-office-editor-gpui-host-{}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-editor-gpui-host-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
 
         let config_path = dir.join("config.json");
         let doc_path = dir.join("notes.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let initial =
             DocSession::new(fonts.clone(), 0, vec!["Desktop GPUI test".to_owned()]).expect("doc");
         let job = DocxExportJob::capture(initial.session()).expect("capture");
@@ -3586,7 +3586,7 @@ mod tests {
                 .custom_item(COMPARE_DOCUMENTS_ITEM_ID)
                 .is_none()
         );
-        let host = DesktopHost::new(f_office_fonts::FontDb::new(), 0, None, DocumentRevision(0));
+        let host = DesktopHost::new(bluefox_fonts::FontDb::new(), 0, None, DocumentRevision(0));
         let item = host
             .chrome_config()
             .custom_item(COMPARE_DOCUMENTS_ITEM_ID)
@@ -3594,7 +3594,7 @@ mod tests {
         assert_eq!(item.menu, crate::chrome::command_table::TopMenu::Tools);
 
         // Run single-engine redline and open the resulting tracked-changes DOCX in a new window.
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let orig_doc = DocSession::new(
             fonts.clone(),
             0,
@@ -3774,14 +3774,14 @@ mod tests {
         cx.update(gpui_component::init);
 
         let dir = std::env::temp_dir().join(format!(
-            "f-office-editor-autosave-test-{}",
+            "bluefox-editor-autosave-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
         let path = dir.join("notes.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let initial_doc =
             DocSession::new(fonts.clone(), 0, vec!["Original line".to_owned()]).expect("doc");
         let initial_bytes = DocxExportJob::capture(initial_doc.session())
@@ -3911,7 +3911,7 @@ mod tests {
         assert!(desktop_chrome_config().in_app_documents_panel);
 
         let dir = std::env::temp_dir().join(format!(
-            "f-office-editor-recent-docs-test-{}",
+            "bluefox-editor-recent-docs-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -3921,7 +3921,7 @@ mod tests {
         let beta_path = dir.join("beta.docx");
         let missing_path = dir.join("deleted.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let make_docx = |text: &str| {
             let doc = DocSession::new(fonts.clone(), 0, vec![text.to_owned()]).expect("doc");
             DocxExportJob::capture(doc.session())
@@ -4051,7 +4051,7 @@ mod tests {
                 .custom_item(WHATS_NEW_ITEM_ID)
                 .is_none()
         );
-        let host = DesktopHost::new(f_office_fonts::FontDb::new(), 0, None, DocumentRevision(0));
+        let host = DesktopHost::new(bluefox_fonts::FontDb::new(), 0, None, DocumentRevision(0));
         assert!(host.chrome_config().in_app_about_and_updates);
         let check_item = host
             .chrome_config()
@@ -4064,21 +4064,19 @@ mod tests {
             .expect("desktop host registers What's New menu item");
         assert_eq!(whats_new.menu, TopMenu::Help);
 
-        let root = std::env::temp_dir().join(format!(
-            "f-office-desktop-updater-ui-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("bluefox-desktop-updater-ui-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let platform = Arc::new(TempDesktopPlatform::new(root.clone()));
         platform.set_update_behavior(TempUpdateBehavior::ManagedByPackageManager {
             manager: "apt",
-            upgrade_command: "sudo apt update && sudo apt upgrade f-office",
-            binary: PathBuf::from("/usr/libexec/f-office-desktop"),
+            upgrade_command: "sudo apt update && sudo apt upgrade bluefox",
+            binary: PathBuf::from("/usr/libexec/bluefox-desktop"),
             latest_version: None,
             notes: String::new(),
         });
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let config = DesktopConfigStore::ephemeral();
         cx.update(|cx| {
             open_window_with_platform(
@@ -4093,7 +4091,7 @@ mod tests {
         cx.run_until_parked();
         assert!(cx.read(|cx| !cx.global::<DesktopWindows>().entries.is_empty()));
 
-        // 1. Linux /usr/libexec/f-office-desktop managed by apt transitions cleanly to
+        // 1. Linux /usr/libexec/bluefox-desktop managed by apt transitions cleanly to
         //    ManagedByPackageManager with the channel's upgrade command (no ad-hoc modal alert).
         cx.update(|cx| trigger_update_check(true, cx));
         cx.run_until_parked();
@@ -4103,7 +4101,7 @@ mod tests {
             status,
             UpdateStatus::ManagedByPackageManager {
                 manager: "apt".into(),
-                upgrade_command: "sudo apt update && sudo apt upgrade f-office".into(),
+                upgrade_command: "sudo apt update && sudo apt upgrade bluefox".into(),
                 latest_version: None,
             }
         );
@@ -4256,11 +4254,11 @@ mod tests {
             "upgraded .doc must detach on-disk path so Save prompts Save As .docx"
         );
         assert_eq!(title.as_deref(), Some("LegacyContract"));
-        assert!(!f_office::is_ole_compound_file(&upgraded));
+        assert!(!bluefox::is_ole_compound_file(&upgraded));
         assert!(upgraded.starts_with(b"PK\x03\x04"));
 
         let mut host = DesktopHost::with_state(
-            f_office_fonts::FontDb::new(),
+            bluefox_fonts::FontDb::new(),
             0,
             effective_path,
             DocumentRevision::default(),
@@ -4280,7 +4278,7 @@ mod tests {
     #[test]
     fn compare_documents_supports_legacy_doc_inputs() {
         let legacy = minimal_legacy_doc_bytes("Pay within 30 days.\r");
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let revised_doc =
             DocSession::new(fonts, 0, vec!["Pay within 45 days.".to_owned()]).expect("doc");
         let revised = DocxExportJob::capture(revised_doc.session())
@@ -4319,7 +4317,7 @@ mod tests {
         });
 
         let dir = std::env::temp_dir().join(format!(
-            "f-office-editor-macos-rename-test-{}",
+            "bluefox-editor-macos-rename-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -4327,7 +4325,7 @@ mod tests {
         let original_path = dir.join("original.docx");
         let renamed_path = dir.join("renamed.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let initial_doc =
             DocSession::new(fonts.clone(), 0, vec!["Hello macOS rename".to_owned()]).expect("doc");
         let bytes = DocxExportJob::capture(initial_doc.session())
@@ -4392,7 +4390,7 @@ mod tests {
 
         cx.update(gpui_component::init);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-editor-folder-explorer-test-{}",
+            "bluefox-editor-folder-explorer-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -4403,7 +4401,7 @@ mod tests {
         std::fs::create_dir_all(&sub_b).expect("sub_b");
         std::fs::create_dir_all(&hidden_dir).expect("hidden_dir");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let initial_doc =
             DocSession::new(fonts.clone(), 0, vec!["Explorer doc".to_owned()]).expect("doc");
         let bytes = DocxExportJob::capture(initial_doc.session())
@@ -4510,13 +4508,13 @@ mod tests {
 
         cx.update(gpui_component::init);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-editor-pristine-ux-test-{}",
+            "bluefox-editor-pristine-ux-test-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let make_docx = |text: &str| {
             let doc = DocSession::new(fonts.clone(), 0, vec![text.to_owned()]).expect("doc");
             DocxExportJob::capture(doc.session())
@@ -4748,12 +4746,12 @@ mod tests {
         static DIR_ID: AtomicU64 = AtomicU64::new(0);
         let id = DIR_ID.fetch_add(1, Ordering::Relaxed);
         let dir =
-            std::env::temp_dir().join(format!("f-office-agent-reload-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-agent-reload-{}-{id}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create dir");
         let doc_path = dir.join("live.docx");
 
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let make_docx = |text: &str| {
             let doc = DocSession::new(fonts.clone(), 0, vec![text.to_owned()]).expect("doc");
             DocxExportJob::capture(doc.session())
@@ -4858,7 +4856,7 @@ mod tests {
                 .is_empty()
         );
 
-        // 4. One-shot CLI `foffice edit` ping (Activity::Done without prior Hello) reloads
+        // 4. One-shot CLI `bluefox edit` ping (Activity::Done without prior Hello) reloads
         //    immediately while keeping agent count at 0 (no ghost agent entry).
         std::fs::write(&doc_path, make_docx("Updated by one-shot CLI ping")).expect("write v3");
         cx.update(|cx| {

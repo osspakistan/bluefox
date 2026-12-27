@@ -23,27 +23,25 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::updater_harness::{
-    LocalManifestServer, compiled_binaries, run_probe_output, temp_dir, write_native_executable,
-};
-use f_office_editor::channel::APP_VERSION;
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::{
+use bluefox_editor::channel::APP_VERSION;
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::{
     AboutDialogView, EditorShell, UpdateMode, UpdatePillKind, UpdateStatus,
 };
-use f_office_editor::host::desktop::config::DesktopConfigStore;
-use f_office_editor::host::desktop::open_window_with_platform;
-use f_office_editor::host::desktop::platform::{
+use bluefox_editor::host::desktop::config::DesktopConfigStore;
+use bluefox_editor::host::desktop::open_window_with_platform;
+use bluefox_editor::host::desktop::platform::{
     DesktopPlatform, TempDesktopPlatform, TempUpdateBehavior,
 };
-use f_office_editor::host::desktop::update_controller::{
-    DesktopUpdateGlobal, ensure_update_global,
-};
-use f_office_editor::host::desktop::updater::{
+use bluefox_editor::host::desktop::update_controller::{DesktopUpdateGlobal, ensure_update_global};
+use bluefox_editor::host::desktop::updater::{
     CHECK_FOR_UPDATES_ITEM_ID, InstallKind, ShadowedInstall, WHATS_NEW_ITEM_ID,
     current_platform_target,
 };
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
+use common::updater_harness::{
+    LocalManifestServer, compiled_binaries, run_probe_output, temp_dir, write_native_executable,
+};
 use gpui::{
     AppContext as _, Modifiers, SharedString, TestAppContext, VisualTestContext, WindowHandle,
 };
@@ -121,7 +119,7 @@ fn click_selector(vcx: &mut VisualTestContext, selector: &'static str) {
 /// `window_count` desktop windows registered in `DesktopWindows`.
 fn exercise_full_desktop_updater_flow(window_count: usize, cx: &mut TestAppContext) {
     let root = temp_dir(&format!("interaction-{window_count}win"));
-    let exe_name = format!("f-office-desktop{}", std::env::consts::EXE_SUFFIX);
+    let exe_name = format!("bluefox-desktop{}", std::env::consts::EXE_SUFFIX);
     let exe_path = root.join(&exe_name);
     let bins = compiled_binaries();
     write_native_executable(&exe_path, &bins.v1);
@@ -294,7 +292,7 @@ fn verify_linux_package_manager_flow(
         install_kind: InstallKind::ManagedByPackageManager {
             manager,
             upgrade_command: upgrade_cmd,
-            binary: PathBuf::from("/usr/libexec/f-office-desktop"),
+            binary: PathBuf::from("/usr/libexec/bluefox-desktop"),
         },
         config: server.update_config(),
     });
@@ -307,7 +305,7 @@ fn verify_linux_package_manager_flow(
     server.serve_signed_release(
         APP_VERSION,
         "### Fixed\n- Current release.",
-        &[("macos-aarch64", "F-Office-macos.tar.gz", b"dummy-mac")],
+        &[("macos-aarch64", "Bluefox-macos.tar.gz", b"dummy-mac")],
     );
     vcx.update_window(primary.into(), |root_view, window, cx| {
         let shell = root_view
@@ -331,7 +329,7 @@ fn verify_linux_package_manager_flow(
     server.serve_signed_release(
         "99.2.0",
         "### Added\n- **Linux auto-check**: Verifies signed manifest cleanly.",
-        &[("macos-aarch64", "F-Office-macos.tar.gz", b"dummy-mac")],
+        &[("macos-aarch64", "Bluefox-macos.tar.gz", b"dummy-mac")],
     );
     click_selector(&mut vcx, "about-action-check");
     wait_until_idle(&mut vcx);
@@ -363,7 +361,7 @@ fn linux_apt_package_manager_verifies_signed_manifest_without_linux_artifact(
 ) {
     verify_linux_package_manager_flow(
         "apt",
-        "sudo apt update && sudo apt install --only-upgrade f-office",
+        "sudo apt update && sudo apt install --only-upgrade bluefox",
         cx,
     );
 }
@@ -372,7 +370,7 @@ fn linux_apt_package_manager_verifies_signed_manifest_without_linux_artifact(
 fn linux_dnf_package_manager_verifies_signed_manifest_without_linux_artifact(
     cx: &mut TestAppContext,
 ) {
-    verify_linux_package_manager_flow("dnf", "sudo dnf upgrade f-office", cx);
+    verify_linux_package_manager_flow("dnf", "sudo dnf upgrade bluefox", cx);
 }
 
 #[gpui::test]
@@ -383,8 +381,8 @@ fn desktop_about_dialog_surfaces_shadowed_install_notice_with_unclipped_bounds(
     let config = DesktopConfigStore::open_at(root.join("config.json"));
     let platform = Arc::new(TempDesktopPlatform::new(root.clone()));
     platform.set_shadowed_install(Some(ShadowedInstall {
-        running_executable: PathBuf::from("/home/alice/.local/bin/f-office-desktop"),
-        system_executable: PathBuf::from("/usr/libexec/f-office-desktop"),
+        running_executable: PathBuf::from("/home/alice/.local/bin/bluefox-desktop"),
+        system_executable: PathBuf::from("/usr/libexec/bluefox-desktop"),
     }));
 
     let handles = open_desktop_windows(1, &platform, &config, cx);
@@ -397,7 +395,7 @@ fn desktop_about_dialog_surfaces_shadowed_install_notice_with_unclipped_bounds(
             .expect("root is EditorShell");
         shell.update(cx, |shell, cx| {
             shell.run(
-                Command::Host(f_office_editor::contract::HostAction::About),
+                Command::Host(bluefox_editor::contract::HostAction::About),
                 window,
                 cx,
             );

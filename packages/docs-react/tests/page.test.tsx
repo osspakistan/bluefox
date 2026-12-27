@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
+import { BluefoxDocsElement } from "@bluefox/docs";
 import {
   docxFile,
   INSTALLED_FONTS_NEED_HTTPS,
@@ -8,7 +8,7 @@ import {
   urlTarget,
   type MenuRequest,
   type View,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 import { zoomOptions } from "../src/chrome.js";
 import { DocsCanvas } from "../src/docs-canvas.js";
 import { DocsProvider } from "../src/docs-provider.js";
@@ -41,8 +41,8 @@ describe("DocsApp", () => {
   it("opens dropped or picked files, tracks advanced target, and cleans up worker on unmount", async () => {
     const { container, unmount, worker, open, viewer, picker, menu } = shown();
     expect(screen.getByText(START)).toBeDefined();
-    expect(screen.getAllByAltText("F-Office")).toHaveLength(2);
-    expect(document.title).toBe("F-Office Docs");
+    expect(screen.getAllByAltText("Bluefox")).toHaveLength(2);
+    expect(document.title).toBe("Bluefox Docs");
     expect(viewer().getAttribute("chrome")).toBe("none");
     expect(viewer().getAttribute("outline-button")).toBe("true");
     expect(viewer().target).toBe("word-win");
@@ -76,7 +76,7 @@ describe("DocsApp", () => {
       expect(open).toHaveBeenCalledWith(expect.anything(), "report.docx");
     });
     expect(viewer().target).toBe("word-web");
-    expect(document.title).toBe("report.docx — F-Office Docs");
+    expect(document.title).toBe("report.docx — Bluefox Docs");
     expect(screen.getByRole("heading", { name: "report" })).toBeDefined();
     expect(screen.queryByText(START)).toBeNull();
     fireEvent.change(picker(), { target: { files: files("other.docx") } });
@@ -90,17 +90,17 @@ describe("DocsApp", () => {
 
   it("syncs page, zoom, and outline between element events, header, and View menu", async () => {
     const { viewer, menu, user, open } = shown();
-    const setZoom = vi.spyOn(FOfficeDocsElement.prototype, "setZoom");
+    const setZoom = vi.spyOn(BluefoxDocsElement.prototype, "setZoom");
     const goToPage = vi
-      .spyOn(FOfficeDocsElement.prototype, "goToPage")
+      .spyOn(BluefoxDocsElement.prototype, "goToPage")
       .mockImplementation(() => undefined);
-    const zoomStep = vi.spyOn(FOfficeDocsElement.prototype, "zoomStep");
+    const zoomStep = vi.spyOn(BluefoxDocsElement.prototype, "zoomStep");
     const outline = vi.spyOn(
-      FOfficeDocsElement.prototype,
+      BluefoxDocsElement.prototype,
       "outlineOpen",
       "set",
     );
-    const focus = vi.spyOn(FOfficeDocsElement.prototype, "focus");
+    const focus = vi.spyOn(BluefoxDocsElement.prototype, "focus");
     fireEvent.drop(viewer(), {
       dataTransfer: { files: files("report.docx") },
     });
@@ -192,9 +192,9 @@ describe("DocsApp", () => {
 
   it("still supports optional DocsPageControls when mounted explicitly", async () => {
     const open = vi
-      .spyOn(FOfficeDocsElement.prototype, "open")
+      .spyOn(BluefoxDocsElement.prototype, "open")
       .mockResolvedValue(1);
-    const setZoom = vi.spyOn(FOfficeDocsElement.prototype, "setZoom");
+    const setZoom = vi.spyOn(BluefoxDocsElement.prototype, "setZoom");
     render(
       <DocsProvider keeper={null} readUrlParams={false}>
         <DocsPageControls className="custom-controls" />
@@ -203,7 +203,7 @@ describe("DocsApp", () => {
     );
     expect(screen.queryByRole("combobox", { name: "Zoom" })).toBeNull();
     const viewer = must(
-      document.querySelector<FOfficeDocsElement>("f-office-docs"),
+      document.querySelector<BluefoxDocsElement>("bluefox-docs"),
     );
     fireEvent.drop(viewer, { dataTransfer: { files: files("a.docx") } });
     await waitFor(() => {
@@ -229,13 +229,13 @@ describe("DocsApp", () => {
   it("opens the page context menu and runs link/copy/select-all actions", async () => {
     const { viewer, user } = shown();
     const follow = vi
-      .spyOn(FOfficeDocsElement.prototype, "followLink")
+      .spyOn(BluefoxDocsElement.prototype, "followLink")
       .mockImplementation(() => undefined);
     const copy = vi
-      .spyOn(FOfficeDocsElement.prototype, "copyText")
+      .spyOn(BluefoxDocsElement.prototype, "copyText")
       .mockImplementation(() => undefined);
     const selectAll = vi
-      .spyOn(FOfficeDocsElement.prototype, "selectAll")
+      .spyOn(BluefoxDocsElement.prototype, "selectAll")
       .mockImplementation(() => undefined);
     const link = {
       target: { kind: "external", address: "https://example.com/" },
@@ -287,7 +287,7 @@ describe("DocsApp", () => {
       await screen.findByRole("menuitemradio", { name: "Light" }),
     );
     expect(root.dataset["theme"]).toBe("light");
-    expect(window.localStorage.getItem("f-office-viewer:theme")).toBe("light");
+    expect(window.localStorage.getItem("bluefox-viewer:theme")).toBe("light");
     await user.click(screen.getByRole("button", { name: "Theme: Light" }));
     await user.click(
       await screen.findByRole("menuitemradio", { name: "Dark" }),
@@ -307,7 +307,7 @@ describe("DocsApp", () => {
     expect(screen.getByText("Shift+F10, Menu")).toBeDefined();
     expect(screen.getByText("Open the page menu")).toBeDefined();
     await user.keyboard("{Escape}");
-    await menu("Help", "About F-Office");
+    await menu("Help", "About Bluefox");
     expect(
       await screen.findByText(/draws the pages of DOCX files/),
     ).toBeDefined();
@@ -315,7 +315,7 @@ describe("DocsApp", () => {
 
   it("restores kept file and view, downloads it, and keeps it on Close", async () => {
     const show = vi
-      .spyOn(FOfficeDocsElement.prototype, "showView")
+      .spyOn(BluefoxDocsElement.prototype, "showView")
       .mockImplementation(() => undefined);
     const view: View = {
       zoom: "fixed",
@@ -341,13 +341,13 @@ describe("DocsApp", () => {
       expect((await keeper.load())?.view?.factor).toBe(3);
     });
     const exportPdf = vi
-      .spyOn(FOfficeDocsElement.prototype, "exportPdf")
+      .spyOn(BluefoxDocsElement.prototype, "exportPdf")
       .mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
     const exportText = vi
-      .spyOn(FOfficeDocsElement.prototype, "exportText")
+      .spyOn(BluefoxDocsElement.prototype, "exportText")
       .mockResolvedValue(new Blob(["hello\n"], { type: "text/plain" }));
     const exportMarkdown = vi
-      .spyOn(FOfficeDocsElement.prototype, "exportMarkdown")
+      .spyOn(BluefoxDocsElement.prototype, "exportMarkdown")
       .mockResolvedValue(new Blob(["# hello\n"], { type: "text/markdown" }));
     const url = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:kept");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
@@ -481,7 +481,7 @@ describe("DocsApp", () => {
       resolveFirst = resolve;
     });
     const exportPdf = vi
-      .spyOn(FOfficeDocsElement.prototype, "exportPdf")
+      .spyOn(BluefoxDocsElement.prototype, "exportPdf")
       .mockReturnValueOnce(firstPdf)
       .mockResolvedValueOnce(new Blob(["%PDF-2"], { type: "application/pdf" }));
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:pdf");

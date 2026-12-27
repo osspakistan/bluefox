@@ -19,12 +19,12 @@
 //! that fits its columns to its text, and a long numbered list.
 //!
 //! The tests that bound the work of an edit and the editor's browser runs share them. The crate
-//! depends only on the package writer of `f-office-opc`, so that a program that writes them,
+//! depends only on the package writer of `bluefox-opc`, so that a program that writes them,
 //! such as a benchmark or test harness, builds no test feature of the library crates.
 
 use std::fmt::Write as _;
 
-use f_office_opc::{
+use bluefox_opc::{
     CONTENT_TYPES_PART, Limits, RELATIONSHIPS_NAMESPACE, relationships_part, write_new_package,
 };
 

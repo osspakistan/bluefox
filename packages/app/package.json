@@ -1,8 +1,8 @@
 {
-  "name": "@f-office/app",
+  "name": "@bluefox/app",
   "version": "0.15.0",
   "private": true,
-  "description": "Multi-document live workspace app for foffice serve, static deployments, and desktop shells (zero Wasm).",
+  "description": "Multi-document live workspace app for bluefox serve, static deployments, and desktop shells (zero Wasm).",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -15,9 +15,9 @@
     "check": "pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@f-office/docs": "workspace:*",
-    "@f-office/docs-react": "workspace:*",
-    "@f-office/locales": "workspace:*",
+    "@bluefox/docs": "workspace:*",
+    "@bluefox/docs-react": "workspace:*",
+    "@bluefox/locales": "workspace:*",
     "lucide-react": "^1.61.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

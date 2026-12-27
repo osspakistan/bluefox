@@ -1,9 +1,9 @@
 /**
- * tear model test of `<f-office-docs>` / `FOfficeViewer` lifecycle under concurrent opens,
+ * tear model test of `<bluefox-docs>` / `BluefoxViewer` lifecycle under concurrent opens,
  * downloads, closes, target/font switches, disconnects, worker recycling, and stale worker
  * messages.
  *
- * Drives the real `FOfficeDocsElement` custom element in HappyDOM against a controllable stand-in
+ * Drives the real `BluefoxDocsElement` custom element in HappyDOM against a controllable stand-in
  * `WorkerLike`, controllable chunked/failing/slow `DocsDownload` streams, controllable
  * `FontSource` (including `warm(signal)`), and a deterministic `Clock`. Up to three overlapping
  * actions run per step alongside fault/timing injection.
@@ -37,22 +37,22 @@ import {
   type Choice,
 } from "@anomaly/tear/mbt";
 import {
-  defineFOfficeDocsElement,
-  FOfficeDocsElement,
+  defineBluefoxDocsElement,
+  BluefoxDocsElement,
   type DocsDownload,
   type DocsEvents,
   type FontSource,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import { resetTearDom } from "./tear-dom.js";
 
 const RECYCLE_MEMORY_BYTES = 128 * 1024 * 1024;
 const UNKNOWN_SIZE_CHUNK = 300 * 1024;
 
-type WorkerLike = ReturnType<typeof FOfficeDocsElement.createWorker>;
+type WorkerLike = ReturnType<typeof BluefoxDocsElement.createWorker>;
 type ToWorker = Parameters<WorkerLike["postMessage"]>[0];
 type FromWorker = Parameters<NonNullable<WorkerLike["onmessage"]>>[0]["data"];
 type Frame = Extract<FromWorker, { kind: "frame" }>["frame"];
-type Clock = NonNullable<typeof FOfficeDocsElement.clock>;
+type Clock = NonNullable<typeof BluefoxDocsElement.clock>;
 
 const nextTick = (): Promise<void> =>
   new Promise((resolve) => setImmediate(resolve));
@@ -63,7 +63,7 @@ async function waitTicks(n: number): Promise<void> {
   }
 }
 
-/** Deterministic controllable clock for `FOfficeViewer` (warm timers + frames). */
+/** Deterministic controllable clock for `BluefoxViewer` (warm timers + frames). */
 class TestClock implements Clock {
   #now = 0;
   #timers = new Set<{ fn: () => void; cancelled: boolean }>();
@@ -746,7 +746,7 @@ type OpenProgressWindow = {
 };
 
 type ViewerApp = {
-  el: FOfficeDocsElement;
+  el: BluefoxDocsElement;
   clock: TestClock;
   faults: WorkerFaults;
   fontConfig: FontConfig;
@@ -783,7 +783,7 @@ type Snap = {
   problems: Problem[];
 };
 
-function shadowControls(el: FOfficeDocsElement): {
+function shadowControls(el: BluefoxDocsElement): {
   name: string;
   status: string;
   count: string;
@@ -1327,7 +1327,7 @@ function checkAtRest(app: ViewerApp): Problem[] {
 const viewer = host<ViewerApp, Act, string, Snap>({
   open: async () => {
     resetTearDom();
-    defineFOfficeDocsElement();
+    defineBluefoxDocsElement();
     const clock = new TestClock();
     const faults: WorkerFaults = {
       readyDelay: 0,
@@ -1343,14 +1343,14 @@ const viewer = host<ViewerApp, Act, string, Snap>({
     const warmRuns: WarmRun[] = [];
     const fontConfig: FontConfig = { slow: false, fail: false, withWarm: true };
 
-    FOfficeDocsElement.clock = clock;
-    FOfficeDocsElement.createWorker = () => {
+    BluefoxDocsElement.clock = clock;
+    BluefoxDocsElement.createWorker = () => {
       const worker = new FakeViewerWorker(workers.length + 1, faults);
       workers.push(worker);
       return worker;
     };
 
-    const el = document.createElement("f-office-docs") as FOfficeDocsElement;
+    const el = document.createElement("bluefox-docs") as BluefoxDocsElement;
     el.fontSource = makeFontSource(fontConfig, warmRuns);
 
     const unhandledRejections: string[] = [];

@@ -12,19 +12,19 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use f_office_docx::package_check::PackageCheck;
-use f_office_editor::chrome::EditorShell;
-use f_office_editor::chrome::browser_keys::{KeyHost, set_test_key_host};
-use f_office_editor::contract::DocHost as _;
-use f_office_editor::doc::load_native_system_fonts;
-use f_office_editor::export::DocumentRevision;
-use f_office_editor::host::desktop::config::DesktopConfigStore;
-use f_office_editor::host::desktop::platform::TempDesktopPlatform;
-use f_office_editor::host::desktop::watcher::FileFingerprint;
-use f_office_editor::host::desktop::{DesktopHost, desktop_chrome_config_for, init_desktop_app};
-use f_office_editor::host::{HostedView, font_families, hosted_view, open_document};
-use f_office_editor::view::EditorView;
-use f_office_fonts::FontDb;
+use bluefox_docx::package_check::PackageCheck;
+use bluefox_editor::chrome::EditorShell;
+use bluefox_editor::chrome::browser_keys::{KeyHost, set_test_key_host};
+use bluefox_editor::contract::DocHost as _;
+use bluefox_editor::doc::load_native_system_fonts;
+use bluefox_editor::export::DocumentRevision;
+use bluefox_editor::host::desktop::config::DesktopConfigStore;
+use bluefox_editor::host::desktop::platform::TempDesktopPlatform;
+use bluefox_editor::host::desktop::watcher::FileFingerprint;
+use bluefox_editor::host::desktop::{DesktopHost, desktop_chrome_config_for, init_desktop_app};
+use bluefox_editor::host::{HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::view::EditorView;
+use bluefox_fonts::FontDb;
 use gpui::{
     AnyWindowHandle, Entity, OperatingSystem, TestAppContext, VisualContext as _,
     VisualTestContext, px, size,
@@ -43,7 +43,7 @@ impl TempWorkspace {
     pub fn new(prefix: &str) -> Self {
         let id = NEXT_RIG_ID.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("f-office-{prefix}-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-{prefix}-{}-{id}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).expect("create temp workspace");
         Self { root }
@@ -145,7 +145,7 @@ pub fn open_desktop_rig<'a>(
         fingerprint,
     )
     .with_platform(
-        Arc::clone(&platform) as Arc<dyn f_office_editor::host::desktop::platform::DesktopPlatform>
+        Arc::clone(&platform) as Arc<dyn bluefox_editor::host::desktop::platform::DesktopPlatform>
     )
     .with_chrome_config(desktop_chrome_config_for(is_mac));
 

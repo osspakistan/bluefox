@@ -6,7 +6,7 @@ import zlib from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(root, "dist");
-const outDir = path.resolve(root, "../../crates/f-office-cli/assets/app");
+const outDir = path.resolve(root, "../../crates/bluefox-cli/assets/app");
 const checkOnly = process.argv.includes("--check");
 
 function walkFiles(dir) {

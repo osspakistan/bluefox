@@ -26,7 +26,7 @@ export function DocsStart() {
         </button>
         <button
           type="button"
-          className="flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border bg-[var(--f-office-drop)] px-6 py-14 text-center hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border bg-[var(--bluefox-drop)] px-6 py-14 text-center hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => {
             calls.run("open");
           }}

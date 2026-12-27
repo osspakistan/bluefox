@@ -92,12 +92,12 @@ describe("filenames", () => {
     });
   });
 
-  it("formats default ZIP filename as f-office-pdfs-YYYY-MM-DD.zip", () => {
+  it("formats default ZIP filename as bluefox-pdfs-YYYY-MM-DD.zip", () => {
     expect(defaultZipFilename(new Date(2026, 11, 7))).toBe(
-      "f-office-pdfs-2026-12-07.zip",
+      "bluefox-pdfs-2026-12-07.zip",
     );
     expect(defaultZipFilename(new Date(2026, 0, 5))).toBe(
-      "f-office-pdfs-2026-01-05.zip",
+      "bluefox-pdfs-2026-01-05.zip",
     );
   });
 });

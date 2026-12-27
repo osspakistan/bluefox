@@ -10,7 +10,7 @@
 //! side or its row's top, and the right side of the cell on the line's right. At the table's
 //! right edge and below a row, the page's edge bounds it.
 
-use f_office_docs::{Rect, TableLine, TableLineKind, TextPlace};
+use bluefox_docs::{Rect, TableLine, TableLineKind, TextPlace};
 use gpui::{Context, CursorStyle, Pixels, Point, Window};
 
 use crate::chrome::CellSize;

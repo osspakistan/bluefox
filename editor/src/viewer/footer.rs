@@ -3,8 +3,8 @@
 
 use gpui::{
     ClipboardItem, Context, DispatchPhase, Div, InteractiveElement as _, IntoElement,
-    MouseMoveEvent, ParentElement as _, ScrollEvent, StatefulInteractiveElement as _, Styled as _,
-    canvas, div, prelude::FluentBuilder as _, px, rgb,
+    MouseMoveEvent, ParentElement as _, ScrollEvent, SharedString, StatefulInteractiveElement as _,
+    Styled as _, canvas, div, prelude::FluentBuilder as _, px, rgb,
 };
 use gpui_base::Disableable as _;
 use gpui_component::button::{Button, ButtonVariants as _};
@@ -12,6 +12,8 @@ use gpui_component::button::{Button, ButtonVariants as _};
 use super::Reader;
 use crate::chrome::icons::Icon;
 use crate::contract::{EditorCommand, ZoomLevel};
+use crate::i18n::MessageKey as M;
+use crate::language::say;
 use crate::page_look::{self, PageLook};
 use crate::theme::{self, ChromeTheme};
 
@@ -137,7 +139,7 @@ impl Reader {
         cx: &mut Context<Self>,
     ) -> Div {
         let palette = ChromeTheme::palette(cx);
-        let small = move |id: &'static str, icon: Icon, tip: &'static str| {
+        let small = move |id: &'static str, icon: Icon, tip: SharedString| {
             Button::new(id)
                 .ghost()
                 .size(px(22.0))
@@ -158,15 +160,19 @@ impl Reader {
 
         let pages = group()
             .child(
-                small("previous-page", Icon::ChevronLeft, "Previous page")
-                    .disabled(page == 0)
-                    .on_click(cx.listener(move |reader, _, window, cx| {
-                        reader.command(EditorCommand::GoToPage(page.saturating_sub(1)), window, cx);
-                    })),
+                small(
+                    "previous-page",
+                    Icon::ChevronLeft,
+                    say(M::EditorPillPreviousPage),
+                )
+                .disabled(page == 0)
+                .on_click(cx.listener(move |reader, _, window, cx| {
+                    reader.command(EditorCommand::GoToPage(page.saturating_sub(1)), window, cx);
+                })),
             )
             .child(count_text(format!("{} / {count}", (page + 1).min(count))))
             .child(
-                small("next-page", Icon::ChevronRight, "Next page")
+                small("next-page", Icon::ChevronRight, say(M::EditorPillNextPage))
                     .disabled(page + 1 >= count)
                     .on_click(cx.listener(move |reader, _, window, cx| {
                         reader.command(EditorCommand::GoToPage(page + 1), window, cx);
@@ -174,13 +180,13 @@ impl Reader {
             );
         let zooming = group()
             .child(
-                small("zoom-out", Icon::Minus, "Zoom out").on_click(cx.listener(
+                small("zoom-out", Icon::Minus, say(M::CommonZoomOut)).on_click(cx.listener(
                     |reader, _, window, cx| reader.command(EditorCommand::ZoomOut, window, cx),
                 )),
             )
             .child(count_text(format!("{zoom:.0}%")))
             .child(
-                small("zoom-in", Icon::Plus, "Zoom in").on_click(cx.listener(
+                small("zoom-in", Icon::Plus, say(M::CommonZoomIn)).on_click(cx.listener(
                     |reader, _, window, cx| reader.command(EditorCommand::ZoomIn, window, cx),
                 )),
             );
@@ -191,7 +197,7 @@ impl Reader {
             .justify_end()
             .children(text_shown.then(|| {
                 Button::new("back-to-page")
-                    .label("Back to page")
+                    .label(say(M::ReaderBackToPage))
                     .ghost()
                     .h(px(22.0))
                     .text_xs()
@@ -202,7 +208,7 @@ impl Reader {
                     .ghost()
                     .h(px(22.0))
                     .px_2()
-                    .tooltip("Page color")
+                    .tooltip(say(M::ReaderPageColor))
                     .child(
                         div()
                             .flex()
@@ -210,15 +216,17 @@ impl Reader {
                             .gap_2()
                             .text_xs()
                             .child(swatch(look, cx))
-                            .children((!compact).then(|| look.name())),
+                            .children((!compact).then(|| look.label())),
                     )
                     .on_click(cx.listener(|reader, _, _, cx| {
                         reader.open_footer_menu(FooterMenu::PageColor, cx)
                     })),
             )
-            .child(small("more", Icon::MoreVertical, "More").on_click(
-                cx.listener(|reader, _, _, cx| reader.open_footer_menu(FooterMenu::More, cx)),
-            ));
+            .child(
+                small("more", Icon::MoreVertical, say(M::CommonMore)).on_click(
+                    cx.listener(|reader, _, _, cx| reader.open_footer_menu(FooterMenu::More, cx)),
+                ),
+            );
 
         div()
             .flex()
@@ -233,7 +241,7 @@ impl Reader {
             .child(
                 group().flex_1().min_w_0().child(
                     Button::new("present")
-                        .label("Present")
+                        .label(say(M::ReaderPresent))
                         .ghost()
                         .h(px(22.0))
                         .px_2()
@@ -301,7 +309,7 @@ impl Reader {
                     row(("page-look", look as usize).into())
                         .when(look == chosen, |row| row.bg(palette.accent.hsla()))
                         .child(swatch(look, cx))
-                        .child(look.name())
+                        .child(look.label())
                         .on_click(cx.listener(move |reader, _, _, cx| {
                             page_look::choose(look);
                             reader.footer_menu = None;
@@ -311,22 +319,15 @@ impl Reader {
                 }));
             }
             FooterMenu::More => {
-                panel =
-                    panel
-                        .w(px(170.0))
-                        .child(
-                            row("fit-width".into())
-                                .child("Fit width")
-                                .on_click(cx.listener(|reader, _, window, cx| {
-                                    reader.footer_menu = None;
-                                    reader.command(
-                                        EditorCommand::SetZoom(ZoomLevel::FitWidth),
-                                        window,
-                                        cx,
-                                    );
-                                    cx.notify();
-                                })),
-                        );
+                panel = panel.w(px(170.0)).child(
+                    row("fit-width".into())
+                        .child(say(M::CommonZoomFitWidth))
+                        .on_click(cx.listener(|reader, _, window, cx| {
+                            reader.footer_menu = None;
+                            reader.command(EditorCommand::SetZoom(ZoomLevel::FitWidth), window, cx);
+                            cx.notify();
+                        })),
+                );
                 if let Some(pdf) = &self.pdf {
                     let has_text = pdf
                         .text
@@ -337,9 +338,9 @@ impl Reader {
                         .child(
                             row("page-text".into())
                                 .child(if pdf.show_text {
-                                    "Show page"
+                                    say(M::ReaderShowPage)
                                 } else {
-                                    "Show page text"
+                                    say(M::ReaderShowPageText)
                                 })
                                 .when(!has_text && !pdf.show_text, |row| row.text_color(dim))
                                 .on_click(cx.listener(move |reader, _, _, cx| {
@@ -350,7 +351,7 @@ impl Reader {
                         )
                         .child(
                             row("copy-text".into())
-                                .child("Copy page text")
+                                .child(say(M::ReaderCopyPageText))
                                 .when(!has_text, |row| row.text_color(dim))
                                 .on_click(cx.listener(|reader, _, _, cx| {
                                     if let Some(pdf) = &reader.pdf

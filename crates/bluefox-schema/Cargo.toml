@@ -1,0 +1,16 @@
+[package]
+name = "bluefox-schema"
+description = "Checks Office Open XML parts against the XML schemas of ECMA-376."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bluefox-xml = { version = "0.15.0", path = "../bluefox-xml" }

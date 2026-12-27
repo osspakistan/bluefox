@@ -5,8 +5,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use f_office_editor::contract::{EditorCommand, HostAction, UiDialog};
-use f_office_editor::view::{EditorView, PageMenuItem};
+use bluefox_editor::contract::{EditorCommand, HostAction, UiDialog};
+use bluefox_editor::view::{EditorView, PageMenuItem};
 use gpui::{Entity, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext};
 
 use crate::support::{

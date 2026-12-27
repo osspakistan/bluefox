@@ -13,7 +13,7 @@ import { formatAge, formatClientName } from "../utils/disambiguate.js";
 import { isApplePlatform, lastSegment, modKey } from "../utils/format.js";
 import { quickOpenItems, type QuickOpenItem } from "../utils/quick-open.js";
 import type { ToastAction, ToastItem } from "../utils/toasts.js";
-import { DocsMark, DocsWordmark } from "@f-office/docs-react/http";
+import { DocsMark, DocsWordmark } from "@bluefox/docs-react/http";
 import { useDelayedFlag, useDialogFocus } from "./hooks.js";
 import {
   CommandLine,
@@ -79,8 +79,8 @@ function ConnectRows({ server }: { readonly server: ServerMeta | null }) {
     <div className="space-y-3">
       <div className="space-y-1.5">
         <p className="text-xs text-muted-foreground">{t("app.connect.commandHint")}</p>
-        <CommandLine command="foffice mcp" />
-        <CommandLine command="claude mcp add foffice -- foffice mcp" />
+        <CommandLine command="bluefox mcp" />
+        <CommandLine command="claude mcp add bluefox -- bluefox mcp" />
       </div>
       {server?.mcp_url ? (
         <div className="space-y-1.5">
@@ -160,8 +160,8 @@ export function WelcomeView({
 
           <Section title={t("app.welcome.openFromTerminal")}>
             <div className="space-y-2">
-              <CommandLine command="foffice open report.docx" note={t("app.welcome.noteOpenFile")} />
-              <CommandLine command="foffice open ~/Documents/q4" note={t("app.welcome.noteAddFolder")} />
+              <CommandLine command="bluefox open report.docx" note={t("app.welcome.noteOpenFile")} />
+              <CommandLine command="bluefox open ~/Documents/q4" note={t("app.welcome.noteAddFolder")} />
             </div>
           </Section>
 
@@ -484,7 +484,7 @@ export function ConnectDialog({
         <ConnectRows server={server} />
         {server ? (
           <p className="text-[11px] text-muted-foreground">
-            foffice {server.version} · session {server.session}
+            bluefox {server.version} · session {server.session}
           </p>
         ) : null}
       </div>
@@ -528,7 +528,7 @@ export function LinkLostOverlay() {
             {t("app.linkLost.body")}
           </p>
         </div>
-        <CommandLine command="foffice link" />
+        <CommandLine command="bluefox link" />
       </div>
     </div>
   );

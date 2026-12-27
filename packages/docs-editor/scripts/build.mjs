@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds @f-office/docs-editor: the editor's WebAssembly module (the standalone workspace
+// Builds @bluefox/docs-editor: the editor's WebAssembly module (the standalone workspace
 // editor/) with the profile wasm-release, its glue from wasm-bindgen 0.2.130, the module
 // optimized by wasm-opt of Binaryen version_133, then the TypeScript host. It fails when a tool
 // is missing or of another version, when the cargo build or a tool fails, and when the module
@@ -50,7 +50,7 @@ const WASM_OPT_FLAGS = [
   "--strip-debug",
   "--strip-producers",
 ];
-const NAME = "f_office_editor";
+const NAME = "bluefox_editor";
 
 /** A failure of the build, which stops it after its staging folder is removed. */
 class BuildError extends Error {}
@@ -83,14 +83,14 @@ function versionOf(tool) {
 
 /**
  * The machine's WebAssembly tools folder, which holds one copy of each pinned tool for every
- * checkout of the machine: f-office/wasm-tools in the user's cache folder, the folder that
+ * checkout of the machine: bluefox/wasm-tools in the user's cache folder, the folder that
  * XDG_CACHE_HOME names when it is absolute, else .cache in the home folder.
  */
 function wasmToolsDir() {
   const cacheHome = process.env.XDG_CACHE_HOME;
   const cache =
     cacheHome && path.isAbsolute(cacheHome) ? cacheHome : path.join(homedir(), ".cache");
-  return path.join(cache, "f-office", "wasm-tools");
+  return path.join(cache, "bluefox", "wasm-tools");
 }
 
 /** The first of `candidates` whose version `accepts`; the build fails without one. */
@@ -164,7 +164,7 @@ function main() {
       delete env[variable];
     }
   }
-  console.log(`Building f-office-editor (profile=${PROFILE})...`);
+  console.log(`Building bluefox-editor (profile=${PROFILE})...`);
   run(
     "cargo",
     [
@@ -212,7 +212,7 @@ function main() {
       ...sourceOf(),
       preview: false,
       optimized: true,
-      package: "f-office-editor",
+      package: "bluefox-editor",
       profile: PROFILE,
       rustflags: RUSTFLAGS,
       wasm_bindgen: WASM_BINDGEN_VERSION,

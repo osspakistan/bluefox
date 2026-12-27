@@ -1,5 +1,5 @@
-import type { DocumentBackend } from "@f-office/docs/backend";
-import { CrispPageImage, useAnchoredZoom, useDebouncedDpi, ZoomHud } from "@f-office/docs-react/http";
+import type { DocumentBackend } from "@bluefox/docs/backend";
+import { CrispPageImage, useAnchoredZoom, useDebouncedDpi, ZoomHud } from "@bluefox/docs-react/http";
 import { ArrowDownIcon, ArrowLeftRightIcon, ChevronsLeftRightIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAppI18n } from "../i18n.js";
@@ -260,7 +260,7 @@ export function CompareView({
                 }}
                 onPointerUp={() => setDragging(false)}
                 onPointerCancel={() => setDragging(false)}
-                className="relative shrink-0 cursor-ew-resize touch-none select-none overflow-hidden bg-white shadow-[0_0_0_1px_var(--f-office-page-line)]"
+                className="relative shrink-0 cursor-ew-resize touch-none select-none overflow-hidden bg-white shadow-[0_0_0_1px_var(--bluefox-page-line)]"
               >
                 <ComparePage
                   exists={leftExists}
@@ -278,7 +278,7 @@ export function CompareView({
                 </div>
                 <div
                   aria-hidden="true"
-                  style={{ left: `${String(fraction * 100)}%`, background: "var(--f-office-paper-split)" }}
+                  style={{ left: `${String(fraction * 100)}%`, background: "var(--bluefox-paper-split)" }}
                   className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 shadow-[0_0_0_1px_rgb(255_255_255/0.55)]"
                 />
                 {changed ? (

@@ -43,7 +43,7 @@ export function DocsOutlineButton({ className }: { className?: string }) {
  * {@link DocsFidelityPill} + {@link DocsMenuBar}, bound to {@link useDocs}.
  */
 export function DocsTitle({
-  fallback = "F-Office Docs",
+  fallback = "Bluefox Docs",
   className,
 }: {
   fallback?: string;

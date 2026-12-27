@@ -1,4 +1,4 @@
-import type { BackendLineBox } from "@f-office/docs/backend";
+import type { BackendLineBox } from "@bluefox/docs/backend";
 
 const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 const FONT_SIZE_RATIO = 0.84;
@@ -88,7 +88,7 @@ export interface NativeSelectionSummary {
 }
 
 /**
- * Collects unique `foffice` addresses and the normalized text preview from a browser `Selection`
+ * Collects unique `bluefox` addresses and the normalized text preview from a browser `Selection`
  * anchored inside `container`. Returns `null` if the selection is empty or outside `container`.
  */
 export function extractSelectionFromDom(
@@ -119,7 +119,7 @@ export function extractSelectionFromDom(
   let firstPage = 1;
   let foundPage = false;
 
-  const nodes = container.querySelectorAll<HTMLElement>("[data-foffice-line]");
+  const nodes = container.querySelectorAll<HTMLElement>("[data-bluefox-line]");
   for (const node of nodes) {
     let intersects: boolean;
     try {
@@ -131,13 +131,13 @@ export function extractSelectionFromDom(
       continue;
     }
     if (!foundPage) {
-      const pageAttr = Number(node.dataset.fofficePage);
+      const pageAttr = Number(node.dataset.bluefoxPage);
       if (Number.isInteger(pageAttr) && pageAttr >= 1) {
         firstPage = pageAttr;
         foundPage = true;
       }
     }
-    const addr = node.dataset.fofficeAddress;
+    const addr = node.dataset.bluefoxAddress;
     if (addr && !seen.has(addr)) {
       seen.add(addr);
       addresses.push(addr);

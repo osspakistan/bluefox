@@ -34,7 +34,7 @@ use crate::host::log_error;
 /// Expected release manifest schema version.
 pub const MANIFEST_SCHEMA_VERSION: u32 = 1;
 
-/// Default HTTPS release manifest URL on `f-office.org` for [`Channel::CURRENT`].
+/// Default HTTPS release manifest URL on `bluefox.invalid` for [`Channel::CURRENT`].
 pub const DEFAULT_UPDATE_MANIFEST_URL: &str = Channel::CURRENT.update_manifest_url();
 
 /// Pinned production Ed25519 release signing public key (64 hex chars = 32 bytes).
@@ -42,10 +42,10 @@ pub const DEFAULT_UPDATE_PUBKEY_HEX: &str =
     "52428b9da968a905d28577b367d5d56f9f685112b1deb8edff3aab6de98369b2";
 
 /// Environment variable overriding the release manifest URL (used for offline localhost testing).
-pub const UPDATE_MANIFEST_URL_ENV: &str = "F_OFFICE_UPDATE_MANIFEST_URL";
+pub const UPDATE_MANIFEST_URL_ENV: &str = "BLUEFOX_UPDATE_MANIFEST_URL";
 
 /// Environment variable supplying the 64-hex-character Ed25519 release signing public key.
-pub const UPDATE_PUBKEY_HEX_ENV: &str = "F_OFFICE_UPDATE_PUBKEY_HEX";
+pub const UPDATE_PUBKEY_HEX_ENV: &str = "BLUEFOX_UPDATE_PUBKEY_HEX";
 
 /// Upper bound on downloaded `releases.json` size (1 MiB).
 const MAX_MANIFEST_BYTES: usize = 1024 * 1024;
@@ -83,24 +83,24 @@ pub fn whats_new_item() -> CustomItem {
 /// How the running desktop executable is installed on the host operating system.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InstallKind {
-    /// macOS application bundle (`.../F-Office.app/Contents/MacOS/f-office-desktop`).
+    /// macOS application bundle (`.../Bluefox.app/Contents/MacOS/bluefox-desktop`).
     MacOsAppBundle {
         bundle: PathBuf,
         executable: PathBuf,
     },
-    /// Linux system package-manager install (e.g. `/usr/libexec/f-office-desktop` from `.deb` or `.rpm`).
+    /// Linux system package-manager install (e.g. `/usr/libexec/bluefox-desktop` from `.deb` or `.rpm`).
     ManagedByPackageManager {
         manager: &'static str,
         upgrade_command: &'static str,
         binary: PathBuf,
     },
-    /// User-writable standalone binary (e.g. `~/.local/bin/f-office` or development/test binary).
+    /// User-writable standalone binary (e.g. `~/.local/bin/bluefox` or development/test binary).
     StandaloneBinary(PathBuf),
 }
 
 /// Describes a Linux user-local / standalone binary that shadows the channel's system
-/// package-manager desktop binary (e.g. `~/.local/bin/f-office-desktop` shadowing
-/// `/usr/libexec/f-office-desktop`).
+/// package-manager desktop binary (e.g. `~/.local/bin/bluefox-desktop` shadowing
+/// `/usr/libexec/bluefox-desktop`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShadowedInstall {
     /// Path of the running standalone executable.
@@ -182,7 +182,7 @@ pub fn detect_install_kind(
     )
 }
 
-/// Inspects the running process executable to determine how F-Office is installed.
+/// Inspects the running process executable to determine how Bluefox is installed.
 #[must_use]
 pub fn current_install_kind() -> Option<InstallKind> {
     let exe = std::env::current_exe().ok()?;
@@ -261,7 +261,7 @@ pub fn current_shadowed_install() -> Option<ShadowedInstall> {
 
 /// Runs non-fatal interrupted-update recovery on desktop startup for the active install target.
 ///
-/// Package-manager installs (`/usr/libexec/f-office-desktop`) are skipped cleanly without touching system
+/// Package-manager installs (`/usr/libexec/bluefox-desktop`) are skipped cleanly without touching system
 /// directories. Non-writable directories log a diagnostic error and never fail startup.
 #[must_use]
 pub fn recover_current_install_on_startup() -> RecoveryAction {
@@ -816,9 +816,9 @@ fn extract_tar_gz(archive_bytes: &[u8], staging_dir: &Path) -> Result<(), Update
 fn locate_extracted_binary(staging_dir: &Path, target_name: &str) -> Result<PathBuf, UpdateError> {
     for candidate in [
         target_name,
-        "f-office-desktop",
-        "f-office-preview-desktop",
-        "f-office-editor",
+        "bluefox-desktop",
+        "bluefox-preview-desktop",
+        "bluefox-editor",
     ] {
         let path = staging_dir.join(candidate);
         if path.is_file() {
@@ -831,7 +831,7 @@ fn locate_extracted_binary(staging_dir: &Path, target_name: &str) -> Result<Path
         }
     }
     Err(UpdateError::Io(format!(
-        "verified archive did not contain desktop executable ({target_name} or f-office-desktop)"
+        "verified archive did not contain desktop executable ({target_name} or bluefox-desktop)"
     )))
 }
 
@@ -840,7 +840,7 @@ fn locate_extracted_binary(staging_dir: &Path, target_name: &str) -> Result<Path
 fn probe_executable_for(target: &Path) -> PathBuf {
     if target.is_dir() {
         let macos_dir = target.join("Contents").join("MacOS");
-        for name in ["f-office-desktop", "f-office"] {
+        for name in ["bluefox-desktop", "bluefox"] {
             let macos_bin = macos_dir.join(name);
             if macos_bin.is_file() {
                 return macos_bin;
@@ -1176,7 +1176,7 @@ pub fn recover_interrupted_update(installed_path: &Path) -> Result<RecoveryActio
 }
 
 /// Runs `<executable> --self-check` and verifies it exits cleanly with status 0. If `target` is a
-/// macOS `.app` bundle directory, probes `<target>/Contents/MacOS/f-office-desktop --self-check`.
+/// macOS `.app` bundle directory, probes `<target>/Contents/MacOS/bluefox-desktop --self-check`.
 ///
 /// Retries briefly on Unix `ETXTBSY` (`ExecutableFileBusy`), which can occur momentarily when a
 /// sibling thread forks concurrently with closing a freshly written executable file descriptor.
@@ -1504,7 +1504,7 @@ pub(crate) mod test_bin {
     }
 
     /// Returns cached native executable bytes for a stub that prints `ok <version>` (or exits 42
-    /// when `!healthy`) on `--self-check` and `f-office <version>` otherwise.
+    /// when `!healthy`) on `--self-check` and `bluefox <version>` otherwise.
     pub(crate) fn stub_bytes(version: &str, healthy: bool) -> Vec<u8> {
         type StubCache = BTreeMap<(String, bool), Vec<u8>>;
         static CACHE: OnceLock<Mutex<StubCache>> = OnceLock::new();
@@ -1515,7 +1515,7 @@ pub(crate) mod test_bin {
             return existing.clone();
         }
         let work = std::env::temp_dir().join(format!(
-            "f-office-updater-stub-{}-{}-{}",
+            "bluefox-updater-stub-{}-{}-{}",
             std::process::id(),
             version.replace('.', "_"),
             if healthy { "ok" } else { "fail" }
@@ -1530,7 +1530,7 @@ pub(crate) mod test_bin {
             "std::process::exit(42);".to_owned()
         };
         let code = format!(
-            "fn main() {{ if std::env::args().skip(1).any(|a| a == \"--self-check\") {{ {check_body} }} println!(\"f-office {version}\"); }}\n"
+            "fn main() {{ if std::env::args().skip(1).any(|a| a == \"--self-check\") {{ {check_body} }} println!(\"bluefox {version}\"); }}\n"
         );
         fs::write(&rs_file, code).expect("write stub.rs");
         let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
@@ -1612,7 +1612,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-updater-{label}-{}-{id}",
+            "bluefox-updater-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -1639,7 +1639,7 @@ mod tests {
         artifacts.insert(
             target.to_owned(),
             ReleaseArtifact {
-                url: format!("https://f-office.org/downloads/{version}/f-office"),
+                url: format!("https://bluefox.invalid/downloads/{version}/bluefox"),
                 sha256: sha256_hex(artifact_bytes),
                 size: artifact_bytes.len() as u64,
                 signature: hex::encode(art_sig.to_bytes()),
@@ -1650,7 +1650,7 @@ mod tests {
             channel: channel.as_str().to_owned(),
             version: version.to_owned(),
             published_at: "2026-12-20T16:00:00Z".to_owned(),
-            notes_url: format!("https://f-office.org/releases/{version}"),
+            notes_url: format!("https://bluefox.invalid/releases/{version}"),
             notes: notes.to_owned(),
             artifacts,
         };
@@ -1706,11 +1706,11 @@ mod tests {
             .expect("preview default config");
         assert_eq!(
             stable_cfg.manifest_url,
-            "https://f-office.org/downloads/releases.json"
+            "https://bluefox.invalid/downloads/releases.json"
         );
         assert_eq!(
             preview_cfg.manifest_url,
-            "https://f-office.org/downloads/preview/releases.json"
+            "https://bluefox.invalid/downloads/preview/releases.json"
         );
 
         let (stable_bytes, stable_sig) = sign_release_for_channel(
@@ -1777,7 +1777,7 @@ mod tests {
         // Preview Linux package-manager install reports preview upgrade commands.
         let apt_preview = detect_install_kind_for_channel(
             Channel::Preview,
-            Path::new("/usr/libexec/f-office-preview-desktop"),
+            Path::new("/usr/libexec/bluefox-preview-desktop"),
             "linux",
             true,
             false,
@@ -1786,13 +1786,13 @@ mod tests {
             apt_preview,
             InstallKind::ManagedByPackageManager {
                 manager: "apt",
-                upgrade_command: "sudo apt update && sudo apt upgrade f-office-preview",
-                binary: PathBuf::from("/usr/libexec/f-office-preview-desktop"),
+                upgrade_command: "sudo apt update && sudo apt upgrade bluefox-preview",
+                binary: PathBuf::from("/usr/libexec/bluefox-preview-desktop"),
             }
         );
         let dnf_preview = detect_install_kind_for_channel(
             Channel::Preview,
-            Path::new("/usr/libexec/f-office-preview-desktop"),
+            Path::new("/usr/libexec/bluefox-preview-desktop"),
             "linux",
             false,
             true,
@@ -1801,8 +1801,8 @@ mod tests {
             dnf_preview,
             InstallKind::ManagedByPackageManager {
                 manager: "dnf",
-                upgrade_command: "sudo dnf upgrade f-office-preview",
-                binary: PathBuf::from("/usr/libexec/f-office-preview-desktop"),
+                upgrade_command: "sudo dnf upgrade bluefox-preview",
+                binary: PathBuf::from("/usr/libexec/bluefox-preview-desktop"),
             }
         );
     }
@@ -1810,7 +1810,7 @@ mod tests {
     #[test]
     fn valid_signed_upgrade_replaces_binary_and_preserves_user_config_and_documents() {
         let root = temp_dir("valid-upgrade");
-        let bin_path = root.join(exe_name("f-office"));
+        let bin_path = root.join(exe_name("bluefox"));
         let user_config = root.join("config.json");
         let user_doc = root.join("contract.docx");
 
@@ -1839,7 +1839,7 @@ mod tests {
         .expect("verified v1 -> v2 upgrade succeeds");
 
         assert_eq!(applied.version, "0.12.4");
-        assert_eq!(run_version(&bin_path), "f-office 0.12.4");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.4");
         assert!(run_self_check_probe(&bin_path).is_ok());
 
         // User settings and documents remain byte-for-byte untouched.
@@ -1864,7 +1864,7 @@ mod tests {
     #[test]
     fn damaged_download_and_invalid_signatures_are_rejected_leaving_v1_intact() {
         let root = temp_dir("reject-bad");
-        let bin_path = root.join(exe_name("f-office"));
+        let bin_path = root.join(exe_name("bluefox"));
         write_executable(&bin_path, &stub_bytes("0.12.3", true));
 
         let (trusted_signing, trusted_pub) = test_keypair(0x11);
@@ -1890,7 +1890,7 @@ mod tests {
             matches!(err, UpdateError::ChecksumMismatch { .. }),
             "got {err:?}"
         );
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // (b) Truncated download -> SizeMismatch.
         let err = apply_verified_update(
@@ -1907,7 +1907,7 @@ mod tests {
             matches!(err, UpdateError::SizeMismatch { .. }),
             "got {err:?}"
         );
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // (c) Untrusted signing key -> InvalidSignature.
         let (evil_manifest, evil_sig) =
@@ -1926,7 +1926,7 @@ mod tests {
             matches!(err, UpdateError::InvalidSignature(_)),
             "got {err:?}"
         );
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // (d) Tampered manifest bytes -> InvalidSignature.
         let mut tampered_manifest = manifest_bytes.clone();
@@ -1945,7 +1945,7 @@ mod tests {
             matches!(err, UpdateError::InvalidSignature(_)),
             "got {err:?}"
         );
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // (e) Signed binary that crashes on --self-check -> HealthCheckFailed, v1 untouched.
         let broken_v2 = stub_bytes("0.12.4", false);
@@ -1965,7 +1965,7 @@ mod tests {
             matches!(err, UpdateError::HealthCheckFailed(_)),
             "got {err:?}"
         );
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         let _ = fs::remove_dir_all(&root);
     }
@@ -1973,7 +1973,7 @@ mod tests {
     #[test]
     fn interrupted_update_recovers_cleanly_and_rolls_back_on_post_swap_failure() {
         let root = temp_dir("interrupted");
-        let bin_path = root.join(exe_name("f-office"));
+        let bin_path = root.join(exe_name("bluefox"));
         write_executable(&bin_path, &stub_bytes("0.12.3", true));
         let paths = UpdatePaths::for_target(&bin_path).expect("paths");
 
@@ -1992,7 +1992,7 @@ mod tests {
         );
         assert!(!paths.staging_dir.exists());
         assert!(!paths.state_path.exists());
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // Case B: Crash mid-swap (v1 moved to backup_path, installed_path missing).
         fs::rename(&bin_path, &paths.backup_path).expect("simulate mid-swap crash");
@@ -2009,7 +2009,7 @@ mod tests {
         );
         assert!(bin_path.exists());
         assert!(!paths.backup_path.exists());
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
 
         // Case C: Staged pre-swap probe passes, but post-swap probe fails -> automatic rollback.
         let (signing, trusted) = test_keypair(0x77);
@@ -2039,7 +2039,7 @@ mod tests {
         )
         .expect_err("post-swap failure must roll back");
         assert!(matches!(err, UpdateError::HealthCheckFailed(_)));
-        assert_eq!(run_version(&bin_path), "f-office 0.12.3");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.3");
         assert!(!paths.staging_dir.exists());
         assert!(!paths.backup_path.exists());
         assert!(!paths.state_path.exists());
@@ -2051,21 +2051,21 @@ mod tests {
     fn install_kind_detects_macos_bundle_linux_package_manager_and_standalone() {
         assert_eq!(
             detect_install_kind(
-                Path::new("/Applications/F-Office.app/Contents/MacOS/f-office-desktop"),
+                Path::new("/Applications/Bluefox.app/Contents/MacOS/bluefox-desktop"),
                 "macos",
                 false,
                 false,
             ),
             InstallKind::MacOsAppBundle {
-                bundle: PathBuf::from("/Applications/F-Office.app"),
+                bundle: PathBuf::from("/Applications/Bluefox.app"),
                 executable: PathBuf::from(
-                    "/Applications/F-Office.app/Contents/MacOS/f-office-desktop"
+                    "/Applications/Bluefox.app/Contents/MacOS/bluefox-desktop"
                 ),
             }
         );
 
         let apt = detect_install_kind(
-            Path::new("/usr/libexec/f-office-desktop"),
+            Path::new("/usr/libexec/bluefox-desktop"),
             "linux",
             true,
             false,
@@ -2077,7 +2077,7 @@ mod tests {
         assert_eq!(apt.recovery_target(), None);
 
         let dnf = detect_install_kind(
-            Path::new("/usr/libexec/f-office-desktop"),
+            Path::new("/usr/libexec/bluefox-desktop"),
             "linux",
             false,
             true,
@@ -2089,24 +2089,24 @@ mod tests {
         assert_eq!(dnf.recovery_target(), None);
 
         let standalone = detect_install_kind(
-            Path::new("/home/alice/.local/bin/f-office-desktop"),
+            Path::new("/home/alice/.local/bin/bluefox-desktop"),
             "linux",
             true,
             false,
         );
         assert_eq!(
             standalone,
-            InstallKind::StandaloneBinary(PathBuf::from("/home/alice/.local/bin/f-office-desktop"))
+            InstallKind::StandaloneBinary(PathBuf::from("/home/alice/.local/bin/bluefox-desktop"))
         );
         assert_eq!(
             standalone.recovery_target(),
-            Some(Path::new("/home/alice/.local/bin/f-office-desktop"))
+            Some(Path::new("/home/alice/.local/bin/bluefox-desktop"))
         );
 
-        // Probe resolves Contents/MacOS/f-office-desktop inside a macOS .app bundle directory.
+        // Probe resolves Contents/MacOS/bluefox-desktop inside a macOS .app bundle directory.
         let root = temp_dir("probe-macos-bundle");
-        let app_bundle = root.join("F-Office.app");
-        let macos_bin = app_bundle.join("Contents/MacOS/f-office-desktop");
+        let app_bundle = root.join("Bluefox.app");
+        let macos_bin = app_bundle.join("Contents/MacOS/bluefox-desktop");
         fs::create_dir_all(macos_bin.parent().expect("parent")).expect("mkdir");
         fs::write(&macos_bin, b"#!/bin/sh\necho ok\n").expect("write gui");
         assert_eq!(probe_executable_for(&app_bundle), macos_bin);
@@ -2115,8 +2115,8 @@ mod tests {
 
     #[test]
     fn detects_linux_shadowed_standalone_install_when_system_binary_exists() {
-        let user_bin = Path::new("/home/alice/.local/bin/f-office-desktop");
-        let sys_bin = Path::new("/usr/libexec/f-office-desktop");
+        let user_bin = Path::new("/home/alice/.local/bin/bluefox-desktop");
+        let sys_bin = Path::new("/usr/libexec/bluefox-desktop");
 
         // Standalone binary on Linux while system package binary exists -> shadowed!
         assert_eq!(
@@ -2136,8 +2136,8 @@ mod tests {
         );
 
         // Preview channel detects shadowed Preview system binary.
-        let preview_user = Path::new("/home/alice/.local/bin/f-office-preview-desktop");
-        let preview_sys = Path::new("/usr/libexec/f-office-preview-desktop");
+        let preview_user = Path::new("/home/alice/.local/bin/bluefox-preview-desktop");
+        let preview_sys = Path::new("/usr/libexec/bluefox-preview-desktop");
         assert_eq!(
             detect_shadowed_install_for_channel(
                 Channel::Preview,
@@ -2200,8 +2200,8 @@ mod tests {
         #[cfg(unix)]
         {
             let root = temp_dir("shadowed-symlink");
-            let fake_sys = root.join("system-f-office-desktop");
-            let fake_link = root.join("local-f-office-desktop");
+            let fake_sys = root.join("system-bluefox-desktop");
+            let fake_link = root.join("local-bluefox-desktop");
             fs::write(&fake_sys, b"stub").expect("write sys");
             std::os::unix::fs::symlink(&fake_sys, &fake_link).expect("symlink");
             assert_eq!(
@@ -2255,7 +2255,7 @@ mod tests {
         ));
 
         // Remote plain HTTP and file:// URLs are refused; HTTPS and loopback HTTP are allowed.
-        assert!(validate_update_url("https://f-office.org/downloads/releases.json").is_ok());
+        assert!(validate_update_url("https://bluefox.invalid/downloads/releases.json").is_ok());
         assert!(validate_update_url("http://127.0.0.1:9999/releases.json").is_ok());
         assert!(validate_update_url("http://localhost:8080/releases.json").is_ok());
         assert!(validate_update_url("http://[::1]:8080/releases.json").is_ok());
@@ -2334,7 +2334,7 @@ mod tests {
     #[test]
     fn localhost_signed_update_check_install_and_tamper_rejection() {
         let root = temp_dir("localhost-e2e");
-        let bin_path = root.join(exe_name("f-office"));
+        let bin_path = root.join(exe_name("bluefox"));
         write_executable(&bin_path, &stub_bytes("0.12.3", true));
 
         let (signing, trusted) = test_keypair(0x33);
@@ -2346,7 +2346,7 @@ mod tests {
             artifacts.insert(
                 "linux-x86_64".to_owned(),
                 ReleaseArtifact {
-                    url: format!("{base}/f-office-v2"),
+                    url: format!("{base}/bluefox-v2"),
                     sha256: sha256_hex(&v2_bytes),
                     size: v2_bytes.len() as u64,
                     signature: hex::encode(signing.sign(&v2_bytes).to_bytes()),
@@ -2357,7 +2357,7 @@ mod tests {
                 channel: Channel::CURRENT.as_str().to_owned(),
                 version: "0.12.4".to_owned(),
                 published_at: "2026-12-21T00:00:00Z".to_owned(),
-                notes_url: "https://f-office.org/releases/0.12.4".to_owned(),
+                notes_url: "https://bluefox.invalid/releases/0.12.4".to_owned(),
                 notes: "- Bug fixes".to_owned(),
                 artifacts,
             };
@@ -2366,7 +2366,7 @@ mod tests {
             let mut routes = BTreeMap::new();
             routes.insert("/releases.json".to_owned(), manifest_bytes);
             routes.insert("/releases.json.sig".to_owned(), manifest_sig.into_bytes());
-            routes.insert("/f-office-v2".to_owned(), v2_bytes.clone());
+            routes.insert("/bluefox-v2".to_owned(), v2_bytes.clone());
             routes
         });
 
@@ -2409,7 +2409,7 @@ mod tests {
         )
         .expect("verified localhost update installs cleanly");
         assert_eq!(applied.version, "0.12.4");
-        assert_eq!(run_version(&bin_path), "f-office 0.12.4");
+        assert_eq!(run_version(&bin_path), "bluefox 0.12.4");
 
         stop.store(true, Ordering::Relaxed);
         let _ = fs::remove_dir_all(&root);
@@ -2420,9 +2420,9 @@ mod tests {
         use super::{commit_staged_update, stage_verified_update};
 
         let root = temp_dir("stage-noindex");
-        let bin_path = root.join("F-Office.app");
+        let bin_path = root.join("Bluefox.app");
         // Exercise standalone binary target with `.new.noindex` sibling name.
-        let exe_path = root.join(exe_name("f-office-desktop"));
+        let exe_path = root.join(exe_name("bluefox-desktop"));
         write_executable(&exe_path, &stub_bytes("0.13.0", true));
 
         let bundle_paths = UpdatePaths::for_target(&bin_path).expect("bundle paths");
@@ -2431,7 +2431,7 @@ mod tests {
                 .staged_target
                 .file_name()
                 .and_then(|n| n.to_str()),
-            Some(".F-Office.app.new.noindex"),
+            Some(".Bluefox.app.new.noindex"),
             "staged macOS bundle must carry .new.noindex suffix so Spotlight ignores it"
         );
         assert!(
@@ -2465,18 +2465,18 @@ mod tests {
         .expect("stage update cleanly");
         assert_eq!(staged.version, "0.13.1");
         assert_eq!(staged.notes, "- Faster tables");
-        let expected_staged = staged_file_name("f-office-desktop");
+        let expected_staged = staged_file_name("bluefox-desktop");
         assert_eq!(
             staged.staged_path.file_name().and_then(|n| n.to_str()),
             Some(expected_staged.as_str())
         );
         assert!(staged.staged_path.exists());
-        assert_eq!(run_version(&exe_path), "f-office 0.13.0");
+        assert_eq!(run_version(&exe_path), "bluefox 0.13.0");
 
         // Commit on quit / restart: swaps .new.noindex into place atomically and cleans up.
         let applied = commit_staged_update(&staged).expect("commit staged update");
         assert_eq!(applied.version, "0.13.1");
-        assert_eq!(run_version(&exe_path), "f-office 0.13.1");
+        assert_eq!(run_version(&exe_path), "bluefox 0.13.1");
         assert!(!staged.staged_path.exists());
 
         let _ = fs::remove_dir_all(&root);

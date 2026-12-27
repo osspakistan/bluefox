@@ -4,10 +4,10 @@
 //! may change; a drawing in its text line is one place of that text, the object replacement
 //! character, and the pages show its picture.
 
-use f_office_editor::clipboard::PasteKind;
-use f_office_editor::contract::{EditRefusal, EditorCommand, Fragment, Refusal};
-use f_office_editor::view::EditorView;
-use f_office_opc::{Limits, Package};
+use bluefox_editor::clipboard::PasteKind;
+use bluefox_editor::contract::{EditRefusal, EditorCommand, Fragment, Refusal};
+use bluefox_editor::view::EditorView;
+use bluefox_opc::{Limits, Package};
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
 
 use crate::support::{

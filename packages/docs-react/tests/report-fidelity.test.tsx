@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FidelityReport } from "@f-office/docs";
+import type { FidelityReport } from "@bluefox/docs";
 import {
   DEFAULT_FIDELITY_ENDPOINT,
   Keeper,
@@ -123,7 +123,7 @@ describe("in-app Fidelity Check reporting", () => {
     });
 
     const expectedUrl =
-      "https://f-office.org/check/0194abcd-0000#token=chk_secret123";
+      "https://bluefox.invalid/check/0194abcd-0000#token=chk_secret123";
     expect(openSpy).toHaveBeenCalledWith(
       expectedUrl,
       "_blank",
@@ -257,7 +257,7 @@ describe("in-app Fidelity Check reporting", () => {
     ).toBe("https://checks.acme.test");
     expect(
       resolveReportFidelity({ endpoint: "not-a-valid-url" })?.checkUrlBase,
-    ).toBe("https://f-office.org");
+    ).toBe("https://bluefox.invalid");
 
     const cfg = resolveReportFidelity(true)!;
     const ctx: ReportFidelityContext = {

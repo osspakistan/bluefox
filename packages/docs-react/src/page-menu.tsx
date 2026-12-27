@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import type { FOfficeDocsElement } from "@f-office/docs";
+import type { BluefoxDocsElement } from "@bluefox/docs";
 import {
   ariaKeys,
   commandIsCmd,
@@ -9,7 +9,7 @@ import {
   linkOfElement,
   type CommandId,
   type MenuRequest,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 import { useDocsI18n, type DocsI18nValue } from "./i18n.js";
 import {
   ContextMenu,
@@ -20,7 +20,7 @@ import {
 } from "./ui/context-menu.js";
 import { MenuShortcut } from "./ui/menu-shortcut.js";
 
-type Command = (element: FOfficeDocsElement) => void;
+type Command = (element: BluefoxDocsElement) => void;
 
 type Item = {
   name: string;
@@ -104,7 +104,7 @@ export function PageMenu({
   elementRef,
 }: {
   request: MenuRequest | null;
-  elementRef: RefObject<FOfficeDocsElement | null>;
+  elementRef: RefObject<BluefoxDocsElement | null>;
 }) {
   const { t } = useDocsI18n();
   const trigger = useRef<HTMLSpanElement>(null);

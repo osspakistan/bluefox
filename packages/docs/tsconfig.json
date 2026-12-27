@@ -14,8 +14,8 @@
     "outDir": "dist",
     "skipLibCheck": true,
     "paths": {
-      "@f-office/core": ["../core/dist/index.d.ts"],
-      "@f-office/core/worker": ["../core/dist/worker.d.ts"]
+      "@bluefox/core": ["../core/dist/index.d.ts"],
+      "@bluefox/core/worker": ["../core/dist/worker.d.ts"]
     }
   },
   "include": ["src/**/*.ts"]

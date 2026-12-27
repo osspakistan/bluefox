@@ -154,7 +154,7 @@ impl SystemKeyring {
         let [a, b, c, d] = self.attributes();
         let output = run_tool(
             "secret-tool",
-            &["store", "--label=F-Office sign-in", a, b, c, d],
+            &["store", "--label=Bluefox sign-in", a, b, c, d],
             Some(secret),
         )?;
         if output.code == Some(0) {
@@ -424,7 +424,7 @@ mod tests {
         static IDS: AtomicU64 = AtomicU64::new(0);
         let id = IDS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-keychain-{label}-{}-{id}",
+            "bluefox-keychain-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -458,7 +458,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt as _;
 
         let dir = temp_dir("file");
-        let config = dir.join("f-office");
+        let config = dir.join("bluefox");
         let file = config.join("session-token");
         let store = SessionStore::new(None, Some(file.clone()));
         assert_eq!(store.load(), None);

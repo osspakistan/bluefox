@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI リファレンス"
-description: "F-Office CLI ツールの完全ガイド：コマンド一覧、ブロックアドレス、出力形式、設定、終了コード。"
+description: "Bluefox CLI ツールの完全ガイド：コマンド一覧、ブロックアドレス、出力形式、設定、終了コード。"
 section: "リファレンス"
 order: 2
 ---
 
-`foffice` は F-Office のコマンドラインツールです。新しい Word（`.docx`）ファイルを作り、既存のファイルを読み取って編集し、PDF や PNG に変換し、2 つのファイルをページごとに比較します。ファイルの構造の検査や、ブラウザでのローカルプレビューもでき、`foffice mcp` でコーディングエージェント向けの MCP サーバーとして動きます。同じ入力からは常に同じ出力が得られるので、スクリプトや CI で使えます。
+`bluefox` は Bluefox のコマンドラインツールです。新しい Word（`.docx`）ファイルを作り、既存のファイルを読み取って編集し、PDF や PNG に変換し、2 つのファイルをページごとに比較します。ファイルの構造の検査や、ブラウザでのローカルプレビューもでき、`bluefox mcp` でコーディングエージェント向けの MCP サーバーとして動きます。同じ入力からは常に同じ出力が得られるので、スクリプトや CI で使えます。
 
 このページでは、すべてのコマンドを例とともに一覧します。続いてブロックアドレスと出力形式を説明し、最後に終了コードを示します。ブロックアドレスは `p12` や `t2/r4/c1` のような名前で、ドキュメントの段落、表、行、セルのどれか 1 つを指します。
 
@@ -14,35 +14,35 @@ order: 2
 
 | コマンド                 | 用途                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------ |
-| `foffice new <file>`     | 有効な空の `.docx` ドキュメントを作成（`--page letter` または `a4`）           |
-| `foffice read <file>`    | 段落や表をブロックアドレス付きで出力（`--at <addr>`）                          |
-| `foffice edit <file>`    | 未変更のパッケージ XML を保持したまま JSON 編集リストを適用                    |
-| `foffice convert <file>` | ページを PDF（`--to pdf`）または PNG（`--to png --dpi 144 --pages 1-3`）で出力 |
-| `foffice diff <a> <b>`   | 両ファイルをレンダリングし、変更があった正確なページ領域を報告                 |
-| `foffice check <file>`   | OOXML スキーマ、リレーションシップ、パッケージ整合性を検証                     |
-| `foffice config`         | 有効なレイアウト、プリンタ、タイムゾーン、フォント設定を表示                   |
-| `foffice serve`          | ディスク上のドキュメント用にローカルの F-Office Docs ブラウザプレビューを起動  |
-| `foffice mcp`            | `foffice` コマンドを stdio 経由の Model Context Protocol ツールとして公開      |
-| `foffice skill`          | AI コーディングエージェント向けの F-Office スキルガイドを出力またはインストール |
-| `foffice update`         | 公開済みの最新 CLI リリースを確認またはインストール                            |
+| `bluefox new <file>`     | 有効な空の `.docx` ドキュメントを作成（`--page letter` または `a4`）           |
+| `bluefox read <file>`    | 段落や表をブロックアドレス付きで出力（`--at <addr>`）                          |
+| `bluefox edit <file>`    | 未変更のパッケージ XML を保持したまま JSON 編集リストを適用                    |
+| `bluefox convert <file>` | ページを PDF（`--to pdf`）または PNG（`--to png --dpi 144 --pages 1-3`）で出力 |
+| `bluefox diff <a> <b>`   | 両ファイルをレンダリングし、変更があった正確なページ領域を報告                 |
+| `bluefox check <file>`   | OOXML スキーマ、リレーションシップ、パッケージ整合性を検証                     |
+| `bluefox config`         | 有効なレイアウト、プリンタ、タイムゾーン、フォント設定を表示                   |
+| `bluefox serve`          | ディスク上のドキュメント用にローカルの Bluefox Docs ブラウザプレビューを起動  |
+| `bluefox mcp`            | `bluefox` コマンドを stdio 経由の Model Context Protocol ツールとして公開      |
+| `bluefox skill`          | AI コーディングエージェント向けの Bluefox スキルガイドを出力またはインストール |
+| `bluefox update`         | 公開済みの最新 CLI リリースを確認またはインストール                            |
 
 ## よく使う例
 
 ```sh
 # ドキュメント全体を PDF に変換
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # 2〜4 ページを 144 DPI の PNG としてレンダリング
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # 2 番目の表だけを JSON 形式で検査
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # 2 つのリビジョンを視覚的に比較し、差分があるページがあれば終了コード 1 で終了
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # 1 回の実行のみレイアウト設定値を上書き
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
 ## ブロックアドレス

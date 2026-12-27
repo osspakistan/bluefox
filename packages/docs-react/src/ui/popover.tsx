@@ -20,11 +20,11 @@ function PopoverContent({
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
-        data-f-office-theme={themeAttribute(theme)}
+        data-bluefox-theme={themeAttribute(theme)}
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "f-office-docs-portal z-50 w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-xl outline-none",
+          "bluefox-docs-portal z-50 w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-xl outline-none",
           className,
         )}
         {...props}

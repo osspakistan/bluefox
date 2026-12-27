@@ -602,7 +602,7 @@ pub fn highlight_label(color: HighlightColor) -> &'static str {
 }
 
 /// The color that Word draws for a highlight, from the canonical `ST_HighlightColor` table in
-/// `f-office-docx`.
+/// `bluefox-docx`.
 pub fn highlight_rgb(color: HighlightColor) -> Rgb {
     let [r, g, b] = color.rgb();
     Rgb((u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b))

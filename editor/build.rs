@@ -1,8 +1,8 @@
-//! Build script for `f-office-editor`:
+//! Build script for `bluefox-editor`:
 //! 1. Generates compile-time [`MessageKey`] enum, English fallback table, and key-string lookup
 //!    directly from `../locales/en.json` (zero non-English strings compiled into the binary/WASM).
-//! 2. Validates the build-time release channel (`F_OFFICE_CHANNEL`, defaulting to `stable`) and
-//!    optional `F_OFFICE_BUILD_VERSION` override, reads canonical channel metadata directly from
+//! 2. Validates the build-time release channel (`BLUEFOX_CHANNEL`, defaulting to `stable`) and
+//!    optional `BLUEFOX_BUILD_VERSION` override, reads canonical channel metadata directly from
 //!    `packaging/channels.toml`, and emits `$OUT_DIR/channel_meta.rs`.
 
 #[path = "src/flat_json.rs"]
@@ -34,16 +34,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|err| format!("failed to write {}: {err}", out_path.display()))?;
 
     // 2. Build-time release channel metadata from `packaging/channels.toml`.
-    println!("cargo:rerun-if-env-changed=F_OFFICE_CHANNEL");
-    println!("cargo:rerun-if-env-changed=F_OFFICE_BUILD_VERSION");
+    println!("cargo:rerun-if-env-changed=BLUEFOX_CHANNEL");
+    println!("cargo:rerun-if-env-changed=BLUEFOX_BUILD_VERSION");
     let channels_path = manifest_dir.join("packaging/channels.toml");
     println!("cargo:rerun-if-changed={}", channels_path.display());
 
-    let channel_raw = env::var("F_OFFICE_CHANNEL").unwrap_or_else(|_| "stable".to_owned());
+    let channel_raw = env::var("BLUEFOX_CHANNEL").unwrap_or_else(|_| "stable".to_owned());
     let channel = channel_raw.trim();
 
     let pkg_version = env::var("CARGO_PKG_VERSION")?;
-    let app_version = match env::var("F_OFFICE_BUILD_VERSION") {
+    let app_version = match env::var("BLUEFOX_BUILD_VERSION") {
         Ok(raw_ver) if !raw_ver.trim().is_empty() => {
             let cleaned = raw_ver.trim().trim_start_matches('v').to_owned();
             validate_build_version(&cleaned)?;
@@ -58,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !sections.contains_key(channel) {
         let valid: Vec<&str> = sections.keys().map(String::as_str).collect();
         return Err(format!(
-            "invalid F_OFFICE_CHANNEL={channel_raw:?}; expected one of {}",
+            "invalid BLUEFOX_CHANNEL={channel_raw:?}; expected one of {}",
             valid.join(", ")
         )
         .into());
@@ -83,7 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn validate_build_version(version: &str) -> Result<(), String> {
     if !version.as_bytes().first().is_some_and(u8::is_ascii_digit) {
         return Err(format!(
-            "invalid F_OFFICE_BUILD_VERSION={version:?}: must start with an ASCII digit"
+            "invalid BLUEFOX_BUILD_VERSION={version:?}: must start with an ASCII digit"
         ));
     }
     if !version
@@ -91,7 +91,7 @@ fn validate_build_version(version: &str) -> Result<(), String> {
         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
     {
         return Err(format!(
-            "invalid F_OFFICE_BUILD_VERSION={version:?}: contains unsupported characters"
+            "invalid BLUEFOX_BUILD_VERSION={version:?}: contains unsupported characters"
         ));
     }
     Ok(())

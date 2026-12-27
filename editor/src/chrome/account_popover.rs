@@ -1,10 +1,10 @@
-//! The account control of the desktop header and its popover, as f-office.org's header draws
+//! The account control of the desktop header and its popover, as bluefox.invalid's header draws
 //! them: a quiet Sign in button while nobody is signed in, and a round avatar with the person's
 //! initial once someone is.
 //!
-//! Sign in opens the sign-in page of f-office.org in the browser and the popover under the
+//! Sign in opens the sign-in page of bluefox.invalid in the browser and the popover under the
 //! control, which says to finish there and has a field for the sign-in code that the browser
-//! shows when the system did not hand the sign-in back to F-Office. The avatar opens the popover
+//! shows when the system did not hand the sign-in back to Bluefox. The avatar opens the popover
 //! with the person's name, address and Sign out.
 //!
 //! The chrome keeps no account: it reads [`AccountState`] from the host and sends each
@@ -32,17 +32,17 @@ use super::{EditorShell, FolderListing, PopoverFocus, surface, tagged};
 use crate::i18n::{Catalog, MessageKey, t};
 use crate::theme::{ChromeTheme, size};
 
-/// The popover's width: f-office.org's account menu is 15.5rem wide, and the sign-in content
+/// The popover's width: bluefox.invalid's account menu is 15.5rem wide, and the sign-in content
 /// needs the room of its code field.
 const POPOVER_WIDTH: f32 = 288.0;
 
 /// The space between the popover and the window's edge.
 const POPOVER_EDGE_INSET: f32 = 12.0;
 
-/// The side of the avatar in the popover's head (f-office.org's 2.25rem).
+/// The side of the avatar in the popover's head (bluefox.invalid's 2.25rem).
 const AVATAR_LARGE: f32 = 36.0;
 
-/// The height of an item of the popover (f-office.org's 2.125rem).
+/// The height of an item of the popover (bluefox.invalid's 2.125rem).
 const ITEM_HEIGHT: f32 = 34.0;
 
 /// The longest sign-in code accepted by the desktop sign-in flow (callback link or pasted code).
@@ -90,10 +90,10 @@ impl AccountProfile {
 pub enum AccountStatus {
     /// Nobody is signed in.
     SignedOut,
-    /// A sign-in is open in the browser; `busy` while F-Office trades a sign-in code for a
+    /// A sign-in is open in the browser; `busy` while Bluefox trades a sign-in code for a
     /// session with the site.
     SigningIn {
-        /// Whether F-Office is trading a code now.
+        /// Whether Bluefox is trading a code now.
         busy: bool,
     },
     /// Someone is signed in.
@@ -105,11 +105,11 @@ pub enum AccountStatus {
 pub enum AccountNotice {
     /// The site refused the sign-in code: it was used, too old or of another sign-in.
     CodeRejected,
-    /// The sign-in stayed open longer than F-Office waits for it.
+    /// The sign-in stayed open longer than Bluefox waits for it.
     SignInExpired,
-    /// F-Office could not reach the site.
+    /// Bluefox could not reach the site.
     Offline,
-    /// The site gave an answer that F-Office cannot use.
+    /// The site gave an answer that Bluefox cannot use.
     SignInFailed,
     /// The site ended the session, so nobody is signed in now.
     SessionEnded,
@@ -117,9 +117,9 @@ pub enum AccountNotice {
     FileUnavailable,
     /// The file of a link is no Word document.
     NotWordFile,
-    /// The sign-in worked, but F-Office could not keep it for the next start.
+    /// The sign-in worked, but Bluefox could not keep it for the next start.
     NotKept,
-    /// F-Office could not save a document to Drive as a new file.
+    /// Bluefox could not save a document to Drive as a new file.
     NotUploaded,
     /// The person lost access to a Drive file that a window showed, which keeps its document as
     /// a document of this computer.

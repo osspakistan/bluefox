@@ -8,16 +8,16 @@
 use std::borrow::Cow;
 use std::path::PathBuf;
 
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::command_table::TopMenu;
-use f_office_editor::chrome::dialogs::{menu_matches_for, shortcut_sections_for};
-use f_office_editor::chrome::toolbar::ToolbarGroup;
-use f_office_editor::chrome::{ChromeConfig, EditorShell, bind_keys};
-use f_office_editor::contract::{DocHost, EditorCommand, HostAction, HostCapabilities, SyncStatus};
-use f_office_editor::doc::load_native_system_fonts;
-use f_office_editor::host::{AppHost, font_families, hosted_view, open_document};
-use f_office_editor::i18n::{Arg, Catalog, MessageKey, t, t_fmt};
-use f_office_editor::theme::{
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::command_table::TopMenu;
+use bluefox_editor::chrome::dialogs::{menu_matches_for, shortcut_sections_for};
+use bluefox_editor::chrome::toolbar::ToolbarGroup;
+use bluefox_editor::chrome::{ChromeConfig, EditorShell, bind_keys};
+use bluefox_editor::contract::{DocHost, EditorCommand, HostAction, HostCapabilities, SyncStatus};
+use bluefox_editor::doc::load_native_system_fonts;
+use bluefox_editor::host::{AppHost, font_families, hosted_view, open_document};
+use bluefox_editor::i18n::{Arg, Catalog, MessageKey, t, t_fmt};
+use bluefox_editor::theme::{
     KBD_SYMBOLS_FONT_BYTES, KBD_SYMBOLS_FONT_FAMILY, register_ui_fonts, ui_font_fallbacks_for,
 };
 use gpui::{Focusable as _, TestAppContext, px, size};
@@ -157,7 +157,7 @@ fn bilingual_menu_search_matches_both_localized_and_english_canonical_labels(
         );
 
         // Shortcut search also stays bilingual.
-        let host = f_office_editor::chrome::browser_keys::KeyHost::current(cx);
+        let host = bluefox_editor::chrome::browser_keys::KeyHost::current(cx);
         let zh_shortcuts_en = shortcut_sections_for("Bold", host, &|_| true, cx);
         assert!(
             !zh_shortcuts_en.is_empty(),

@@ -1,7 +1,7 @@
-//! F-Office's document editor in GPUI, for the desktop and the browser.
+//! Bluefox's document editor in GPUI, for the desktop and the browser.
 //!
 //! A standalone workspace outside `crates/`:
-//! - The viewport ([`viewport`]) is a viewer shell of the viewer core (`f-office-docs`): page
+//! - The viewport ([`viewport`]) is a viewer shell of the viewer core (`bluefox-docs`): page
 //!   places, scroll, zoom and zoom gestures, and the drawings of the pages near the viewport,
 //!   made away from the UI thread, with page previews for the pages that scroll away.
 //! - The raster worker ([`raster_worker`]) draws the viewport's raster requests: a thread of the
@@ -45,6 +45,8 @@ pub mod flat_text;
 pub mod host;
 pub mod i18n;
 mod input;
+#[cfg(not(target_family = "wasm"))]
+mod language;
 pub mod latency;
 #[cfg(not(target_family = "wasm"))]
 mod library;
@@ -365,7 +367,7 @@ mod tests {
     /// Layer 3 headless offscreen screenshot capture on Mesa Lavapipe (`WgpuHeadlessRenderer`).
     #[test]
     fn layer3_headless_lavapipe_offscreen_png() {
-        let out = std::env::temp_dir().join("f-office-gpui-phase0-lavapipe.png");
+        let out = std::env::temp_dir().join("bluefox-gpui-phase0-lavapipe.png");
         let img = crate::capture_headless_screenshot(&out, 1100.0, 800.0)
             .expect("headless Lavapipe PNG capture succeeds");
         // HeadlessAppContext defaults to 2x HiDPI scale (2200x1600 physical pixels).
@@ -406,7 +408,7 @@ mod tests {
     /// command-table keybindings, draws the first page, and rejects missing/corrupt files.
     #[test]
     fn headless_smoke_opens_valid_docx_and_rejects_invalid_inputs() {
-        let dir = std::env::temp_dir().join(format!("f-office-smoke-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("bluefox-smoke-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
 
         let missing = dir.join("does-not-exist.docx");
@@ -424,7 +426,7 @@ mod tests {
 
         let valid = dir.join("sample.docx");
         let bytes =
-            f_office::blank_document(&f_office::BlankDocument::default()).expect("blank docx");
+            bluefox::blank_document(&bluefox::BlankDocument::default()).expect("blank docx");
         std::fs::write(&valid, &bytes).expect("write valid docx");
         let pages = crate::run_headless_smoke(&valid).expect("valid docx passes headless smoke");
         assert!(pages >= 1, "expected at least one page, got {pages}");

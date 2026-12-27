@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import jaMessages from "@f-office/locales/ja";
-import arMessages from "@f-office/locales/ar";
+import jaMessages from "@bluefox/locales/ja";
+import arMessages from "@bluefox/locales/ar";
 import {
   createDocsTranslator,
   DOCS_ENGLISH_MESSAGES,

@@ -1,6 +1,6 @@
-/* Shared tokens, Tailwind theme mappings, light/dark rules, logo toggles, and text-layer rules live in @f-office/docs-react. */
+/* Shared tokens, Tailwind theme mappings, light/dark rules, logo toggles, and text-layer rules live in @bluefox/docs-react. */
 @import "tailwindcss";
-@import "@f-office/docs-react/tokens.css";
+@import "@bluefox/docs-react/tokens.css";
 @source "../../docs-react/src";
 
 html,
@@ -17,21 +17,21 @@ body {
   color-scheme: light dark;
 }
 
-.f-office-docs-root {
+.bluefox-docs-root {
   -webkit-font-smoothing: antialiased;
 }
 
 /* A tree row shows the focus ring on its own line, not around its open subtree. */
-.f-office-tree-item {
+.bluefox-tree-item {
   outline: none;
 }
 
-.f-office-tree-item:focus-visible > .f-office-tree-row {
-  outline: 2px solid var(--f-office-ring);
+.bluefox-tree-item:focus-visible > .bluefox-tree-row {
+  outline: 2px solid var(--bluefox-ring);
   outline-offset: -2px;
 }
 
-@keyframes f-office-breathe {
+@keyframes bluefox-breathe {
   0%,
   100% {
     opacity: 0.45;
@@ -41,16 +41,16 @@ body {
   }
 }
 
-@keyframes f-office-ring {
+@keyframes bluefox-ring {
   0% {
-    box-shadow: 0 0 0 0 var(--f-office-agent-line);
+    box-shadow: 0 0 0 0 var(--bluefox-agent-line);
   }
   100% {
     box-shadow: 0 0 0 6px transparent;
   }
 }
 
-@keyframes f-office-rise-in {
+@keyframes bluefox-rise-in {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -61,7 +61,7 @@ body {
   }
 }
 
-@keyframes f-office-fade-in {
+@keyframes bluefox-fade-in {
   from {
     opacity: 0;
   }
@@ -70,9 +70,9 @@ body {
   }
 }
 
-@keyframes f-office-arrive {
+@keyframes bluefox-arrive {
   from {
-    background-color: var(--f-office-agent-soft);
+    background-color: var(--bluefox-agent-soft);
   }
   to {
     background-color: transparent;
@@ -80,21 +80,21 @@ body {
 }
 
 .animate-breathe {
-  animation: f-office-breathe 1.6s ease-in-out infinite;
+  animation: bluefox-breathe 1.6s ease-in-out infinite;
 }
 
 .animate-ring-pulse {
-  animation: f-office-ring 1.2s ease-out infinite;
+  animation: bluefox-ring 1.2s ease-out infinite;
 }
 
 .animate-rise-in {
-  animation: f-office-rise-in 180ms ease-out;
+  animation: bluefox-rise-in 180ms ease-out;
 }
 
 .animate-fade-in {
-  animation: f-office-fade-in 150ms ease-out;
+  animation: bluefox-fade-in 150ms ease-out;
 }
 
 .animate-arrive {
-  animation: f-office-arrive 900ms ease-out;
+  animation: bluefox-arrive 900ms ease-out;
 }

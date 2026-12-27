@@ -1,6 +1,6 @@
-# `@f-office/convert`
+# `@bluefox/convert`
 
-Headless, framework-agnostic batch Word (`.docx`, `.dotx`, `.docm`) to PDF converter for browsers, backed by `@f-office/core` WebAssembly running inside dedicated Web Workers.
+Headless, framework-agnostic batch Word (`.docx`, `.dotx`, `.docm`) to PDF converter for browsers, backed by `@bluefox/core` WebAssembly running inside dedicated Web Workers.
 
 - **100% local in the browser**: files never leave the device; works under strict `connect-src 'self'` CSP when paired with self-hosted Compatifont files.
 - **Device-aware worker pool**: `min(hardwareConcurrency - 1, 4)` on desktop, `1` on mobile, lowered automatically for low `deviceMemory`, with `mobile` resource limits by default, `createRecyclableWorkerRenderer` memory reclamation, and a 120-second per-file timeout that kills and recycles hung workers.
@@ -15,12 +15,12 @@ import {
   createBatchConverter,
   defaultZipFilename,
   downloadBlob,
-} from "@f-office/convert";
+} from "@bluefox/convert";
 
 const converter = createBatchConverter({
   fontBaseUrl: "/fonts", // same-origin self-hosted Compatifont directory
   spawnWorker: () =>
-    new Worker(new URL("@f-office/convert/worker", import.meta.url), {
+    new Worker(new URL("@bluefox/convert/worker", import.meta.url), {
       type: "module",
     }),
 });

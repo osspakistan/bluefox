@@ -1,10 +1,10 @@
 //! An editor of a document in a test window, which the interaction tests and the tests of the
 //! view's work share.
 
-use f_office_editor::doc::DocSession;
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::Viewport;
-use f_office_fonts::FontDb;
+use bluefox_editor::doc::DocSession;
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::Viewport;
+use bluefox_fonts::FontDb;
 use gpui::{Entity, Focusable as _, TestAppContext, VisualTestContext};
 
 /// An editor of `docx` with the fonts `fonts`, the database and its count of faces, in a focused

@@ -45,7 +45,7 @@ describe("URL ?file= loading", () => {
     expect(whole?.kind).toBe("address");
     expect(askedFile("?file=https://other.example/x.docx", PAGE)).toEqual({
       kind: "refused",
-      why: "The address names a file on https://other.example. F-Office Docs opens files only from https://view.example, the site of this page.",
+      why: "The address names a file on https://other.example. Bluefox Docs opens files only from https://view.example, the site of this page.",
     });
     expect(askedFile("?file=javascript:alert(1)", PAGE)?.kind).toBe("refused");
     expect(askedFile("?file=http://[x", PAGE)).toEqual({
@@ -112,7 +112,7 @@ describe("URL ?file= loading", () => {
       expect.anything(),
     );
     expect(open).not.toHaveBeenCalledWith(expect.anything(), "kept.docx");
-    expect(document.title).toBe("report one.docx — F-Office Docs");
+    expect(document.title).toBe("report one.docx — Bluefox Docs");
     await waitFor(async () => {
       expect((await keeper.load())?.name).toBe("report one.docx");
     });
@@ -137,7 +137,7 @@ describe("URL ?file= loading", () => {
     ).toBeDefined();
     expect(
       screen.getByText(
-        `The address names a file on https://other.example. F-Office Docs opens files only from ${window.location.origin}, the site of this page.`,
+        `The address names a file on https://other.example. Bluefox Docs opens files only from ${window.location.origin}, the site of this page.`,
       ),
     ).toBeDefined();
     expect(read).not.toHaveBeenCalled();

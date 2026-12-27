@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use f_office_editor::chrome::icons::IconAssets;
-use f_office_editor::doc::bundled_ui_font_faces;
+use bluefox_editor::chrome::icons::IconAssets;
+use bluefox_editor::doc::bundled_ui_font_faces;
 use gpui::{
     AnyWindowHandle, HeadlessAppContext, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
     PlatformInput, point, px,

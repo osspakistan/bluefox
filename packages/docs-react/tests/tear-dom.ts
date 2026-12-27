@@ -1,9 +1,9 @@
 /**
  * Minimal HappyDOM bootstrap for Node-hosted `@anomaly/tear` models that mount real custom
- * elements (`<f-office-docs>`) and React trees (`<DocsProvider>`).
+ * elements (`<bluefox-docs>`) and React trees (`<DocsProvider>`).
  *
- * Import this module FIRST before importing `@f-office/docs`, `react-dom`, or
- * `@testing-library/react`, because `FOfficeViewer` captures `HTMLElement` at module evaluation
+ * Import this module FIRST before importing `@bluefox/docs`, `react-dom`, or
+ * `@testing-library/react`, because `BluefoxViewer` captures `HTMLElement` at module evaluation
  * time. Node's native `Response`, `ReadableStream`, `Blob`, `File`, `AbortController`,
  * `AbortSignal`, and `DOMException` are preserved so `instanceof` checks in download helpers
  * match Node's fetch/streams primitives.

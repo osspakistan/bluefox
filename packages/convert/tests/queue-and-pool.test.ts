@@ -1,4 +1,4 @@
-import type { FontNeed } from "@f-office/core";
+import type { FontNeed } from "@bluefox/core";
 import { describe, expect, it, vi } from "vitest";
 import { OLE_MAGIC, ZIP_MAGIC } from "../src/errors.js";
 import {

@@ -22,7 +22,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use f_office_docx::transaction::VersionId;
+use bluefox_docx::transaction::VersionId;
 use gpui::{
     App, AppContext as _, Bounds, Context, Entity, FocusHandle, Focusable, IntoElement,
     ParentElement as _, Pixels, Point, Render, SharedString, Styled as _, Subscription, Task,
@@ -1462,7 +1462,7 @@ impl<H: AppHost> ChromeTarget for HostedView<H> {
 /// The error of the reader or of the layout.
 pub fn open_document(
     bytes: &[u8],
-    fonts: f_office_fonts::FontDb,
+    fonts: bluefox_fonts::FontDb,
     face_count: usize,
 ) -> anyhow::Result<(DocSession, Viewport)> {
     let mut doc = DocSession::open_docx_bytes(fonts, face_count, bytes, Some(0))?;
@@ -1471,14 +1471,14 @@ pub fn open_document(
 }
 
 /// The user-facing font families for the editor's font picker, each once in alphabetical order:
-/// every real Windows/Word family backed by Compatifont (`f_office_docx::compatifont_word_families`)
+/// every real Windows/Word family backed by Compatifont (`bluefox_docx::compatifont_word_families`)
 /// plus any non-CF real system/loaded family in `fonts`. Stand-in `* CF` names (such as `Arimo CF`
 /// or `Tinos CF`) are always excluded so users never select or save them into `.docx` files.
 #[must_use]
-pub fn font_families(fonts: &f_office_fonts::FontDb) -> Vec<SharedString> {
+pub fn font_families(fonts: &bluefox_fonts::FontDb) -> Vec<SharedString> {
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut names: Vec<String> = Vec::new();
-    for family in f_office_docx::compatifont_word_families() {
+    for family in bluefox_docx::compatifont_word_families() {
         if seen.insert(family.to_ascii_lowercase()) {
             names.push(family);
         }
@@ -1486,7 +1486,7 @@ pub fn font_families(fonts: &f_office_fonts::FontDb) -> Vec<SharedString> {
     for (_, face) in fonts.faces() {
         let family = face.family.trim();
         if !family.is_empty()
-            && !f_office_docx::is_compatifont_stand_in(family)
+            && !bluefox_docx::is_compatifont_stand_in(family)
             && seen.insert(family.to_ascii_lowercase())
         {
             names.push(family.to_owned());
@@ -1597,7 +1597,7 @@ mod tests {
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 
-    use f_office_fonts::FontDb;
+    use bluefox_fonts::FontDb;
     use gpui::{Entity, Focusable as _, TestAppContext, WindowHandle};
 
     use super::{AppHost, HostedView, font_families, hosted_view};
@@ -2525,7 +2525,7 @@ mod tests {
         assert!(
             picker_only_arimo
                 .iter()
-                .all(|f| !f_office_docx::is_compatifont_stand_in(f.as_ref())),
+                .all(|f| !bluefox_docx::is_compatifont_stand_in(f.as_ref())),
             "picker leaked * CF family: {picker_only_arimo:?}"
         );
         for word_font in [
@@ -2688,7 +2688,7 @@ mod tests {
                 .fonts
                 .all
                 .iter()
-                .all(|f| !f_office_docx::is_compatifont_stand_in(f.as_ref())),
+                .all(|f| !bluefox_docx::is_compatifont_stand_in(f.as_ref())),
             "Gelasio CF must not leak into picker after add_fonts"
         );
     }
@@ -2718,7 +2718,7 @@ mod tests {
                 let page = view.doc().engine_page(0).expect("page 0");
                 page.items()
                     .iter()
-                    .filter(|item| matches!(item, f_office_paint::Item::Image(_)))
+                    .filter(|item| matches!(item, bluefox_paint::Item::Image(_)))
                     .count()
             })
         };
@@ -2748,10 +2748,10 @@ mod tests {
                 .to_docx_bytes()
                 .expect("serialize")
         });
-        let findings = f_office::package_check::check(
+        let findings = bluefox::package_check::check(
             &saved,
-            f_office::Target::default(),
-            &f_office::Limits::default(),
+            bluefox::Target::default(),
+            &bluefox::Limits::default(),
         )
         .expect("package check");
         assert!(findings.is_empty(), "PackageCheck findings: {findings:?}");

@@ -1,4 +1,4 @@
-import type { DocsDownload } from "@f-office/docs";
+import type { DocsDownload } from "@bluefox/docs";
 import { useEffectEvent, useLayoutEffect } from "react";
 
 /** Query parameter naming a same-origin DOCX file to open (`?file=URL`). */
@@ -10,7 +10,7 @@ export type AskedFile =
   | { readonly kind: "refused"; readonly why: string };
 
 function otherSite(address: URL, page: URL): string {
-  return `The address names a file on ${address.origin}. F-Office Docs opens files only from ${page.origin}, the site of this page.`;
+  return `The address names a file on ${address.origin}. Bluefox Docs opens files only from ${page.origin}, the site of this page.`;
 }
 
 /** Parses `?file=URL` against `page`, allowing only same-origin URLs. */

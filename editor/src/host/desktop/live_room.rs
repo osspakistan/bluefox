@@ -1,4 +1,4 @@
-//! The live room of a Drive file, as F-Office Desktop joins it, so that the desktop app and the
+//! The live room of a Drive file, as Bluefox Desktop joins it, so that the desktop app and the
 //! web app's tabs in one document see each other's avatars, carets and selections (live
 //! presence) and edit one shared document together.
 //!
@@ -875,7 +875,7 @@ impl Connection<'_> {
             }
             Err(error) => {
                 log_error(&format!(
-                    "the live room sent what F-Office cannot read: {error}"
+                    "the live room sent what Bluefox cannot read: {error}"
                 ));
                 None
             }

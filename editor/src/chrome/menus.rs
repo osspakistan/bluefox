@@ -1,5 +1,5 @@
 //! The menu bar: File, Edit, View, Insert, Format, Tools and Help, built from the command table,
-//! in the header's row under the document's title, as f-office.org draws its menu bar.
+//! in the header's row under the document's title, as bluefox.invalid draws its menu bar.
 //!
 //! Alt+Shift and a menu's letter opens the menu, the pointer over another title opens that menu
 //! once one is open, Left and Right move between the menus, and Escape closes them. A menu with no
@@ -47,7 +47,7 @@ use crate::theme::size;
 /// The key context of the menu bar, where Left, Right and Escape move between the menus.
 const MENU_BAR_CONTEXT: &str = "EditorMenuBar";
 
-/// The space at each side of a menu's title inside its box (`px-1.5`), as f-office.org's menu
+/// The space at each side of a menu's title inside its box (`px-1.5`), as bluefox.invalid's menu
 /// bar draws it.
 const MENU_TEXT_INSET: f32 = 6.0;
 

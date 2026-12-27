@@ -246,7 +246,7 @@ export function AgentPill({
       ) : null}
       <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-2 pb-1 pt-2">
         <span className="min-w-0 truncate text-[11px] text-muted-foreground">
-          {server ? `foffice ${server.version} · ${server.base_url.replace(/^https?:\/\//, "")}` : "foffice"}
+          {server ? `bluefox ${server.version} · ${server.base_url.replace(/^https?:\/\//, "")}` : "bluefox"}
         </span>
         <button
           type="button"

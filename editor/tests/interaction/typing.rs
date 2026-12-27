@@ -3,9 +3,9 @@
 
 use std::ops::Range;
 
-use f_office::TextStory;
-use f_office_editor::contract::EditorCommand;
-use f_office_editor::view::EditorView;
+use bluefox::TextStory;
+use bluefox_editor::contract::EditorCommand;
+use bluefox_editor::view::EditorView;
 use gpui::{Entity, EntityInputHandler as _, Modifiers, TestAppContext, VisualTestContext, px};
 
 use crate::support::{

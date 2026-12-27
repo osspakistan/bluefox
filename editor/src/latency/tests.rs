@@ -1,7 +1,7 @@
 //! The rules of the input ledger on frames that the tests make: when a canvas update shows an
 //! input, how each input ends, and what the report counts.
 
-use f_office_docx::transaction::VersionId;
+use bluefox_docx::transaction::VersionId;
 
 use super::{
     CanvasFrame, CanvasPage, Disposition, FrameIdentity, HANDLER_SOURCE, InputLedger, Publication,

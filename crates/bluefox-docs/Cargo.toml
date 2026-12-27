@@ -1,0 +1,36 @@
+[package]
+name = "bluefox-docs"
+description = "The Bluefox Docs session engine: layout viewport, text selection, search, highlights, and outline without drawing any UI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["extended-hyphenation"]
+# Embed extended European, Nordic, Cyrillic, Turkish, and Greek hyphenation patterns.
+extended-hyphenation = ["bluefox/extended-hyphenation"]
+# Enables the `bluefox-docs-data` binary that exports ICU4X CJK/SE-Asian word-break dictionaries.
+datagen = [
+    "icu_provider/export",
+    "icu_provider_blob/export",
+    "icu_segmenter/datagen",
+]
+
+[[bin]]
+name = "bluefox-docs-data"
+path = "src/bin/bluefox_docs_data/main.rs"
+required-features = ["datagen"]
+
+[dependencies]
+bluefox = { version = "0.15.0", path = "../bluefox", default-features = false }
+bluefox-paint = { version = "0.15.0", path = "../bluefox-paint" }
+icu_provider = { version = "2.4.0", default-features = false, features = ["deserialize_postcard_1"] }
+icu_provider_blob = { version = "2.4.0", default-features = false, features = ["alloc"] }
+icu_segmenter = { version = "2.4.0", default-features = false, features = ["compiled_data", "serde"] }

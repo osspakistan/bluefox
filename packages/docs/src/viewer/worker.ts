@@ -1,11 +1,11 @@
 // The viewer's Web Worker: it loads the WebAssembly module whose URL the element sends (or
-// `@f-office/core` by default) and runs the element's messages on it with the host.
+// `@bluefox/core` by default) and runs the element's messages on it with the host.
 import { BROWSER_FETCH, Host } from "./host.js";
 import { CopyQueue } from "./print-copies.js";
 import type { Session } from "./session-calls.js";
 import type { FromWorker, ToWorker } from "./protocol.js";
 import type { ReadAt } from "./transfer.js";
-import type * as Core from "@f-office/core";
+import type * as Core from "@bluefox/core";
 
 /** Idle cooldown (ms) after scroll/zoom before background print-copy encoding resumes. */
 const PRINT_COPY_IDLE_MS = 800;
@@ -28,7 +28,7 @@ type GlueModule = {
   Session: SessionCtor;
 };
 
-/** The parts of `@f-office/core` used when `module` is `"@f-office/core"`. */
+/** The parts of `@bluefox/core` used when `module` is `"@bluefox/core"`. */
 type CoreModule = {
   init: (source?: string | Response) => Promise<void>;
   wasmMemoryBytes?: () => number;
@@ -104,14 +104,14 @@ const host = new Host(
   async (url, wasm) => {
     const wasmSource =
       wasm !== null ? await fetchWasmWithProgress(wasm, postMessageToHost) : undefined;
-    if (url === "@f-office/core") {
+    if (url === "@bluefox/core") {
       if (!wasmSource) {
         postMessageToHost({
           kind: "progress",
           progress: { stage: "engine", fraction: null, pagesReady: 0, complete: false },
         });
       }
-      const core = (await import("@f-office/core")) as unknown as CoreModule;
+      const core = (await import("@bluefox/core")) as unknown as CoreModule;
       await core.init(wasmSource);
       return {
         fontsNeeded: (docx, optionsJson) =>

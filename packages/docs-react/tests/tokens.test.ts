@@ -8,10 +8,10 @@ const testsDir = path.dirname(fileURLToPath(import.meta.url));
 const pkgDir = path.resolve(testsDir, "..");
 
 describe("UI font stack tokens", () => {
-  it("leads --font-sans with Arimo CF, keeps fallbacks and --f-office-font-sans override, and preserves monospace", () => {
+  it("leads --font-sans with Arimo CF, keeps fallbacks and --bluefox-font-sans override, and preserves monospace", () => {
     const tokens = readFileSync(path.join(pkgDir, "src", "tokens.css"), "utf8");
     expect(tokens).toMatch(
-      /--font-sans:\s*var\(\s*--f-office-font-sans,\s*"Arimo CF",\s*system-ui,\s*-apple-system,\s*"Segoe UI",\s*sans-serif\s*\);/,
+      /--font-sans:\s*var\(\s*--bluefox-font-sans,\s*"Arimo CF",\s*system-ui,\s*-apple-system,\s*"Segoe UI",\s*sans-serif\s*\);/,
     );
     expect(tokens).toContain("font-family: var(--font-sans);");
     expect(tokens).toContain(
@@ -30,7 +30,7 @@ describe("UI font stack tokens", () => {
     if (existsSync(builtCssPath)) {
       const builtCss = readFileSync(builtCssPath, "utf8");
       expect(builtCss).toContain(
-        '--font-sans:var(--f-office-font-sans,"Arimo CF", system-ui, -apple-system, "Segoe UI", sans-serif)',
+        '--font-sans:var(--bluefox-font-sans,"Arimo CF", system-ui, -apple-system, "Segoe UI", sans-serif)',
       );
       expect(builtCss).toContain(
         "font-family:ui-monospace,SFMono-Regular,Menlo,monospace",

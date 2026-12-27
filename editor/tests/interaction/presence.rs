@@ -6,14 +6,14 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use f_office_editor::chrome::EditorShell;
-use f_office_editor::contract::{DocHost, HostAction, HostCapabilities, SyncStatus};
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
-use f_office_editor::presence::{
+use bluefox_editor::chrome::EditorShell;
+use bluefox_editor::contract::{DocHost, HostAction, HostCapabilities, SyncStatus};
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::presence::{
     ActorKind, FLAG_HEIGHT, FLAG_RISE, LocalPresence, Presence, Role, SharedSelection,
 };
-use f_office_editor::view::EditorView;
+use bluefox_editor::view::EditorView;
 use gpui::{
     Bounds, Entity, Focusable as _, Modifiers, Pixels, ScrollDelta, ScrollEvent, TestAppContext,
     TouchPhase, VisualTestContext, point, px, size,

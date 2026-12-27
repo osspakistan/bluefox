@@ -1,19 +1,19 @@
 ---
 slug: "rust"
 title: "Rust Library"
-description: "Embed F-Office in Rust services to lay out Word documents, inspect warnings, and export PDF or raster page images."
+description: "Embed Bluefox in Rust services to lay out Word documents, inspect warnings, and export PDF or raster page images."
 section: "SDKs"
 order: 6
 ---
 
-`f-office` is the Rust library of F-Office. A Rust program uses it to lay out Word documents and write their pages as PDF or as page images, and it can edit documents too. Each result comes with a list of warnings, for example when the library used another font than the one that the document asks for. The library has no C dependencies and needs no other office program on the machine.
+`bluefox` is the Rust library of Bluefox. A Rust program uses it to lay out Word documents and write their pages as PDF or as page images, and it can edit documents too. Each result comes with a list of warnings, for example when the library used another font than the one that the document asks for. The library has no C dependencies and needs no other office program on the machine.
 
 This page shows how to add the crate, open a document, read its warnings and write a PDF. It then shows how to set limits for files from users that you do not trust, and how the library chooses between two font files of the same face.
 
 ## Install
 
 ```sh
-cargo add f-office
+cargo add bluefox
 ```
 
 ## Open, inspect warnings, and write PDF
@@ -21,7 +21,7 @@ cargo add f-office
 The library does not bundle font files—load your local or Compatifont font files into `FontDatabase` in priority order:
 
 ```rust
-use f_office::{Document, FontDatabase, Options, Warned};
+use bluefox::{Document, FontDatabase, Options, Warned};
 use std::error::Error;
 
 fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> {
@@ -56,7 +56,7 @@ fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> 
 When processing `.docx` uploads from external users, tighten `Options.limits` so oversized packages or deeply nested XML stop immediately with a clear error:
 
 ```rust
-use f_office::Options;
+use bluefox::Options;
 
 let mut options = Options::default();
 options.limits.max_total_size = 64 << 20; // 64 MiB uncompressed package cap

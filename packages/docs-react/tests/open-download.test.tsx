@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import { FOfficeDocsElement, type DocsDownload } from "@f-office/docs";
+import { BluefoxDocsElement, type DocsDownload } from "@bluefox/docs";
 import { DocsDialogs } from "../src/dialogs.js";
 import { DocsCanvas } from "../src/docs-canvas.js";
 import { DocsProvider, useDocs } from "../src/docs-provider.js";
@@ -31,7 +31,7 @@ function answer(status = 200) {
 
 /** The bytes of the download that the viewer's open number `call` got. */
 async function bytesOfOpen(
-  open: MockInstance<FOfficeDocsElement["open"]>,
+  open: MockInstance<BluefoxDocsElement["open"]>,
   call: number,
 ): Promise<number[]> {
   const download = open.mock.calls[call]?.[0] as DocsDownload;
@@ -67,9 +67,9 @@ function Host({ download }: { download: DocsDownload }) {
 
 /** A provider with the canvas, the dialogs and the host's buttons for `download`. */
 function hosted(download: DocsDownload) {
-  FOfficeDocsElement.createWorker = () => new SilentWorker();
+  BluefoxDocsElement.createWorker = () => new SilentWorker();
   const open = vi
-    .spyOn(FOfficeDocsElement.prototype, "open")
+    .spyOn(BluefoxDocsElement.prototype, "open")
     .mockResolvedValue(1);
   render(
     <DocsProvider keeper={null} readUrlParams={false}>
@@ -98,7 +98,7 @@ describe("a doc that comes as a download", () => {
     });
     expect(open.mock.calls[0]?.[0]).toHaveProperty("response");
     expect(open.mock.calls[0]?.[1]).toBe("report.docx");
-    expect(document.title).toBe("report.docx — F-Office Docs");
+    expect(document.title).toBe("report.docx — Bluefox Docs");
     expect(await keeper.load()).toBeNull();
     file.write(1, 2);
     file.write(3);
@@ -115,7 +115,7 @@ describe("a doc that comes as a download", () => {
   });
 
   it("shows the open's progress in the frame that first shows the doc's name", () => {
-    FOfficeDocsElement.createWorker = () => new SilentWorker();
+    BluefoxDocsElement.createWorker = () => new SilentWorker();
     const file = answer();
     render(
       <DocsProvider keeper={null} readUrlParams={false}>

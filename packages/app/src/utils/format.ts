@@ -20,7 +20,7 @@ export function revisionAuthor(entry: {
   }
   switch (entry.source) {
     case "cli":
-      return "foffice edit";
+      return "bluefox edit";
     case "disk":
       return "On disk";
     case "undo":

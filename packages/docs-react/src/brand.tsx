@@ -3,7 +3,7 @@ import logo from "./assets/logo-mark.svg";
 import mark from "./assets/mark.svg";
 import { cn } from "./ui/utils.js";
 
-/** The F-Office square mark icon, bundled cleanly inside `@f-office/docs-react`. */
+/** The Bluefox square mark icon, bundled cleanly inside `@bluefox/docs-react`. */
 export function DocsMark({
   className,
   alt = "",
@@ -22,21 +22,21 @@ export function DocsMark({
   );
 }
 
-/** The F-Office mark with the wordmark beside it, switching automatically with theme. */
+/** The Bluefox mark with the wordmark beside it, switching automatically with theme. */
 export function DocsWordmark({ className }: { className: string }) {
   return (
     <>
       <img
         src={logo}
-        alt="F-Office"
+        alt="Bluefox"
         draggable={false}
-        className={cn("f-office-light-only select-none", className)}
+        className={cn("bluefox-light-only select-none", className)}
       />
       <img
         src={logoDark}
-        alt="F-Office"
+        alt="Bluefox"
         draggable={false}
-        className={cn("f-office-dark-only select-none", className)}
+        className={cn("bluefox-dark-only select-none", className)}
       />
     </>
   );

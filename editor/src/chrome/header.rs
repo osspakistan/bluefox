@@ -1,9 +1,9 @@
-//! The header, as f-office.org's header draws it, in two rows: at the left the F-Office mark
+//! The header, as bluefox.invalid's header draws it, in two rows: at the left the Bluefox mark
 //! across both rows, the document's title in the top row and the menu bar under it; at the right
-//! the cloud bar of f-office.org: the sync indicator, Files, Share, the theme button, and Connect
+//! the cloud bar of bluefox.invalid: the sync indicator, Files, Share, the theme button, and Connect
 //! agent or the agents, always last.
 //!
-//! A page that draws its own header, such as f-office.org's `/docs`, turns the header off
+//! A page that draws its own header, such as bluefox.invalid's `/docs`, turns the header off
 //! ([`super::ChromeConfig::header`]) and draws it over the editor: the editor then keeps the
 //! header's area free and draws only the menu bar in it, in the same place, under the page's
 //! title and to the right of the page's mark.
@@ -36,17 +36,17 @@ use crate::contract::{EditorCommand, HostAction, SyncStatus, ThemeMode};
 use crate::i18n::{Arg, Catalog, MessageKey, t, t_fmt};
 use crate::theme::{ChromeTheme, size};
 
-/// The F-Office mark of f-office.org's header, the one file that its pages and this header draw.
+/// The Bluefox mark of bluefox.invalid's header, the one file that its pages and this header draw.
 const MARK_SVG: &str = include_str!("../../../packages/docs-react/src/assets/mark.svg");
 
 /// The size that the mark's file names: 512 units of its square.
 const MARK_FILE_SIZE: &str = r#"width="512" height="512""#;
 
-/// The space between the header's top and its title row (f-office.org's title is 28 pixels high
+/// The space between the header's top and its title row (bluefox.invalid's title is 28 pixels high
 /// in the middle of the 40-pixel row above its menu bar).
 const TITLE_TOP: f32 = 6.0;
 
-/// How far the menu bar's row reaches up into the title row, as f-office.org's menu bar does.
+/// How far the menu bar's row reaches up into the title row, as bluefox.invalid's menu bar does.
 const MENU_OVERLAP: f32 = 2.0;
 
 /// The space at each side of a title or menu text, inside its box (`px-1.5`): the boxes reach
@@ -91,7 +91,7 @@ fn compact_mark_image() -> Arc<Image> {
     COMPACT_MARK.clone()
 }
 
-/// The compact F-Office mark in a 28-pixel box for the unified desktop title bar.
+/// The compact Bluefox mark in a 28-pixel box for the unified desktop title bar.
 fn compact_mark() -> gpui::Div {
     div()
         .debug_selector(|| "mark".to_owned())
@@ -121,7 +121,7 @@ fn unified_title_width(title: &str, focused: bool) -> f32 {
     estimated.clamp(min_width, 260.0)
 }
 
-/// The mark in its 40-pixel box, as f-office.org's header draws it.
+/// The mark in its 40-pixel box, as bluefox.invalid's header draws it.
 fn mark() -> gpui::Div {
     div()
         .debug_selector(|| "mark".to_owned())
@@ -299,7 +299,7 @@ impl EditorShell {
             )
     }
 
-    /// A round 40-pixel button with an icon in the secondary text color, as f-office.org's
+    /// A round 40-pixel button with an icon in the secondary text color, as bluefox.invalid's
     /// header draws the Files and theme buttons.
     fn round_button(&self, id: &'static str, icon: Icon, cx: &App) -> Button {
         let palette = ChromeTheme::palette(cx);
@@ -348,7 +348,7 @@ impl EditorShell {
 
     /// The header's area: either the unified desktop title bar (with an optional slim menu bar
     /// row underneath on platforms without a native global menu bar), or the classic two-row
-    /// f-office.org header for web and embedded builds.
+    /// bluefox.invalid header for web and embedded builds.
     pub(super) fn render_header(
         &mut self,
         state: &ChromeState,
@@ -677,7 +677,7 @@ impl EditorShell {
         )
     }
 
-    /// Classic f-office.org two-row header (web and embedded builds).
+    /// Classic bluefox.invalid two-row header (web and embedded builds).
     fn render_classic_header(
         &mut self,
         state: &ChromeState,
@@ -828,7 +828,7 @@ impl EditorShell {
             .into_any_element()
     }
 
-    /// The right side of the header, in the order of f-office.org's cloud bar: the sync
+    /// The right side of the header, in the order of bluefox.invalid's cloud bar: the sync
     /// indicator, Files, the other people's avatars, Share, the theme button, and Connect agent
     /// or the agents, always last.
     fn render_cloud_bar(
@@ -1127,7 +1127,7 @@ impl EditorShell {
         badge.into_any_element()
     }
 
-    /// The theme button of f-office.org's header: a round button with the sun while the window
+    /// The theme button of bluefox.invalid's header: a round button with the sun while the window
     /// is light and the moon while it is dark, whose menu offers System, Light and Dark, each
     /// with its icon, and marks the choice at its right end.
     fn render_theme_button(&self, current: ThemeMode, cx: &mut Context<Self>) -> impl IntoElement {

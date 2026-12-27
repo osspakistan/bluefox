@@ -1,5 +1,5 @@
 /**
- * `@f-office/docs-editor`: the F-Office document editor in a web page. {@link createDocsEditor}
+ * `@bluefox/docs-editor`: the Bluefox document editor in a web page. {@link createDocsEditor}
  * starts it in an element with the open fonts that stand in for Word's fonts, and gives a handle
  * that saves, replaces and changes the document; {@link canRunDocsEditor} says whether the
  * browser runs it.

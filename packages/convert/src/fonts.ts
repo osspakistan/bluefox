@@ -8,7 +8,7 @@ import {
   resolveCompatifontFileUrl,
   sha256Hex,
   type CompatifontFamily,
-} from "@f-office/core/compatifont";
+} from "@bluefox/core/compatifont";
 import { detectDeviceProfile } from "./device.js";
 import type { CachedFontFace, FontCache, FontCacheOptions } from "./types.js";
 
@@ -16,7 +16,7 @@ import type { CachedFontFace, FontCache, FontCacheOptions } from "./types.js";
 export const DEFAULT_FONT_BASE_URL = DEFAULT_COMPATIFONT_CDN;
 
 /** Default versioned Cache Storage bucket name for cached Compatifont faces. */
-export const DEFAULT_FONT_CACHE_NAME = "f-office-compatifont-v1";
+export const DEFAULT_FONT_CACHE_NAME = "bluefox-compatifont-v1";
 
 /**
  * Most common Office document font families to preload after first user interaction so
@@ -34,7 +34,7 @@ export const COMMON_PRELOAD_FAMILIES = [
  * Creates a persistent browser font cache backed by Cache Storage (with an in-memory layer
  * for synchronous repeat lookups and graceful fallback when Cache Storage is unavailable).
  *
- * Pass a same-origin `baseUrl` (for example `"/fonts"` or `"https://f-office.org/fonts"`)
+ * Pass a same-origin `baseUrl` (for example `"/fonts"` or `"https://bluefox.invalid/fonts"`)
  * to keep `connect-src 'self'` strict in CSP and support offline caching.
  */
 export function createFontCache(options: FontCacheOptions = {}): FontCache {

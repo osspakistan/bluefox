@@ -219,8 +219,8 @@ pub struct ReleaseSection {
 }
 
 /// Linux duplicate/shadowed install notice surfaced in the About & Updates dialog when a
-/// user-local binary (such as `~/.local/bin/f-office-desktop`) shadows the channel's system
-/// package-manager binary (such as `/usr/libexec/f-office-desktop`).
+/// user-local binary (such as `~/.local/bin/bluefox-desktop`) shadows the channel's system
+/// package-manager binary (such as `/usr/libexec/bluefox-desktop`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShadowedInstallNotice {
     pub running_executable: SharedString,
@@ -309,7 +309,7 @@ fn status_headline(status: &UpdateStatus) -> SharedString {
     match status {
         UpdateStatus::Idle => "Updates enabled".into(),
         UpdateStatus::Checking => "Checking for updates…".into(),
-        UpdateStatus::UpToDate => "F-Office is up to date.".into(),
+        UpdateStatus::UpToDate => "Bluefox is up to date.".into(),
         UpdateStatus::Available { version, .. } => {
             format!("Version {version} is available.").into()
         }
@@ -1219,7 +1219,7 @@ mod tests {
                 focus: cx.focus_handle(),
                 config,
                 snapshot: AboutUpdatesSnapshot {
-                    app_name: "F-Office".into(),
+                    app_name: "Bluefox".into(),
                     current_version: "0.13.0".into(),
                     is_preview: false,
                     mode: UpdateMode::Automatic,
@@ -1418,7 +1418,7 @@ mod tests {
         // 5. Transition to ReadyToRestart -> shows Restart to update button + quiet header pill.
         target.update(vcx, |t, cx| {
             t.snapshot.is_preview = true;
-            t.snapshot.app_name = "F-Office Preview".into();
+            t.snapshot.app_name = "Bluefox Preview".into();
             t.snapshot.status = UpdateStatus::ReadyToRestart {
                 version: "0.13.1-preview.4".into(),
                 notes: "- Fix".into(),
@@ -1576,13 +1576,13 @@ mod tests {
                 let target = cx.new(|cx| {
                     let mut t = AboutTestTarget::new(true, cx);
                     t.snapshot.shadowed_install = Some(ShadowedInstallNotice {
-                        running_executable: "/home/alice/.local/bin/f-office-desktop".into(),
-                        system_executable: "/usr/libexec/f-office-desktop".into(),
+                        running_executable: "/home/alice/.local/bin/bluefox-desktop".into(),
+                        system_executable: "/usr/libexec/bluefox-desktop".into(),
                     });
                     t.snapshot.status = UpdateStatus::ManagedByPackageManager {
                         manager: "apt".into(),
                         upgrade_command:
-                            "sudo apt update && sudo apt install --only-upgrade f-office".into(),
+                            "sudo apt update && sudo apt install --only-upgrade bluefox".into(),
                         latest_version: Some("0.13.3".into()),
                     };
                     t
@@ -1641,7 +1641,7 @@ mod tests {
         // Long error headline must wrap cleanly without pushing Check for updates or footer off-card.
         target.update(&mut vcx, |t, cx| {
             t.snapshot.status = UpdateStatus::Error {
-                message: "Could not verify signed update manifest from https://f-office.org/downloads/releases.json: connection timed out after 30 seconds while resolving host".into(),
+                message: "Could not verify signed update manifest from https://bluefox.invalid/downloads/releases.json: connection timed out after 30 seconds while resolving host".into(),
             };
             cx.notify();
         });

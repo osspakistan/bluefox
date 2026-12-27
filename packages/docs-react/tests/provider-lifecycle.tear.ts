@@ -4,7 +4,7 @@
  * replacements, renames, mid-download target switches, closes, exports, review markup mode
  * switches, and initial `keeper.load()` / `?file=` boot races.
  *
- * Drives the real React provider in HappyDOM against a controllable fake `<f-office-docs>`,
+ * Drives the real React provider in HappyDOM against a controllable fake `<bluefox-docs>`,
  * controllable `Keeper` storage, and controllable `DocsDownload` streams. Up to three overlapping
  * actions run per step alongside delay/failure injection.
  *
@@ -38,10 +38,10 @@ import {
 } from "@anomaly/tear/mbt";
 import type {
   DocsDownload,
-  FOfficeDocsElement,
+  BluefoxDocsElement,
   FontSource,
   MarkupMode,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import { act, createElement, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
@@ -127,7 +127,7 @@ type OpenCallRecord = {
 };
 
 /**
- * Controllable fake `<f-office-docs>` element attached to `<DocsProvider>` via `attachElement`.
+ * Controllable fake `<bluefox-docs>` element attached to `<DocsProvider>` via `attachElement`.
  * Models real `WorkerChannel` superseding semantics (`open`/`close` reject in-flight
  * `setMarkupMode`), reads `DocsDownload` copies via `response.arrayBuffer()`, and tracks every
  * open/close/export call.
@@ -998,7 +998,7 @@ function Harness({
 
   // Attach fake element once on mount.
   useEffect(() => {
-    return attachElement(fakeEl as unknown as FOfficeDocsElement);
+    return attachElement(fakeEl as unknown as BluefoxDocsElement);
   }, [attachElement, fakeEl]);
 
   // Publish latest snapshot and check (b) no double-open on download completion after every commit.

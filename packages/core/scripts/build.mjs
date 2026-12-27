@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds @f-office/core: the f-office-wasm module with the profile wasm-release, its glue from
+// Builds @bluefox/core: the bluefox-wasm module with the profile wasm-release, its glue from
 // wasm-bindgen 0.2.130, the module optimized by wasm-opt of Binaryen version_133, then the
 // TypeScript wrapper. It fails when a tool is missing or of another version, when the cargo
 // build or a tool fails, and when the module that it made is not optimized: it never falls back
@@ -48,7 +48,7 @@ const WASM_OPT_FLAGS = [
   "--strip-debug",
   "--strip-producers",
 ];
-const NAME = "f_office_wasm";
+const NAME = "bluefox_wasm";
 
 /** A failure of the build, which stops it after its staging folder is removed. */
 class BuildError extends Error {}
@@ -81,14 +81,14 @@ function versionOf(tool) {
 
 /**
  * The machine's WebAssembly tools folder, which holds one copy of each pinned tool for every
- * checkout of the machine: f-office/wasm-tools in the user's cache folder, the folder that
+ * checkout of the machine: bluefox/wasm-tools in the user's cache folder, the folder that
  * XDG_CACHE_HOME names when it is absolute, else .cache in the home folder.
  */
 function wasmToolsDir() {
   const cacheHome = process.env.XDG_CACHE_HOME;
   const cache =
     cacheHome && path.isAbsolute(cacheHome) ? cacheHome : path.join(homedir(), ".cache");
-  return path.join(cache, "f-office", "wasm-tools");
+  return path.join(cache, "bluefox", "wasm-tools");
 }
 
 /** The first of `candidates` whose version `accepts`; the build fails without one. */
@@ -150,10 +150,10 @@ function main() {
       delete env[variable];
     }
   }
-  console.log(`Building f-office-wasm (profile=${PROFILE})...`);
+  console.log(`Building bluefox-wasm (profile=${PROFILE})...`);
   run(
     "cargo",
-    ["build", "--profile", PROFILE, "--target", "wasm32-unknown-unknown", "-p", "f-office-wasm"],
+    ["build", "--profile", PROFILE, "--target", "wasm32-unknown-unknown", "-p", "bluefox-wasm"],
     { env },
   );
   const builtWasm = path.join(targetDir, "wasm32-unknown-unknown", PROFILE, `${NAME}.wasm`);
@@ -189,7 +189,7 @@ function main() {
       ...sourceOf(),
       preview: false,
       optimized: true,
-      package: "f-office-wasm",
+      package: "bluefox-wasm",
       profile: PROFILE,
       rustflags: RUSTFLAGS,
       wasm_bindgen: WASM_BINDGEN_VERSION,
@@ -222,10 +222,10 @@ function main() {
   console.log("Compiling TypeScript wrapper...");
   run("npx", ["tsc", "-p", path.join(pkgDir, "tsconfig.json")], { cwd: pkgDir });
 
-  // The instructions and the tool list of `foffice mcp`, whose base tools `callTool` runs.
+  // The instructions and the tool list of `bluefox mcp`, whose base tools `callTool` runs.
   copyFileSync(
-    path.join(repoDir, "docs", "surface", "foffice-mcp.json"),
-    path.join(pkgDir, "dist", "foffice-mcp.json"),
+    path.join(repoDir, "docs", "surface", "bluefox-mcp.json"),
+    path.join(pkgDir, "dist", "bluefox-mcp.json"),
   );
 
   for (const name of ["LICENSE", "NOTICE"]) {

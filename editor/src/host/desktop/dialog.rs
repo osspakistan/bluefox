@@ -202,7 +202,7 @@ mod tests {
         assert_eq!(starting_directory(None), None);
         assert_eq!(starting_directory(Some(Path::new("untitled.docx"))), None);
         assert_eq!(
-            starting_directory(Some(Path::new("/nonexistent-f-office-dir-xyz/report.docx"))),
+            starting_directory(Some(Path::new("/nonexistent-bluefox-dir-xyz/report.docx"))),
             None
         );
 

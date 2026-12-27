@@ -1,15 +1,15 @@
 //! Local Compare Documents (Redline) workflow for the desktop app.
 //!
 //! Compares the currently open document against a revised `.docx` chosen from disk using the
-//! single-engine [`f_office::redline`] planner off the UI thread, producing a standard OOXML
+//! single-engine [`bluefox::redline`] planner off the UI thread, producing a standard OOXML
 //! tracked-changes `.docx` ready for review, Accept/Reject, and Save in a new desktop window.
 
 use std::borrow::Cow;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use f_office::edit::{EditLimits, TrackChanges};
-use f_office_opc::Package;
+use bluefox::edit::{EditLimits, TrackChanges};
+use bluefox_opc::Package;
 use gpui::SharedString;
 
 use crate::chrome::CustomItem;
@@ -52,7 +52,7 @@ pub fn default_compare_author() -> String {
             }
         }
     }
-    "F-Office".to_owned()
+    "Bluefox".to_owned()
 }
 
 /// Formats `unix_secs` (seconds since 1970-01-01T00:00:00Z) as an ISO-8601 UTC timestamp
@@ -104,8 +104,8 @@ pub fn redline_window_title(original_title: &str, revised_path: &Path) -> String
 }
 
 fn normalize_word_bytes(bytes: &[u8]) -> Result<Cow<'_, [u8]>, String> {
-    if f_office::is_ole_compound_file(bytes) {
-        let converted = f_office::doc_to_docx(bytes)
+    if bluefox::is_ole_compound_file(bytes) {
+        let converted = bluefox::doc_to_docx(bytes)
             .map_err(|err| format!("redline comparison failed: {err}"))?;
         Ok(Cow::Owned(converted))
     } else {
@@ -130,20 +130,20 @@ pub fn compare_docx_bytes(
     let revised = normalize_word_bytes(revised_docx)?;
     let clean_author = author.trim();
     let mut track = TrackChanges::new(if clean_author.is_empty() {
-        "F-Office".to_owned()
+        "Bluefox".to_owned()
     } else {
         clean_author.to_owned()
     });
     track.date = date;
     track.enable_in_settings = true;
     let limits = EditLimits::default();
-    let warned = f_office::redline(&original, &revised, &track, limits)
+    let warned = bluefox::redline(&original, &revised, &track, limits)
         .map_err(|err| format!("redline comparison failed: {err}"))?;
     let docx = warned.value.docx;
 
     let revision_count = Package::open(&docx, &limits.package)
         .ok()
-        .and_then(|pkg| f_office_docx::redline::acceptances(&pkg, &limits).ok())
+        .and_then(|pkg| bluefox_docx::redline::acceptances(&pkg, &limits).ok())
         .map_or(0, |ops| ops.len());
     let has_differences = revision_count > 0 || docx.as_slice() != original.as_ref();
 
@@ -163,7 +163,7 @@ mod tests {
     use crate::export::DocxExportJob;
 
     fn sample_docx(paragraphs: &[&str]) -> Vec<u8> {
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let doc = DocSession::new(
             fonts,
             0,
@@ -227,7 +227,7 @@ mod tests {
         );
 
         // Resulting redline opens cleanly in DocSession for interactive review / Accept / Reject.
-        let fonts = f_office_fonts::FontDb::new();
+        let fonts = bluefox_fonts::FontDb::new();
         let opened =
             DocSession::open_docx_bytes(fonts, 0, &out.docx, Some(0)).expect("redline opens");
         let text = String::from_utf8(opened.write_text().expect("plain text")).expect("utf8");

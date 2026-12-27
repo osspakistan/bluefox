@@ -9,6 +9,9 @@ use std::{
 use anyhow::{Context as _, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::{Arg, MessageKey as M};
+use crate::language::{say, say_with};
+
 const RECENT_LIMIT: usize = 10;
 const DOWNLOAD_LIMIT: usize = 200 * 1024 * 1024;
 
@@ -61,12 +64,14 @@ impl Recent {
     }
 
     pub(crate) fn age(&self) -> String {
+        let count =
+            |key, count: u64| say_with(key, &[("count", Arg::Uint(count as usize))]).to_string();
         match now().saturating_sub(self.opened) {
-            0..60 => "Just now".to_owned(),
-            s @ 60..3_600 => format!("{} min ago", s / 60),
-            s @ 3_600..86_400 => format!("{} h ago", s / 3_600),
-            86_400..172_800 => "Yesterday".to_owned(),
-            s => format!("{} days ago", s / 86_400),
+            0..60 => say(M::ReaderJustNow).to_string(),
+            s @ 60..3_600 => count(M::ReaderMinutesAgo, s / 60),
+            s @ 3_600..86_400 => count(M::ReaderHoursAgo, s / 3_600),
+            86_400..172_800 => say(M::ReaderYesterday).to_string(),
+            s => count(M::ReaderDaysAgo, s / 86_400),
         }
     }
 }

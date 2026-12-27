@@ -1,8 +1,8 @@
 //! External file-change detection for local AI-agent and tool collaboration.
 //!
 //! Tracks the on-disk fingerprint (file length, modification time, and 64-bit FNV-1a content hash)
-//! of the open `.docx` file so edits or redlines written externally (for example by `foffice edit`,
-//! `foffice redline`, or an MCP coding agent) are detected reliably — even within a filesystem's
+//! of the open `.docx` file so edits or redlines written externally (for example by `bluefox edit`,
+//! `bluefox redline`, or an MCP coding agent) are detected reliably — even within a filesystem's
 //! 1-second mtime granularity — while never mistaking the editor's own atomic saves for external
 //! changes.
 
@@ -197,10 +197,8 @@ mod tests {
 
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "f-office-watch-{label}-{}-{id}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("bluefox-watch-{label}-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("create temp dir");
         dir

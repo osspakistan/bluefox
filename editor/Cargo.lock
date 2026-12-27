@@ -783,6 +783,280 @@ dependencies = [
 ]
 
 [[package]]
+name = "bluefox"
+version = "0.15.0"
+dependencies = [
+ "bluefox-doc",
+ "bluefox-docx",
+ "bluefox-fonts",
+ "bluefox-jpeg",
+ "bluefox-opc",
+ "bluefox-paint",
+ "bluefox-pdf",
+ "bluefox-raster",
+ "bluefox-svg",
+ "bluefox-units",
+ "bluefox-warnings",
+ "bluefox-xml",
+ "flate2",
+ "icu_casemap",
+ "image",
+]
+
+[[package]]
+name = "bluefox-doc"
+version = "0.15.0"
+dependencies = [
+ "bluefox-xml",
+ "flate2",
+ "zip",
+]
+
+[[package]]
+name = "bluefox-docs"
+version = "0.15.0"
+dependencies = [
+ "bluefox",
+ "bluefox-paint",
+ "icu_provider",
+ "icu_provider_blob",
+ "icu_segmenter",
+]
+
+[[package]]
+name = "bluefox-docs-collab"
+version = "0.15.0"
+dependencies = [
+ "bluefox",
+ "bluefox-docs",
+ "loro",
+]
+
+[[package]]
+name = "bluefox-docx"
+version = "0.15.0"
+dependencies = [
+ "base64",
+ "bluefox-drawingml",
+ "bluefox-effects",
+ "bluefox-emf",
+ "bluefox-fonts",
+ "bluefox-hyphenate",
+ "bluefox-opc",
+ "bluefox-paint",
+ "bluefox-schema",
+ "bluefox-svg",
+ "bluefox-units",
+ "bluefox-vml",
+ "bluefox-warnings",
+ "bluefox-xml",
+ "compatifont",
+ "serde",
+ "serde_json",
+ "toml 1.2.3+spec-1.1.0",
+ "unicode-bidi",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "bluefox-drawingml"
+version = "0.15.0"
+dependencies = [
+ "bluefox-paint",
+ "bluefox-units",
+ "bluefox-warnings",
+ "bluefox-xml",
+]
+
+[[package]]
+name = "bluefox-editor"
+version = "0.15.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "bluefox",
+ "bluefox-docs",
+ "bluefox-docs-collab",
+ "bluefox-docx",
+ "bluefox-fonts",
+ "bluefox-kitchen-sink",
+ "bluefox-opc",
+ "bluefox-paint",
+ "bluefox-raster",
+ "bluefox-units",
+ "console_error_panic_hook",
+ "cosmic-text",
+ "ed25519-dalek",
+ "futures",
+ "getrandom 0.3.4",
+ "gpui",
+ "gpui-base",
+ "gpui-component",
+ "gpui_platform",
+ "hex",
+ "image",
+ "image-compare",
+ "js-sys",
+ "nix",
+ "rfd",
+ "ring",
+ "rustls",
+ "rustls-native-certs",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "smallvec",
+ "stats_alloc",
+ "subtle",
+ "tiny-skia",
+ "ureq",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
+name = "bluefox-effects"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-emf"
+version = "0.15.0"
+dependencies = [
+ "bluefox-paint",
+ "bluefox-units",
+ "bluefox-warnings",
+]
+
+[[package]]
+name = "bluefox-fonts"
+version = "0.15.0"
+dependencies = [
+ "bluefox-truetype",
+ "compatifont",
+ "compatifont-fonts",
+ "harfrust 0.15.0",
+ "sha2 0.11.3",
+ "skrifa 0.49.0",
+]
+
+[[package]]
+name = "bluefox-hyphenate"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-jpeg"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-kitchen-sink"
+version = "0.15.0"
+dependencies = [
+ "bluefox-opc",
+]
+
+[[package]]
+name = "bluefox-opc"
+version = "0.15.0"
+dependencies = [
+ "bluefox-xml",
+ "flate2",
+ "zip",
+]
+
+[[package]]
+name = "bluefox-paint"
+version = "0.15.0"
+dependencies = [
+ "bluefox-effects",
+ "bluefox-fonts",
+ "bluefox-jpeg",
+ "bluefox-units",
+ "image",
+ "moxcms",
+ "tiff",
+ "zune-core",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "bluefox-pdf"
+version = "0.15.0"
+dependencies = [
+ "bluefox-fonts",
+ "bluefox-paint",
+ "bluefox-units",
+ "bluefox-warnings",
+ "flate2",
+ "image",
+ "pdf-writer",
+ "read-fonts 0.46.0",
+ "ryu",
+ "skrifa 0.49.0",
+ "subsetter",
+]
+
+[[package]]
+name = "bluefox-raster"
+version = "0.15.0"
+dependencies = [
+ "bluefox-fonts",
+ "bluefox-paint",
+ "bluefox-units",
+ "bluefox-warnings",
+ "image",
+ "sha2 0.11.3",
+ "vello_common",
+ "vello_cpu",
+]
+
+[[package]]
+name = "bluefox-schema"
+version = "0.15.0"
+dependencies = [
+ "bluefox-xml",
+]
+
+[[package]]
+name = "bluefox-svg"
+version = "0.15.0"
+dependencies = [
+ "bluefox-paint",
+ "bluefox-units",
+ "bluefox-warnings",
+ "flate2",
+ "usvg 0.50.0",
+]
+
+[[package]]
+name = "bluefox-truetype"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-units"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-vml"
+version = "0.15.0"
+dependencies = [
+ "bluefox-paint",
+ "bluefox-units",
+]
+
+[[package]]
+name = "bluefox-warnings"
+version = "0.15.0"
+
+[[package]]
+name = "bluefox-xml"
+version = "0.15.0"
+dependencies = [
+ "quick-xml 0.42.0",
+]
+
+[[package]]
 name = "borsh"
 version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2148,280 +2422,6 @@ dependencies = [
  "rayon-core",
  "smallvec",
  "zune-inflate",
-]
-
-[[package]]
-name = "f-office"
-version = "0.15.0"
-dependencies = [
- "f-office-doc",
- "f-office-docx",
- "f-office-fonts",
- "f-office-jpeg",
- "f-office-opc",
- "f-office-paint",
- "f-office-pdf",
- "f-office-raster",
- "f-office-svg",
- "f-office-units",
- "f-office-warnings",
- "f-office-xml",
- "flate2",
- "icu_casemap",
- "image",
-]
-
-[[package]]
-name = "f-office-doc"
-version = "0.15.0"
-dependencies = [
- "f-office-xml",
- "flate2",
- "zip",
-]
-
-[[package]]
-name = "f-office-docs"
-version = "0.15.0"
-dependencies = [
- "f-office",
- "f-office-paint",
- "icu_provider",
- "icu_provider_blob",
- "icu_segmenter",
-]
-
-[[package]]
-name = "f-office-docs-collab"
-version = "0.15.0"
-dependencies = [
- "f-office",
- "f-office-docs",
- "loro",
-]
-
-[[package]]
-name = "f-office-docx"
-version = "0.15.0"
-dependencies = [
- "base64",
- "compatifont",
- "f-office-drawingml",
- "f-office-effects",
- "f-office-emf",
- "f-office-fonts",
- "f-office-hyphenate",
- "f-office-opc",
- "f-office-paint",
- "f-office-schema",
- "f-office-svg",
- "f-office-units",
- "f-office-vml",
- "f-office-warnings",
- "f-office-xml",
- "serde",
- "serde_json",
- "toml 1.2.3+spec-1.1.0",
- "unicode-bidi",
- "unicode-normalization",
-]
-
-[[package]]
-name = "f-office-drawingml"
-version = "0.15.0"
-dependencies = [
- "f-office-paint",
- "f-office-units",
- "f-office-warnings",
- "f-office-xml",
-]
-
-[[package]]
-name = "f-office-editor"
-version = "0.15.0"
-dependencies = [
- "anyhow",
- "base64",
- "console_error_panic_hook",
- "cosmic-text",
- "ed25519-dalek",
- "f-office",
- "f-office-docs",
- "f-office-docs-collab",
- "f-office-docx",
- "f-office-fonts",
- "f-office-kitchen-sink",
- "f-office-opc",
- "f-office-paint",
- "f-office-raster",
- "f-office-units",
- "futures",
- "getrandom 0.3.4",
- "gpui",
- "gpui-base",
- "gpui-component",
- "gpui_platform",
- "hex",
- "image",
- "image-compare",
- "js-sys",
- "nix",
- "rfd",
- "ring",
- "rustls",
- "rustls-native-certs",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "smallvec",
- "stats_alloc",
- "subtle",
- "tiny-skia",
- "ureq",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
-]
-
-[[package]]
-name = "f-office-effects"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-emf"
-version = "0.15.0"
-dependencies = [
- "f-office-paint",
- "f-office-units",
- "f-office-warnings",
-]
-
-[[package]]
-name = "f-office-fonts"
-version = "0.15.0"
-dependencies = [
- "compatifont",
- "compatifont-fonts",
- "f-office-truetype",
- "harfrust 0.15.0",
- "sha2 0.11.3",
- "skrifa 0.49.0",
-]
-
-[[package]]
-name = "f-office-hyphenate"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-jpeg"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-kitchen-sink"
-version = "0.15.0"
-dependencies = [
- "f-office-opc",
-]
-
-[[package]]
-name = "f-office-opc"
-version = "0.15.0"
-dependencies = [
- "f-office-xml",
- "flate2",
- "zip",
-]
-
-[[package]]
-name = "f-office-paint"
-version = "0.15.0"
-dependencies = [
- "f-office-effects",
- "f-office-fonts",
- "f-office-jpeg",
- "f-office-units",
- "image",
- "moxcms",
- "tiff",
- "zune-core",
- "zune-jpeg",
-]
-
-[[package]]
-name = "f-office-pdf"
-version = "0.15.0"
-dependencies = [
- "f-office-fonts",
- "f-office-paint",
- "f-office-units",
- "f-office-warnings",
- "flate2",
- "image",
- "pdf-writer",
- "read-fonts 0.46.0",
- "ryu",
- "skrifa 0.49.0",
- "subsetter",
-]
-
-[[package]]
-name = "f-office-raster"
-version = "0.15.0"
-dependencies = [
- "f-office-fonts",
- "f-office-paint",
- "f-office-units",
- "f-office-warnings",
- "image",
- "sha2 0.11.3",
- "vello_common",
- "vello_cpu",
-]
-
-[[package]]
-name = "f-office-schema"
-version = "0.15.0"
-dependencies = [
- "f-office-xml",
-]
-
-[[package]]
-name = "f-office-svg"
-version = "0.15.0"
-dependencies = [
- "f-office-paint",
- "f-office-units",
- "f-office-warnings",
- "flate2",
- "usvg 0.50.0",
-]
-
-[[package]]
-name = "f-office-truetype"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-units"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-vml"
-version = "0.15.0"
-dependencies = [
- "f-office-paint",
- "f-office-units",
-]
-
-[[package]]
-name = "f-office-warnings"
-version = "0.15.0"
-
-[[package]]
-name = "f-office-xml"
-version = "0.15.0"
-dependencies = [
- "quick-xml 0.42.0",
 ]
 
 [[package]]

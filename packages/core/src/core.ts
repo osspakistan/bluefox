@@ -17,7 +17,7 @@ import wasmInit, {
   type ToolCall as RawToolCall,
   type ToolNeeds as RawToolNeeds,
   type ToolResult as RawToolResult,
-} from "./wasm/f_office_wasm.js";
+} from "./wasm/bluefox_wasm.js";
 
 export { Drawing, Session };
 import type {
@@ -136,7 +136,7 @@ export function initWithDefaultLoader(
       wasmMemory = output.memory;
       return;
     }
-    const wasmUrl = new URL("./wasm/f_office_wasm_bg.wasm", import.meta.url);
+    const wasmUrl = new URL("./wasm/bluefox_wasm_bg.wasm", import.meta.url);
     const output = await loadDefault(wasmUrl);
     wasmMemory = output.memory;
   })();
@@ -516,7 +516,7 @@ export class Renderer implements Disposable {
   }
 
   /**
-   * Runs a call of the base tool `name` of `foffice` (as `foffice-mcp.json` lists them) with
+   * Runs a call of the base tool `name` of `bluefox` (as `bluefox-mcp.json` lists them) with
    * `args` on `files`, laid out with the fonts and hyphenation patterns of this renderer, and
    * sends the HTTP requests that the call needs with `options.fetch`. A call that fails gives a
    * result whose `failed` is set; this rejects only when no tool has the name, `args` are not its
@@ -540,7 +540,7 @@ export class Renderer implements Disposable {
   }
 
   /**
-   * What a call of the base tool `name` of `foffice` with `args` on `files` needs of the host,
+   * What a call of the base tool `name` of `bluefox` with `args` on `files` needs of the host,
    * as `toolNeeds()` gives it, with the fonts that its layout looks for and that this renderer
    * lacks: those of the Word files of `files` and of the file that the call makes, such as the
    * file of `edit`. The host gives the files of `reads`, adds a face of each font that it can get
@@ -739,7 +739,7 @@ export function redline(
 }
 
 /**
- * What a call of the base tool `name` of `foffice` with `args` needs of its host: how it stands to
+ * What a call of the base tool `name` of `bluefox` with `args` needs of its host: how it stands to
  * the layout of the pages, which needs fonts, whether it sends HTTP requests, the files that it
  * reads and the folders that it may write into. Its fonts are none: `Renderer.toolNeeds()` gives
  * them.
@@ -777,7 +777,7 @@ function layoutNeed(name: string): ToolLayoutNeed {
 }
 
 /**
- * Runs a call of the base tool `name` of `foffice` with `args` on `files`, without fonts, as a
+ * Runs a call of the base tool `name` of `bluefox` with `args` on `files`, without fonts, as a
  * server does, and sends the HTTP requests that the call needs with `options.fetch`: a call whose
  * layout need is `required` fails with the error kind `no-fonts`, and `Renderer.callTool()` runs
  * it instead; a call whose need is `optional` gives no page numbers.

@@ -44,7 +44,7 @@ fn body_text(bytes: &[u8]) -> String {
 /// A path for one test's file in the system's temporary folder; the test removes the file.
 fn temp_path(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "f-office-editor-export-{}-{name}.docx",
+        "bluefox-editor-export-{}-{name}.docx",
         std::process::id()
     ))
 }
@@ -321,7 +321,7 @@ fn a_failed_save_keeps_the_document_unsaved() {
     // A folder that does not exist: the file cannot be stored.
     let missing = std::env::temp_dir()
         .join(format!(
-            "f-office-editor-export-{}-missing",
+            "bluefox-editor-export-{}-missing",
             std::process::id()
         ))
         .join("file.docx");

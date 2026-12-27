@@ -92,8 +92,8 @@ describe("doc-route helpers", () => {
   it("maps single-folder and multi-folder workspaces to clean GitHub/Jupyter URLs", () => {
     const folderA: FolderState = {
       folder_id: "f111111111111111",
-      name: "foffice-demo",
-      path_label: "/tmp/foffice-demo",
+      name: "bluefox-demo",
+      path_label: "/tmp/bluefox-demo",
       status: "ready",
       truncated: false,
       files: {
@@ -130,7 +130,7 @@ describe("doc-route helpers", () => {
     expect(resolveDocRoute({ kind: "path", path: "q4/quarterly-report.docx" }, singleState)).toBe(
       "e10877f7c641263c",
     );
-    expect(resolveDocRoute({ kind: "path", path: "foffice-demo/q4/quarterly-report.docx" }, singleState)).toBe(
+    expect(resolveDocRoute({ kind: "path", path: "bluefox-demo/q4/quarterly-report.docx" }, singleState)).toBe(
       "e10877f7c641263c",
     );
 
@@ -153,7 +153,7 @@ describe("doc-route helpers", () => {
     };
     const multiState = makeState({ [folderA.folder_id]: folderA, [folderB.folder_id]: folderB });
     expect(docHref({ pathname: "/", search: "", hash: "" }, "e10877f7c641263c", multiState)).toBe(
-      "/d/foffice-demo/q4/quarterly-report.docx",
+      "/d/bluefox-demo/q4/quarterly-report.docx",
     );
     expect(docHref({ pathname: "/", search: "", hash: "" }, "aaaa1111bbbb2222", multiState)).toBe(
       "/d/contracts/nda.docx",

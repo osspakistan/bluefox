@@ -4,8 +4,8 @@
 //! in the room client of the room's shared document ([`SessionHost`]), and the other copies'
 //! updates reach the source as transactions that the engine lays out the same way.
 //!
-//! F-Office owns 100% of document editing (`f-office-docs::editor` on the document's source),
-//! layout (`f-office-docx`), and page pixels (`f-office-raster`). The session draws no page: the
+//! Bluefox owns 100% of document editing (`bluefox-docs::editor` on the document's source),
+//! layout (`bluefox-docx`), and page pixels (`bluefox-raster`). The session draws no page: the
 //! viewport ([`crate::viewport::Viewport`]) takes the pages and the text that each layout
 //! changed, and draws the pages that the viewer core asks for.
 
@@ -16,21 +16,21 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, anyhow};
-use f_office::transaction::{
+use bluefox::transaction::{
     Affinity, BlockChange, ChangeSet, Commit, EditPosition, EditRange, Fragment, NodeKey, VersionId,
 };
-use f_office::{Address, Document, MarkupMode, OutlineEntry, Page, TextBlock, TextBlockKind};
-use f_office_docs::editor::{LayoutHost, Selection};
-use f_office_docs_collab::{CollabDoc, CollabError};
-use f_office_docx::blank::{BlankDocument, PageSize};
-use f_office_docx::{
+use bluefox::{Address, Document, MarkupMode, OutlineEntry, Page, TextBlock, TextBlockKind};
+use bluefox_docs::editor::{LayoutHost, Selection};
+use bluefox_docs_collab::{CollabDoc, CollabError};
+use bluefox_docx::blank::{BlankDocument, PageSize};
+use bluefox_docx::{
     ArtPictures, DirtyPage, EditableLayoutEngine, IncrementalEditUpdate, Options, ReflowReason,
     ShownMap, StoryKey, StoryParagraph, TextLine, TextStory,
 };
-use f_office_fonts::FontDb;
-use f_office_opc::{Limits, write_new_package};
-use f_office_raster::Pixmap;
-use f_office_units::Length;
+use bluefox_fonts::FontDb;
+use bluefox_opc::{Limits, write_new_package};
+use bluefox_raster::Pixmap;
+use bluefox_units::Length;
 use gpui::RenderImage;
 use image::{Frame, RgbaImage};
 use smallvec::smallvec;
@@ -275,10 +275,10 @@ impl DocSession {
     /// Default multi-paragraph sample content covering Latin and Japanese text.
     pub fn sample_paragraphs() -> Vec<String> {
         vec![
-            "F-Office GPUI Phase 0 Feasibility Spike".to_owned(),
-            "This page is laid out by f-office-docx and rasterized by f-office-raster into a GPUI RenderImage GPU texture.".to_owned(),
+            "Bluefox GPUI Phase 0 Feasibility Spike".to_owned(),
+            "This page is laid out by bluefox-docx and rasterized by bluefox-raster into a GPUI RenderImage GPU texture.".to_owned(),
             "Click or drag across any line to test TextMap hit-testing, blinking caret, and EntityInputHandler typing.".to_owned(),
-            "日本語入力テスト: F-Office GPUI エディタ".to_owned(),
+            "日本語入力テスト: Bluefox GPUI エディタ".to_owned(),
         ]
     }
 
@@ -351,7 +351,7 @@ impl DocSession {
         let art = ArtPictures::default();
         let engine =
             EditableLayoutEngine::open_bytes(bytes, options, (&fonts, &art), first_shown_page)
-                .map_err(|err| anyhow!("f-office-docx initial layout failed: {err}"))?;
+                .map_err(|err| anyhow!("bluefox-docx initial layout failed: {err}"))?;
         let layout = LayoutHost::new(engine, fonts, art);
         let host = match room {
             None => SessionHost::Solo(Box::new(layout)),
@@ -515,8 +515,8 @@ impl DocSession {
         self.session.host().engine().fonts()
     }
 
-    /// The headings of the outline, as `f_office::Document::outline` gives them, in the shape
-    /// that `f_office_docs::Viewer::new` and `Viewer::sync_pages` take. While paragraphs wait for
+    /// The headings of the outline, as `bluefox::Document::outline` gives them, in the shape
+    /// that `bluefox_docs::Viewer::new` and `Viewer::sync_pages` take. While paragraphs wait for
     /// their layout ([`Self::pending_tail_page`]), it gives the pages of the headings before the
     /// edits that made them wait.
     pub fn outline(&self) -> Vec<OutlineEntry> {
@@ -614,7 +614,7 @@ impl DocSession {
 
     /// The position of the document's source that `place` of the pages' text shows; none for a
     /// place of a story other than the body, or of a paragraph that the source does not hold,
-    /// such as one that F-Office made itself.
+    /// such as one that Bluefox made itself.
     #[must_use]
     pub fn edit_position_of(&self, place: TextPlace) -> Option<EditPosition> {
         if place.story != TextStory::Body {
@@ -757,7 +757,7 @@ impl DocSession {
     }
 
     /// The **shared position** of `position` in the live room's shared document
-    /// ([`f_office_docs_collab::CollabHost::encode_position`]): the bytes that name the
+    /// ([`bluefox_docs_collab::CollabHost::encode_position`]): the bytes that name the
     /// character beside the place in every copy, the one before it for a place on the side
     /// before it and else the one after it, so that text that others type at the place goes on
     /// the place's other side, as it does in the document's own session. None when the document
@@ -772,7 +772,7 @@ impl DocSession {
     }
 
     /// The position of the document's source that the shared position `shared` names now
-    /// ([`f_office_docs_collab::CollabHost::resolve_position`]), the place of its character
+    /// ([`bluefox_docs_collab::CollabHost::resolve_position`]), the place of its character
     /// when that is deleted. None when the document is in no room or no longer follows the
     /// room's shared document, when `shared` is no shared position, and when the document's copy
     /// does not hold its character, as before the update that wrote it came.
@@ -812,7 +812,7 @@ impl DocSession {
     }
 
     /// Makes the source hold the updates of the live room that waited for the end of a
-    /// composition, once the input method composes no more ([`f_office_docs_collab::CollabHost::release_held`]).
+    /// composition, once the input method composes no more ([`bluefox_docs_collab::CollabHost::release_held`]).
     fn release_room_updates(&mut self) {
         let Some(room) = self.session.host_mut().room_mut() else {
             return;
@@ -1308,7 +1308,7 @@ impl DocSession {
         }
     }
 
-    /// Page sizes `(width_pt, height_pt)` matching `f_office_docs::Viewer::new` / `sync_pages`.
+    /// Page sizes `(width_pt, height_pt)` matching `bluefox_docs::Viewer::new` / `sync_pages`.
     pub fn page_sizes(&self) -> Vec<(f64, f64)> {
         self.session
             .host()
@@ -1406,7 +1406,7 @@ fn blocks_of_both(earlier: Range<usize>, later: &Range<usize>) -> Range<usize> {
     earlier.start.min(later.start)..earlier.end.max(later.end)
 }
 
-/// The outline of the body whose text blocks are `blocks`, as `f_office::Document::outline`
+/// The outline of the body whose text blocks are `blocks`, as `bluefox::Document::outline`
 /// gives it, with the pages of the headings' first lines in the layout of `engine`, whose body
 /// text is `body_text`.
 fn build_outline(
@@ -1445,7 +1445,7 @@ fn place_in(paragraph: usize, map: &ShownMap, position: EditPosition) -> Option<
     })
 }
 
-/// Converts an RGBA8 `f_office_raster::Pixmap` into a BGRA8 GPUI `RenderImage`.
+/// Converts an RGBA8 `bluefox_raster::Pixmap` into a BGRA8 GPUI `RenderImage`.
 pub fn pixmap_to_render_image(pixmap: &Pixmap) -> Result<Arc<RenderImage>> {
     let mut bgra = pixmap.data().to_vec();
     for pixel in bgra.as_chunks_mut::<4>().0 {
@@ -1502,17 +1502,17 @@ pub fn build_sample_docx(paragraphs: &[String]) -> Result<Vec<u8>> {
 }
 
 /// The bundled open-source sans-serif family (`Arimo CF`) compiled into native builds through
-/// `f-office-fonts`, used for headless UI rendering and cross-platform tests without relying on
+/// `bluefox-fonts`, used for headless UI rendering and cross-platform tests without relying on
 /// OS-specific font paths such as `/usr/share/fonts`.
 #[cfg(not(target_family = "wasm"))]
 pub const BUNDLED_UI_FONT_FAMILY: &str = "Arimo CF";
 
 /// Returns the bundled Regular and Bold TrueType bytes of [`BUNDLED_UI_FONT_FAMILY`] compiled
-/// into native builds through `f-office-fonts`.
+/// into native builds through `bluefox-fonts`.
 #[cfg(not(target_family = "wasm"))]
 #[must_use]
 pub fn bundled_ui_font_faces() -> Vec<&'static [u8]> {
-    let Some(arimo) = f_office_fonts::open_fonts::OpenFont::all()
+    let Some(arimo) = bluefox_fonts::open_fonts::OpenFont::all()
         .into_iter()
         .find(|font| font.description.contains("family_name = \"Arimo CF\""))
     else {
@@ -1553,7 +1553,7 @@ pub fn load_native_system_fonts() -> (FontDb, usize) {
             faces += added.len();
         }
     }
-    match f_office_fonts::open_fonts::add_missing(&mut db) {
+    match bluefox_fonts::open_fonts::add_missing(&mut db) {
         Ok(added) => {
             faces += added.iter().map(|font| font.files.len()).sum::<usize>();
         }
@@ -1574,12 +1574,12 @@ pub fn load_native_system_fonts() -> (FontDb, usize) {
 ///
 /// # Errors
 ///
-/// F-Office cannot lay out the file.
+/// Bluefox cannot lay out the file.
 pub(crate) fn lay_out_file(docx: &[u8], fonts: &FontDb) -> Result<Document> {
-    let mut options = f_office::Options::default();
+    let mut options = bluefox::Options::default();
     mark_loaded_fonts_installed(fonts, &mut options.configuration);
     Ok(Document::open(docx, fonts, &options)
-        .map_err(|err| anyhow!("F-Office cannot lay out the document: {err}"))?
+        .map_err(|err| anyhow!("Bluefox cannot lay out the document: {err}"))?
         .value)
 }
 
@@ -1594,7 +1594,7 @@ pub fn editing_options() -> Options {
     options
 }
 
-fn mark_loaded_fonts_installed(fonts: &FontDb, configuration: &mut f_office_docx::Configuration) {
+fn mark_loaded_fonts_installed(fonts: &FontDb, configuration: &mut bluefox_docx::Configuration) {
     for (_, info) in fonts.faces() {
         configuration
             .fonts
@@ -1621,7 +1621,7 @@ fn xml_escape(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::PageChange;
-    use f_office_units::Length;
+    use bluefox_units::Length;
 
     fn band(top: i64, bottom: i64) -> PageChange {
         PageChange::Band {

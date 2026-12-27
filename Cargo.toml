@@ -7,8 +7,8 @@ version = "0.15.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
-repository = "https://github.com/f-hq/f-office"
-homepage = "https://f-office.org"
+repository = "https://github.com/osspakistan/bluefox"
+homepage = "https://bluefox.invalid"
 publish = true
 
 [workspace.lints.rust]

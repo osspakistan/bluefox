@@ -24,14 +24,14 @@ const tscCandidates = [
 ];
 const tscBin = tscCandidates.find((p) => existsSync(p)) ?? "tsc";
 
-console.log("Compiling @f-office/docs TypeScript...");
+console.log("Compiling @bluefox/docs TypeScript...");
 execFileSync(tscBin, ["-p", path.join(pkgDir, "tsconfig.json")], {
   cwd: pkgDir,
   stdio: "inherit",
 });
 
 const dictOut = path.join(distDir, "dictionaries.postcard");
-const prebuiltDict = process.env.F_OFFICE_DICTIONARIES_FILE;
+const prebuiltDict = process.env.BLUEFOX_DICTIONARIES_FILE;
 if (prebuiltDict && existsSync(prebuiltDict)) {
   copyFileSync(prebuiltDict, dictOut);
 } else {
@@ -43,11 +43,11 @@ if (prebuiltDict && existsSync(prebuiltDict)) {
       "--release",
       "-q",
       "-p",
-      "f-office-docs",
+      "bluefox-docs",
       "--features",
       "datagen",
       "--bin",
-      "f-office-docs-data",
+      "bluefox-docs-data",
       "--",
       dictOut,
     ],

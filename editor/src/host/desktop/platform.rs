@@ -36,7 +36,7 @@ pub enum DesktopUpdateCheck {
         manager: &'static str,
         /// Shell command the user runs to upgrade.
         upgrade_command: &'static str,
-        /// Managed binary path (for example `/usr/libexec/f-office-desktop`).
+        /// Managed binary path (for example `/usr/libexec/bluefox-desktop`).
         binary: PathBuf,
         /// Latest newer version discovered in the signed release manifest, if any.
         latest_version: Option<String>,
@@ -589,7 +589,7 @@ impl DesktopPlatform for TempDesktopPlatform {
             .unwrap_or(TempUpdateBehavior::UpToDate);
         match behavior {
             TempUpdateBehavior::UpToDate => DesktopUpdateCheck::Checked {
-                install_kind: InstallKind::StandaloneBinary(self.root_dir.join("f-office-test")),
+                install_kind: InstallKind::StandaloneBinary(self.root_dir.join("bluefox-test")),
                 outcome: UpdateCheckOutcome::UpToDate {
                     current_version: current_version.to_owned(),
                 },

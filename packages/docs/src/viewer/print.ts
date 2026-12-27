@@ -54,7 +54,7 @@ function printInFrame(bytes: ArrayBuffer): void {
 }
 
 /**
- * The target of a print of the document's pages only, as F-Office's PDF draws them, without
+ * The target of a print of the document's pages only, as Bluefox's PDF draws them, without
  * the viewer's controls around them: a hidden frame of the page, whose print opens the
  * browser's print dialog, or, in a browser that cannot print a PDF in a frame, a new tab that
  * opens now, while the reader's click lets the page open one, and shows the PDF, whose own

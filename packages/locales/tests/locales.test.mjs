@@ -87,7 +87,7 @@ test("ICU MessageFormat parses and formats args, numbers, plurals, selects, and 
     "Admin",
   );
   assert.equal(
-    formatMessage("L'éditeur utilise '{name}' et ''guillemets''.", { name: "F-Office" }, "fr"),
+    formatMessage("L'éditeur utilise '{name}' et ''guillemets''.", { name: "Bluefox" }, "fr"),
     "L'éditeur utilise {name} et 'guillemets'.",
   );
   assert.throws(() => parseMessage("Unclosed {name"), SyntaxError);

@@ -2,8 +2,8 @@
 //! drawing's pixels one to one, strip by strip, where the caret and the selection do not paint
 //! over them.
 
-use f_office_docs::Rect;
-use f_office_editor::view::EditorView;
+use bluefox_docs::Rect;
+use bluefox_editor::view::EditorView;
 use image::RgbaImage;
 
 /// How far around a mark the check leaves the pixels out, in pixels: the caret's and the

@@ -1,0 +1,17 @@
+[package]
+name = "bluefox-vml"
+description = "Legacy VML shapes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bluefox-paint = { version = "0.15.0", path = "../bluefox-paint" }
+bluefox-units = { version = "0.15.0", path = "../bluefox-units" }

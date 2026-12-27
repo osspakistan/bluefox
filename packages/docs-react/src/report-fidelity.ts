@@ -1,11 +1,11 @@
-import type { FidelityReport, FontMode } from "@f-office/docs";
+import type { FidelityReport, FontMode } from "@bluefox/docs";
 import { DOCX_TYPE } from "./use-docs-exports.js";
 
 /** Default public Fidelity Check submission endpoint. */
-export const DEFAULT_FIDELITY_ENDPOINT = "https://f-office.org/api/checks";
+export const DEFAULT_FIDELITY_ENDPOINT = "https://bluefox.invalid/api/checks";
 
-/** Default F-Office version reported alongside in-app submissions. */
-export const DEFAULT_F_OFFICE_VERSION = "0.15.0";
+/** Default Bluefox version reported alongside in-app submissions. */
+export const DEFAULT_BLUEFOX_VERSION = "0.15.0";
 
 /** Visibility mode for a Fidelity Check submission. */
 export type FidelityAccessMode = "private" | "public_link";
@@ -34,14 +34,14 @@ export type ReportFidelityResult = {
 
 /** Configuration for in-app Fidelity Check reporting on `<DocsProvider>` and `<DocsApp />`. */
 export type ReportFidelityOptions = {
-  /** Submission API URL (default `"https://f-office.org/api/checks"`). */
+  /** Submission API URL (default `"https://bluefox.invalid/api/checks"`). */
   readonly endpoint?: string;
   /** Origin for opening the created check page (defaults to the origin of `endpoint`). */
   readonly checkUrlBase?: string;
   /** Initial visibility choice in the confirmation dialog (default `"private"`). */
   readonly defaultAccessMode?: FidelityAccessMode;
-  /** F-Office version recorded with the submission. */
-  readonly fOfficeVersion?: string;
+  /** Bluefox version recorded with the submission. */
+  readonly bluefoxVersion?: string;
   /** Optional custom handler overriding the default HTTP upload to Fidelity Check. */
   readonly onReport?: (context: ReportFidelityContext) => void | Promise<void>;
 };
@@ -54,7 +54,7 @@ export type ResolvedReportFidelity = {
   readonly endpoint: string;
   readonly checkUrlBase: string;
   readonly defaultAccessMode: FidelityAccessMode;
-  readonly fOfficeVersion: string;
+  readonly bluefoxVersion: string;
   readonly onReport:
     ((context: ReportFidelityContext) => void | Promise<void>) | undefined;
 };
@@ -63,7 +63,7 @@ function originOf(url: string): string {
   try {
     return new URL(url).origin;
   } catch {
-    return "https://f-office.org";
+    return "https://bluefox.invalid";
   }
 }
 
@@ -85,7 +85,7 @@ export function resolveReportFidelity(
     endpoint,
     checkUrlBase,
     defaultAccessMode: opts.defaultAccessMode ?? "private",
-    fOfficeVersion: opts.fOfficeVersion ?? DEFAULT_F_OFFICE_VERSION,
+    bluefoxVersion: opts.bluefoxVersion ?? DEFAULT_BLUEFOX_VERSION,
     onReport: opts.onReport,
   };
 }
@@ -132,7 +132,7 @@ export async function submitFidelityCheck(
   const docx = new File([bytes], context.name, { type: DOCX_TYPE });
   const form = new FormData();
   form.set("document", docx, context.name);
-  form.set("f_office_version", config.fOfficeVersion);
+  form.set("bluefox_version", config.bluefoxVersion);
   form.set("page_count", String(context.pageCount));
   form.set("affected_pages", context.affectedPages.trim());
   form.set("issue_note", context.note.trim());

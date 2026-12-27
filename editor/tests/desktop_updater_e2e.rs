@@ -22,25 +22,25 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use bluefox_editor::channel::APP_VERSION;
+use bluefox_editor::chrome::{UpdateMode, UpdateStatus};
+use bluefox_editor::host::desktop::config::DesktopConfigStore;
+use bluefox_editor::host::desktop::platform::{
+    DesktopPlatform, TempDesktopPlatform, TempUpdateBehavior,
+};
+use bluefox_editor::host::desktop::update_controller::{
+    DesktopUpdateGlobal, trigger_download_available, trigger_update_check,
+};
+use bluefox_editor::host::desktop::updater::{
+    InstallKind, ShadowedInstall, UpdateCheckOutcome, check_for_update, commit_staged_update,
+    current_platform_target, detect_install_kind, detect_shadowed_install_for_channel,
+    download_and_install_update, download_and_stage_update,
+};
 use common::updater_harness::{
     LocalManifestServer, compiled_binaries, run_probe_output, temp_dir, write_native_executable,
 };
 #[cfg(unix)]
 use common::updater_harness::{pack_tar_gz, write_fake_macos_bundle};
-use f_office_editor::channel::APP_VERSION;
-use f_office_editor::chrome::{UpdateMode, UpdateStatus};
-use f_office_editor::host::desktop::config::DesktopConfigStore;
-use f_office_editor::host::desktop::platform::{
-    DesktopPlatform, TempDesktopPlatform, TempUpdateBehavior,
-};
-use f_office_editor::host::desktop::update_controller::{
-    DesktopUpdateGlobal, trigger_download_available, trigger_update_check,
-};
-use f_office_editor::host::desktop::updater::{
-    InstallKind, ShadowedInstall, UpdateCheckOutcome, check_for_update, commit_staged_update,
-    current_platform_target, detect_install_kind, detect_shadowed_install_for_channel,
-    download_and_install_update, download_and_stage_update,
-};
 use gpui::TestAppContext;
 
 fn wait_for_controller(cx: &mut TestAppContext) {
@@ -65,7 +65,7 @@ fn wait_for_controller(cx: &mut TestAppContext) {
 fn e2e_standalone_binary_auto_manual_commit_and_rollback(cx: &mut TestAppContext) {
     let bins = compiled_binaries();
     let target = current_platform_target();
-    let exe_name = format!("f-office-desktop{}", std::env::consts::EXE_SUFFIX);
+    let exe_name = format!("bluefox-desktop{}", std::env::consts::EXE_SUFFIX);
 
     // --- 1. Automatic background check -> silent stage -> apply on quit -> verify v2 --self-check ---
     let root_auto = temp_dir("e2e-standalone-auto");
@@ -111,7 +111,7 @@ fn e2e_standalone_binary_auto_manual_commit_and_rollback(cx: &mut TestAppContext
     assert_eq!(run_probe_output(&exe_auto, &["--self-check"]), "ok 99.0.0");
     assert_eq!(
         run_probe_output(&exe_auto, &["--version"]),
-        "f-office 99.0.0"
+        "bluefox 99.0.0"
     );
 
     // --- 2. Manual NotifyOnly check -> Download -> apply on quit -> verify v2 --self-check ---
@@ -183,8 +183,8 @@ fn e2e_standalone_binary_auto_manual_commit_and_rollback(cx: &mut TestAppContext
     let _ = fs::remove_dir_all(&root_broken);
 }
 
-/// Verifies Linux standalone `.tar.gz` desktop tarball (`F-Office-99.0.0-linux-*.tar.gz`
-/// containing `f-office-desktop`): check, download, extract, stage, commit, `--self-check`,
+/// Verifies Linux standalone `.tar.gz` desktop tarball (`Bluefox-99.0.0-linux-*.tar.gz`
+/// containing `bluefox-desktop`): check, download, extract, stage, commit, `--self-check`,
 /// and rollback on broken N+1.
 #[cfg(unix)]
 #[gpui::test]
@@ -192,19 +192,19 @@ fn e2e_linux_standalone_tarball_install_and_rollback(cx: &mut TestAppContext) {
     let bins = compiled_binaries();
     let target = current_platform_target();
     let root = temp_dir("e2e-linux-tarball");
-    let installed_bin = root.join("f-office-desktop");
+    let installed_bin = root.join("bluefox-desktop");
     write_native_executable(&installed_bin, &bins.v1);
 
     let pack_good_dir = temp_dir("e2e-linux-tarball-pack-good");
-    write_native_executable(&pack_good_dir.join("f-office-desktop"), &bins.v2_good);
-    let good_tar = pack_tar_gz(&pack_good_dir, "f-office-desktop");
+    write_native_executable(&pack_good_dir.join("bluefox-desktop"), &bins.v2_good);
+    let good_tar = pack_tar_gz(&pack_good_dir, "bluefox-desktop");
 
     let pack_bad_dir = temp_dir("e2e-linux-tarball-pack-bad");
-    write_native_executable(&pack_bad_dir.join("f-office-desktop"), &bins.v2_broken);
-    let bad_tar = pack_tar_gz(&pack_bad_dir, "f-office-desktop");
+    write_native_executable(&pack_bad_dir.join("bluefox-desktop"), &bins.v2_broken);
+    let bad_tar = pack_tar_gz(&pack_bad_dir, "bluefox-desktop");
 
     let server = LocalManifestServer::start(0x72);
-    let tar_name = format!("F-Office-99.0.0-{target}.tar.gz");
+    let tar_name = format!("Bluefox-99.0.0-{target}.tar.gz");
     server.serve_signed_release(
         "99.0.0",
         "### Added\n- **Linux standalone tarball**: Self-updates cleanly.",
@@ -268,7 +268,7 @@ fn e2e_linux_standalone_tarball_install_and_rollback(cx: &mut TestAppContext) {
 }
 
 /// Verifies the exact release `.tar.gz` member layout produced by `build_packages.py --tarball`
-/// (`./f-office-desktop` inside `F-Office-99.0.0-<target>.tar.gz`) end-to-end through
+/// (`./bluefox-desktop` inside `Bluefox-99.0.0-<target>.tar.gz`) end-to-end through
 /// `check_for_update` -> `stage_verified_update` -> `--self-check` -> `commit_staged_update` ->
 /// `--version`.
 #[cfg(unix)]
@@ -277,23 +277,23 @@ fn e2e_linux_dot_slash_tarball_stage_self_check_commit_version() {
     let bins = compiled_binaries();
     let target = current_platform_target();
     let root = temp_dir("e2e-linux-dotslash-tarball");
-    let installed_bin = root.join("f-office-desktop");
+    let installed_bin = root.join("bluefox-desktop");
     write_native_executable(&installed_bin, &bins.v1);
     assert_eq!(
         run_probe_output(&installed_bin, &["--version"]),
-        "f-office 0.13.1"
+        "bluefox 0.13.1"
     );
 
-    // Pack `./f-office-desktop` explicitly, matching `build_packages.py::_make_tar_gz`.
+    // Pack `./bluefox-desktop` explicitly, matching `build_packages.py::_make_tar_gz`.
     let pack_dir = temp_dir("e2e-linux-dotslash-pack");
-    write_native_executable(&pack_dir.join("f-office-desktop"), &bins.v2_good);
-    let tar_bytes = pack_tar_gz(&pack_dir, "./f-office-desktop");
+    write_native_executable(&pack_dir.join("bluefox-desktop"), &bins.v2_good);
+    let tar_bytes = pack_tar_gz(&pack_dir, "./bluefox-desktop");
 
     let server = LocalManifestServer::start(0x75);
-    let tar_name = format!("F-Office-99.0.0-{target}.tar.gz");
+    let tar_name = format!("Bluefox-99.0.0-{target}.tar.gz");
     server.serve_signed_release(
         "99.0.0",
-        "### Fixed\n- Linux ./f-office-desktop tarball unpacking.",
+        "### Fixed\n- Linux ./bluefox-desktop tarball unpacking.",
         &[(&target, &tar_name, &tar_bytes)],
     );
 
@@ -307,7 +307,7 @@ fn e2e_linux_dot_slash_tarball_stage_self_check_commit_version() {
         &avail,
         &InstallKind::StandaloneBinary(installed_bin.clone()),
     )
-    .expect("stage verified ./f-office-desktop tarball");
+    .expect("stage verified ./bluefox-desktop tarball");
     assert!(staged.staged_path.is_file());
     assert_eq!(
         run_probe_output(&staged.staged_path, &["--self-check"]),
@@ -316,14 +316,14 @@ fn e2e_linux_dot_slash_tarball_stage_self_check_commit_version() {
     // Installed v1 remains untouched until commit.
     assert_eq!(
         run_probe_output(&installed_bin, &["--version"]),
-        "f-office 0.13.1"
+        "bluefox 0.13.1"
     );
 
     let applied = commit_staged_update(&staged).expect("commit staged update");
     assert_eq!(applied.version, "99.0.0");
     assert_eq!(
         run_probe_output(&installed_bin, &["--version"]),
-        "f-office 99.0.0"
+        "bluefox 99.0.0"
     );
     assert_eq!(
         run_probe_output(&installed_bin, &["--self-check"]),
@@ -334,8 +334,8 @@ fn e2e_linux_dot_slash_tarball_stage_self_check_commit_version() {
     let _ = fs::remove_dir_all(&pack_dir);
 }
 
-/// Verifies macOS `.app` bundle layout (`F-Office.app/Contents/MacOS/f-office-desktop` packed in
-/// `.tar.gz`): automatic check, `.F-Office.app.new.noindex` staging, atomic swap, `--self-check`,
+/// Verifies macOS `.app` bundle layout (`Bluefox.app/Contents/MacOS/bluefox-desktop` packed in
+/// `.tar.gz`): automatic check, `.Bluefox.app.new.noindex` staging, atomic swap, `--self-check`,
 /// and rollback on broken N+1.
 #[cfg(unix)]
 #[gpui::test]
@@ -343,26 +343,26 @@ fn e2e_macos_app_bundle_tarball_install_and_rollback(cx: &mut TestAppContext) {
     let bins = compiled_binaries();
     let target = current_platform_target();
     let root = temp_dir("e2e-macos-bundle");
-    let bundle = write_fake_macos_bundle(&root, "F-Office.app", &bins.v1);
+    let bundle = write_fake_macos_bundle(&root, "Bluefox.app", &bins.v1);
     let bundle_exe = bundle
         .join("Contents")
         .join("MacOS")
-        .join("f-office-desktop");
+        .join("bluefox-desktop");
     assert_eq!(
         run_probe_output(&bundle_exe, &["--self-check"]),
         "ok 0.13.1"
     );
 
     let pack_good = temp_dir("e2e-macos-pack-good");
-    write_fake_macos_bundle(&pack_good, "F-Office.app", &bins.v2_good);
-    let good_tar = pack_tar_gz(&pack_good, "F-Office.app");
+    write_fake_macos_bundle(&pack_good, "Bluefox.app", &bins.v2_good);
+    let good_tar = pack_tar_gz(&pack_good, "Bluefox.app");
 
     let pack_bad = temp_dir("e2e-macos-pack-bad");
-    write_fake_macos_bundle(&pack_bad, "F-Office.app", &bins.v2_broken);
-    let bad_tar = pack_tar_gz(&pack_bad, "F-Office.app");
+    write_fake_macos_bundle(&pack_bad, "Bluefox.app", &bins.v2_broken);
+    let bad_tar = pack_tar_gz(&pack_bad, "Bluefox.app");
 
     let server = LocalManifestServer::start(0x73);
-    let tar_name = format!("F-Office-99.0.0-{target}.tar.gz");
+    let tar_name = format!("Bluefox-99.0.0-{target}.tar.gz");
     server.serve_signed_release(
         "99.0.0",
         "### Added\n- **macOS bundle E2E**: Atomic .app swap.",
@@ -392,7 +392,7 @@ fn e2e_macos_app_bundle_tarball_install_and_rollback(cx: &mut TestAppContext) {
         trigger_update_check(false, cx);
     });
     wait_for_controller(cx);
-    assert!(root.join(".F-Office.app.new.noindex").is_dir());
+    assert!(root.join(".Bluefox.app.new.noindex").is_dir());
     let committed = cx.update(|cx| {
         cx.global_mut::<DesktopUpdateGlobal>()
             .apply_staged_on_quit()
@@ -405,7 +405,7 @@ fn e2e_macos_app_bundle_tarball_install_and_rollback(cx: &mut TestAppContext) {
 
     // Rollback on broken N+1 bundle leaves v1 intact.
     let _ = fs::remove_dir_all(&bundle);
-    write_fake_macos_bundle(&root, "F-Office.app", &bins.v1);
+    write_fake_macos_bundle(&root, "Bluefox.app", &bins.v1);
     server.serve_signed_release("99.0.0", "broken", &[(&target, &tar_name, &bad_tar)]);
     let outcome = check_for_update(APP_VERSION, &target, &server.update_config()).expect("check");
     let UpdateCheckOutcome::Available(avail) = outcome else {
@@ -424,7 +424,7 @@ fn e2e_macos_app_bundle_tarball_install_and_rollback(cx: &mut TestAppContext) {
 
 /// Verifies Linux `.deb` / `.rpm` managed install against a signed manifest with zero Linux
 /// standalone artifact entries (both UpToDate and Available with cached release notes, plus
-/// `detect_install_kind` classification for `/usr/libexec/f-office-desktop`).
+/// `detect_install_kind` classification for `/usr/libexec/bluefox-desktop`).
 #[gpui::test]
 fn e2e_linux_managed_deb_rpm_manifest_check(cx: &mut TestAppContext) {
     let server = LocalManifestServer::start(0x74);
@@ -433,17 +433,17 @@ fn e2e_linux_managed_deb_rpm_manifest_check(cx: &mut TestAppContext) {
             "apt",
             true,
             false,
-            f_office_editor::channel::Channel::CURRENT.apt_upgrade_command(),
+            bluefox_editor::channel::Channel::CURRENT.apt_upgrade_command(),
         ),
         (
             "dnf",
             false,
             true,
-            f_office_editor::channel::Channel::CURRENT.dnf_upgrade_command(),
+            bluefox_editor::channel::Channel::CURRENT.dnf_upgrade_command(),
         ),
     ] {
         let detected = detect_install_kind(
-            std::path::Path::new("/usr/libexec/f-office-desktop"),
+            std::path::Path::new("/usr/libexec/bluefox-desktop"),
             "linux",
             has_apt,
             has_rpm,
@@ -453,7 +453,7 @@ fn e2e_linux_managed_deb_rpm_manifest_check(cx: &mut TestAppContext) {
             InstallKind::ManagedByPackageManager {
                 manager,
                 upgrade_command: upgrade_cmd,
-                binary: PathBuf::from("/usr/libexec/f-office-desktop"),
+                binary: PathBuf::from("/usr/libexec/bluefox-desktop"),
             }
         );
 
@@ -513,13 +513,13 @@ fn e2e_linux_managed_deb_rpm_manifest_check(cx: &mut TestAppContext) {
 #[gpui::test]
 fn e2e_linux_shadowed_install_detection_surfaces_in_about_snapshot(cx: &mut TestAppContext) {
     let root = temp_dir("e2e-linux-shadowed");
-    let local_bin = root.join(".local/bin/f-office-desktop");
-    let sys_bin = root.join("usr/libexec/f-office-desktop");
+    let local_bin = root.join(".local/bin/bluefox-desktop");
+    let sys_bin = root.join("usr/libexec/bluefox-desktop");
     write_native_executable(&local_bin, b"#!/bin/sh\necho v1\n");
     write_native_executable(&sys_bin, b"#!/bin/sh\necho v2\n");
 
     let detected = detect_shadowed_install_for_channel(
-        f_office_editor::channel::Channel::Stable,
+        bluefox_editor::channel::Channel::Stable,
         &local_bin,
         "linux",
         &sys_bin,

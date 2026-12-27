@@ -121,7 +121,7 @@ function pixelsEqual(a, b) {
   return true;
 }
 
-describe("@f-office/core redlining, comments, and markupMode", () => {
+describe("@bluefox/core redlining, comments, and markupMode", () => {
   let carlito;
 
   beforeAll(async () => {

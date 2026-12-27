@@ -40,7 +40,7 @@ const tscCandidates = [
 ];
 const tscBin = tscCandidates.find((p) => existsSync(p)) ?? "tsc";
 
-console.log("Compiling @f-office/locales TypeScript...");
+console.log("Compiling @bluefox/locales TypeScript...");
 execFileSync(tscBin, ["-p", path.join(pkgDir, "tsconfig.json")], {
   cwd: pkgDir,
   stdio: "inherit",
@@ -140,5 +140,5 @@ for (const file of localeFiles) {
 }
 
 console.log(
-  `Built @f-office/locales (${masterKeys.length} keys, ${localeFiles.length} catalogs: ${localeFiles.map((f) => f.slice(0, -5)).join(", ")}).`,
+  `Built @bluefox/locales (${masterKeys.length} keys, ${localeFiles.length} catalogs: ${localeFiles.map((f) => f.slice(0, -5)).join(", ")}).`,
 );

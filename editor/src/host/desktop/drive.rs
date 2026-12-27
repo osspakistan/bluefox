@@ -1,4 +1,4 @@
-//! The desktop app's calls to the user's Drive on f-office.org, with the session of the account:
+//! The desktop app's calls to the user's Drive on bluefox.invalid, with the session of the account:
 //! the items of a folder, one item, a Word file with the number of its version, a save of a new
 //! version, the upload of a new file, and a rename.
 //!
@@ -54,7 +54,7 @@ pub enum DriveItemKind {
 /// An item of the user's Drive, as the site describes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DriveItem {
-    /// The item's handle, as in `f-office.org/docs/<handle>`.
+    /// The item's handle, as in `bluefox.invalid/docs/<handle>`.
     pub handle: CloudHandle,
     /// The item's name, such as `Plan.docx`.
     pub name: String,

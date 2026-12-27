@@ -25,7 +25,7 @@
 use std::collections::VecDeque;
 use std::fmt::{self, Write as _};
 
-use f_office_docx::transaction::VersionId;
+use bluefox_docx::transaction::VersionId;
 
 use crate::contract::EditorCommand;
 

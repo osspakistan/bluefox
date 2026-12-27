@@ -2,14 +2,14 @@
 
 ## TL;DR
 
-`kbd-symbols.ttf` (3,104 bytes) is a 20-glyph subset of JetBrains Mono Regular v2.304 (SIL Open Font License 1.1) renamed to `F-Office Kbd Symbols` per OFL Section 3. It provides crisp outlines for all 19 macOS and iOS shortcut symbols (`⌘ ⇧ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎ ↩ ⇥ ␣ ← → ↑ ↓ ⇞ ⇟ ↖ ↘`) plus the `'m'` (`U+006D`) sentinel required by GPUI's `CosmicTextSystem::load_family` (`charmap.map('m') != 0`) so the font can be registered in `FontFallbacks` on `wasm32`, where no OS system fonts are available.
+`kbd-symbols.ttf` (3,104 bytes) is a 20-glyph subset of JetBrains Mono Regular v2.304 (SIL Open Font License 1.1) renamed to `Bluefox Kbd Symbols` per OFL Section 3. It provides crisp outlines for all 19 macOS and iOS shortcut symbols (`⌘ ⇧ ⌥ ⌃ ⌫ ⌦ ⎋ ⏎ ↩ ⇥ ␣ ← → ↑ ↓ ⇞ ⇟ ↖ ↘`) plus the `'m'` (`U+006D`) sentinel required by GPUI's `CosmicTextSystem::load_family` (`charmap.map('m') != 0`) so the font can be registered in `FontFallbacks` on `wasm32`, where no OS system fonts are available.
 
 ## Provenance
 
 - **Source font**: JetBrains Mono Regular, Version 2.304 (`/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf`)
 - **Copyright**: Copyright 2020 The JetBrains Mono Project Authors (`https://github.com/JetBrains/JetBrainsMono`)
 - **License**: SIL Open Font License, Version 1.1 (`https://scripts.sil.org/OFL`)
-- **Family rename**: Renamed to `F-Office Kbd Symbols` (`FOfficeKbdSymbols-Regular`) to comply with SIL OFL 1.1 Section 3 (no Reserved Font Name on modified/subsetted versions) and to prevent shadowing any user-installed JetBrains Mono face.
+- **Family rename**: Renamed to `Bluefox Kbd Symbols` (`BluefoxKbdSymbols-Regular`) to comply with SIL OFL 1.1 Section 3 (no Reserved Font Name on modified/subsetted versions) and to prevent shadowing any user-installed JetBrains Mono face.
 - **Scope**: Registered only into GPUI's UI `TextSystem` as a `FontFallbacks` entry, never into `FontDb` or the document font picker.
 
 ## Subsetting Command

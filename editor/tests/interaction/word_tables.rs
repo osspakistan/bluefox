@@ -2,7 +2,7 @@
 //! later wrote: after a click in a table cell; after a click below a table, whose paragraphs the
 //! session numbers as the pages do; and after arrow keys that go into a table and out of it.
 
-use f_office_docx::testing::{word_2013_paragraph, word_2013_table};
+use bluefox_docx::testing::{word_2013_paragraph, word_2013_table};
 use gpui::{Modifiers, TestAppContext};
 
 use crate::support::{
@@ -71,7 +71,7 @@ fn a_click_below_a_word_table_and_enter_split_the_clicked_paragraph(cx: &mut Tes
     cx.run_until_parked();
     let shown: Vec<String> = view.read_with(cx, |view, _| {
         view.doc()
-            .story_text(f_office::TextStory::Body)
+            .story_text(bluefox::TextStory::Body)
             .into_iter()
             .map(|paragraph| paragraph.text)
             .collect()

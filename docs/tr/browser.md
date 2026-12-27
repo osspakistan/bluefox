@@ -1,32 +1,32 @@
 ---
 slug: "browser"
 title: "Tarayıcı ve React"
-description: "@f-office/docs-react, @f-office/docs ve @f-office/core ile Microsoft Word (.docx) belgelerini WebAssembly üzerinden doğrudan tarayıcıda işleyin."
+description: "@bluefox/docs-react, @bluefox/docs ve @bluefox/core ile Microsoft Word (.docx) belgelerini WebAssembly üzerinden doğrudan tarayıcıda işleyin."
 section: "SDK'ler"
 order: 6
 ---
 
-F-Office'in tarayıcı paketleri, motorunu WebAssembly olarak kullanıcının tarayıcısında çalıştırır. Bir web uygulaması bu paketlerle Word (`.docx`) dosyalarını açabilir, sayfalarını çizebilir, içlerinde arama yapabilir ve onları PDF'ye aktarabilir, dosya da hiçbir zaman bir sunucuya yüklenmez. Bu sitedeki [Word'den PDF'ye dönüştürücü](https://f-office.org/tr/word-to-pdf) de böyle çalışır.
+Bluefox'in tarayıcı paketleri, motorunu WebAssembly olarak kullanıcının tarayıcısında çalıştırır. Bir web uygulaması bu paketlerle Word (`.docx`) dosyalarını açabilir, sayfalarını çizebilir, içlerinde arama yapabilir ve onları PDF'ye aktarabilir, dosya da hiçbir zaman bir sunucuya yüklenmez. Bu sitedeki [Word'den PDF'ye dönüştürücü](https://github.com/osspakistan/bluefox) de böyle çalışır.
 
-Bu sayfa paketleri listeler ve tam React görüntüleyicisini ve başlıksız React bileşenini gösterir. Ardından düşük seviyeli motor `@f-office/core`'u gösterir ve Vite ile Content Security Policy ayarlarıyla ve F-Office'in ihtiyaç duyduğu tarayıcılarla biter.
+Bu sayfa paketleri listeler ve tam React görüntüleyicisini ve başlıksız React bileşenini gösterir. Ardından düşük seviyeli motor `@bluefox/core`'u gösterir ve Vite ile Content Security Policy ayarlarıyla ve Bluefox'in ihtiyaç duyduğu tarayıcılarla biter.
 
 ## Paketler
 
 | Paket                  | Amaç                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `@f-office/docs-react` | Tam React 19 görüntüleyici (`<DocsApp />`), birleştirilebilir temel bileşenler (`<DocsProvider>`) ve başlıksız `<FOfficeDocs />` |
-| `@f-office/docs`       | Çatıdan bağımsız `<f-office-docs>` web bileşeni                                                                          |
-| `@f-office/core`       | Düşük seviyeli WebAssembly işleyici (`Renderer`, Web Worker istemcisi, PDF dışa aktarma, metin arama)                    |
+| `@bluefox/docs-react` | Tam React 19 görüntüleyici (`<DocsApp />`), birleştirilebilir temel bileşenler (`<DocsProvider>`) ve başlıksız `<BluefoxDocs />` |
+| `@bluefox/docs`       | Çatıdan bağımsız `<bluefox-docs>` web bileşeni                                                                          |
+| `@bluefox/core`       | Düşük seviyeli WebAssembly işleyici (`Renderer`, Web Worker istemcisi, PDF dışa aktarma, metin arama)                    |
 
 ## React 19 tam görüntüleyici (`<DocsApp />`)
 
 ```sh
-npm install @f-office/docs-react @f-office/docs @f-office/core react react-dom
+npm install @bluefox/docs-react @bluefox/docs @bluefox/core react react-dom
 ```
 
 ```tsx
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function ViewerPage() {
   return (
@@ -37,17 +37,17 @@ export function ViewerPage() {
 }
 ```
 
-## Başlıksız React sarmalayıcısı (`<FOfficeDocs />`)
+## Başlıksız React sarmalayıcısı (`<BluefoxDocs />`)
 
 Menüler veya araç çubuğu çerçevesi olmadan bir belge tuvali gömün:
 
 ```tsx
-import { FOfficeDocs } from "@f-office/docs-react";
+import { BluefoxDocs } from "@bluefox/docs-react";
 
 export function EmbeddedDoc({ file }: { file: File }) {
   return (
     <div style={{ height: "80vh" }}>
-      <FOfficeDocs
+      <BluefoxDocs
         source={file}
         zoom="fit-width"
         onPagesChange={({ pageCount, complete }) =>
@@ -59,12 +59,12 @@ export function EmbeddedDoc({ file }: { file: File }) {
 }
 ```
 
-## Düşük seviyeli motor (`@f-office/core`)
+## Düşük seviyeli motor (`@bluefox/core`)
 
-`@f-office/core` paketini doğrudan tarayıcılarda veya Node.js 20+ üzerinde kullanın ya da `@f-office/core/worker` ile ana iş parçacığının dışında çalıştırın:
+`@bluefox/core` paketini doğrudan tarayıcılarda veya Node.js 20+ üzerinde kullanın ya da `@bluefox/core/worker` ile ana iş parçacığının dışında çalıştırın:
 
 ```ts
-import { init, Renderer, loadFontsFor } from "@f-office/core";
+import { init, Renderer, loadFontsFor } from "@bluefox/core";
 
 await init();
 
@@ -82,11 +82,11 @@ const pdfBytes = doc.writePdf();
 
 ## Vite paketleyici ve CSP yapılandırması
 
-Vite'ın `.wasm` varlık URL'sini koruması için `vite.config.ts` içinde `@f-office/core` paketini bağımlılık ön paketlemesinden hariç tutun:
+Vite'ın `.wasm` varlık URL'sini koruması için `vite.config.ts` içinde `@bluefox/core` paketini bağımlılık ön paketlemesinden hariç tutun:
 
 ```ts
 export default {
-  optimizeDeps: { exclude: ["@f-office/core"] },
+  optimizeDeps: { exclude: ["@bluefox/core"] },
 };
 ```
 
@@ -100,4 +100,4 @@ connect-src 'self' https://cdn.compatifont.com;
 
 ## Tarayıcı gereksinimleri
 
-WebAssembly SIMD128 gerektirir (Chrome 91+, Firefox 89+, Safari 16.4+, Node.js 20+). Telefonlar veya düşük RAM'li sekmeler için dosyaları `{ limits: "mobile" }` ile açın ve belgeler kapandığında WebAssembly belleğinin işletim sistemine geri verilmesi için `@f-office/core/worker` içinden `createRecyclableWorkerRenderer` kullanın.
+WebAssembly SIMD128 gerektirir (Chrome 91+, Firefox 89+, Safari 16.4+, Node.js 20+). Telefonlar veya düşük RAM'li sekmeler için dosyaları `{ limits: "mobile" }` ile açın ve belgeler kapandığında WebAssembly belleğinin işletim sistemine geri verilmesi için `@bluefox/core/worker` içinden `createRecyclableWorkerRenderer` kullanın.

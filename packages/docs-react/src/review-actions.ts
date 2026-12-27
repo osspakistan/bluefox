@@ -9,7 +9,7 @@ import {
   type RevisionBox,
   type RevisionKind,
   type WasmInitSource,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 
 export interface MarkupModeOption {
   readonly value: MarkupMode;
@@ -291,7 +291,7 @@ export function deleteCommentOp(id: string): EditOperation {
   };
 }
 
-/** Applies review edit operations via `@f-office/docs` (`@f-office/core` WASM) and returns updated DOCX bytes. */
+/** Applies review edit operations via `@bluefox/docs` (`@bluefox/core` WASM) and returns updated DOCX bytes. */
 export async function applyReviewOperations(
   docx: Uint8Array,
   operations: readonly EditOperation[],

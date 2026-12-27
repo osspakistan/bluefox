@@ -1,11 +1,11 @@
 [package]
-name = "f-office-kitchen-sink"
+name = "bluefox-kitchen-sink"
 description = "The kitchen-sink and pathology documents of the latency tests and the editor's browser runs: synthetic DOCX files of a given number of pages with one editing region."
 version = "0.15.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
-repository = "https://github.com/f-hq/f-office"
+repository = "https://github.com/osspakistan/bluefox"
 publish = false
 
 [lints.rust]
@@ -24,4 +24,4 @@ unimplemented = "deny"
 unwrap_used = "deny"
 
 [dependencies]
-f-office-opc = { path = "../../crates/f-office-opc" }
+bluefox-opc = { path = "../../crates/bluefox-opc" }

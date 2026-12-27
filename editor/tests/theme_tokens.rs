@@ -1,7 +1,7 @@
 //! Verifies that `editor/src/theme.rs` light and dark palettes stay byte-for-byte in sync with
 //! the canonical viewer design tokens in `packages/docs-react/src/tokens.css`.
 
-use f_office_editor::theme::{DARK, LIGHT, Palette, Token};
+use bluefox_editor::theme::{DARK, LIGHT, Palette, Token};
 
 const TOKENS_CSS: &str = include_str!("../../packages/docs-react/src/tokens.css");
 
@@ -100,25 +100,25 @@ fn assert_token_eq(label: &str, token: Token, expected: (u32, f32)) {
 fn editor_theme_palettes_match_docs_react_tokens_css() {
     type TokenField = (&'static str, fn(&Palette) -> Token);
     let pairs: &[TokenField] = &[
-        ("--f-office-background", |p| p.background),
-        ("--f-office-foreground", |p| p.foreground),
-        ("--f-office-card", |p| p.card),
-        ("--f-office-popover", |p| p.popover),
-        ("--f-office-primary", |p| p.primary),
-        ("--f-office-primary-foreground", |p| p.primary_foreground),
-        ("--f-office-secondary", |p| p.secondary),
-        ("--f-office-muted", |p| p.muted),
-        ("--f-office-muted-foreground", |p| p.muted_foreground),
-        ("--f-office-accent", |p| p.accent),
-        ("--f-office-border", |p| p.border),
-        ("--f-office-input", |p| p.input),
-        ("--f-office-ring", |p| p.ring),
-        ("--f-office-drop", |p| p.drop),
-        ("--f-office-page-line", |p| p.page_line),
-        ("--f-office-fidelity-degraded-fg", |p| p.destructive),
-        ("--f-office-paper-edit", |p| p.paper_edit),
-        ("--f-office-paper-match", |p| p.paper_match),
-        ("--f-office-paper-match-current", |p| p.paper_match_current),
+        ("--bluefox-background", |p| p.background),
+        ("--bluefox-foreground", |p| p.foreground),
+        ("--bluefox-card", |p| p.card),
+        ("--bluefox-popover", |p| p.popover),
+        ("--bluefox-primary", |p| p.primary),
+        ("--bluefox-primary-foreground", |p| p.primary_foreground),
+        ("--bluefox-secondary", |p| p.secondary),
+        ("--bluefox-muted", |p| p.muted),
+        ("--bluefox-muted-foreground", |p| p.muted_foreground),
+        ("--bluefox-accent", |p| p.accent),
+        ("--bluefox-border", |p| p.border),
+        ("--bluefox-input", |p| p.input),
+        ("--bluefox-ring", |p| p.ring),
+        ("--bluefox-drop", |p| p.drop),
+        ("--bluefox-page-line", |p| p.page_line),
+        ("--bluefox-fidelity-degraded-fg", |p| p.destructive),
+        ("--bluefox-paper-edit", |p| p.paper_edit),
+        ("--bluefox-paper-match", |p| p.paper_match),
+        ("--bluefox-paper-match-current", |p| p.paper_match_current),
     ];
 
     for &(var_name, field) in pairs {
@@ -128,7 +128,7 @@ fn editor_theme_palettes_match_docs_react_tokens_css() {
     }
 
     // agent-soft (10% of primary) and agent-line (32% of primary).
-    let (light_primary, dark_primary) = parse_light_dark("--f-office-primary");
+    let (light_primary, dark_primary) = parse_light_dark("--bluefox-primary");
     assert_token_eq(
         "LIGHT.agent_soft",
         LIGHT.agent_soft,

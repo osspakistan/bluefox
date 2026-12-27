@@ -6,20 +6,20 @@
 //! 2. The UI symbol font is never exposed in `font_families()` (the document font picker).
 //! 3. GPUI's real `CosmicTextSystem` (`gpui_platform::current_text_system()`) shapes `"⌘O"`,
 //!    `"⇧⌘E"`, `"⌥⌘⌫"`, `"⌃⌘⏎"`, and `"⎋"` with zero `.notdef` glyphs, routing Mac symbols
-//!    specifically to `F-Office Kbd Symbols` via `theme::ui_font_fallbacks()` while keeping
+//!    specifically to `Bluefox Kbd Symbols` via `theme::ui_font_fallbacks()` while keeping
 //!    ASCII letters on the primary UI font.
 
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use f_office_editor::chrome::icons::IconAssets;
-use f_office_editor::doc::{BUNDLED_UI_FONT_FAMILY, bundled_ui_font_faces};
-use f_office_editor::host::font_families;
-use f_office_editor::theme::{
+use bluefox_editor::chrome::icons::IconAssets;
+use bluefox_editor::doc::{BUNDLED_UI_FONT_FAMILY, bundled_ui_font_faces};
+use bluefox_editor::host::font_families;
+use bluefox_editor::theme::{
     KBD_SYMBOL_CHARS, KBD_SYMBOLS_FONT_BYTES, KBD_SYMBOLS_FONT_FAMILY, register_kbd_symbol_font,
     ui_font_fallbacks,
 };
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use gpui::{Font, FontRun, HeadlessAppContext, Keystroke, OperatingSystem, SharedString, px};
 use gpui_component::kbd::Kbd;
 

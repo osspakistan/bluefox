@@ -4,8 +4,8 @@
 //!
 //! The work of a local edit does not grow with the document. The kitchen-sink documents differ
 //! only in the pages of padding before and after their region, so the same keys on a document of
-//! 20 pages and on one of 200 pages take the same work of the view ([`f_office_editor::work`]) and
-//! of the layout ([`f_office_docx::layout_work`]): a step whose work grows with the document
+//! 20 pages and on one of 200 pages take the same work of the view ([`bluefox_editor::work`]) and
+//! of the layout ([`bluefox_docx::layout_work`]): a step whose work grows with the document
 //! reads, draws or lays out more than its edit changed, such as the view's text read again from
 //! every paragraph. After each step, the view's drawing of each page that it holds is the page
 //! drawn whole, so that the work that the view leaves out is work that the page did not need.
@@ -26,21 +26,21 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::time::Duration;
 
-use f_office_editor::contract::{EditorCommand, FindQuery, ZoomLevel};
-use f_office_editor::doc::{load_native_system_fonts, pixmap_to_render_image};
-use f_office_editor::export::DocxExportJob;
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::SCROLL_SETTLE_MS;
-use f_office_editor::work::view_work;
-use f_office_fonts::FontDb;
-use f_office_kitchen_sink::stress::Stress;
-use f_office_kitchen_sink::{Anchor, kitchen_sink};
+use bluefox_editor::contract::{EditorCommand, FindQuery, ZoomLevel};
+use bluefox_editor::doc::{load_native_system_fonts, pixmap_to_render_image};
+use bluefox_editor::export::DocxExportJob;
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::SCROLL_SETTLE_MS;
+use bluefox_editor::work::view_work;
+use bluefox_fonts::FontDb;
+use bluefox_kitchen_sink::stress::Stress;
+use bluefox_kitchen_sink::{Anchor, kitchen_sink};
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
 /// Carlito, the font of the synthetic documents, which stands for the Calibri that their
 /// document defaults name, as the tests of the engine's work load it.
 const CARLITO: &[u8] = include_bytes!(concat!(
-    env!("F_OFFICE_UNIT_TEST_FONTS"),
+    env!("BLUEFOX_UNIT_TEST_FONTS"),
     "/Carlito-Regular.ttf"
 ));
 
@@ -83,7 +83,7 @@ impl Work {
     /// The counts so far.
     fn now() -> Self {
         let view = view_work();
-        let layout = f_office_docx::layout_work();
+        let layout = bluefox_docx::layout_work();
         Self([
             view.text_bytes_rebuilt,
             view.render_passes,
@@ -97,7 +97,7 @@ impl Work {
             layout.pages_laid_out,
             layout.checkpoints_inspected,
             layout.text_map_entries_visited,
-            f_office_opc::package_work().bytes_written,
+            bluefox_opc::package_work().bytes_written,
         ])
     }
 
@@ -243,7 +243,7 @@ fn drawings_against_whole(view: &Entity<EditorView>, cx: &mut VisualTestContext)
             let Some(drawing) = viewport.drawings().drawing(page) else {
                 continue;
             };
-            let whole = f_office_raster::render_page(
+            let whole = bluefox_raster::render_page(
                 doc.engine_page(page).expect("the page"),
                 doc.fonts(),
                 drawing.dpi(),

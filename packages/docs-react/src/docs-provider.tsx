@@ -16,20 +16,20 @@ import {
   canReadInstalledFonts,
   compatifontCdnSource,
   DEFAULT_COMPATIFONT_CDN,
-  defineFOfficeDocsElement,
+  defineBluefoxDocsElement,
   fontFolder,
   installedFonts,
   installedSource,
   urlFontMode,
   type DocsDownload,
   type DocsEvents,
-  type FOfficeDocsElement,
+  type BluefoxDocsElement,
   type FidelityReport,
   type FontMode,
   type FontSource,
   type LocalFont,
   type OpenProgress,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import {
   docxFile,
   fixedValue,
@@ -42,7 +42,7 @@ import {
   type MenuRequest,
   type View,
   type ViewerFiles,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 import type { ChromeCalls, ChromeState, ShownDialog } from "./chrome.js";
 import type { RenameProp } from "./doc-name.js";
 import { readableCopy, reasonOf } from "./download.js";
@@ -144,7 +144,7 @@ export type DocsProviderProps = {
   onThemeChange?: (theme: Theme) => void;
   /** Whether to mirror `data-theme` on `document.documentElement` (default `true`). */
   applyDocumentTheme?: boolean;
-  /** localStorage key when theme is uncontrolled (default `"f-office-viewer:theme"`). */
+  /** localStorage key when theme is uncontrolled (default `"bluefox-viewer:theme"`). */
   themeStorageKey?: string;
   /** Whether to update `document.title` with the opened file name (default `false`). */
   syncDocumentTitle?: boolean;
@@ -202,7 +202,7 @@ export type DocsContextValue = {
    * while the engine starts. A download that fails closes the doc and tells why.
    */
   readonly openDownload: (name: string, download: DocsDownload) => void;
-  readonly elementRef: RefObject<FOfficeDocsElement | null>;
+  readonly elementRef: RefObject<BluefoxDocsElement | null>;
   readonly target: string;
   readonly setTarget: (id: string) => void;
   readonly dialog: ShownDialog | null;
@@ -231,7 +231,7 @@ export type DocsInternalValue = {
   readonly menu: MenuRequest | null;
   readonly moduleUrls: Partial<ViewerFiles> | undefined;
   readonly reportFidelity: ResolvedReportFidelity | null;
-  readonly attachElement: (element: FOfficeDocsElement | null) => () => void;
+  readonly attachElement: (element: BluefoxDocsElement | null) => () => void;
   readonly replaceBytes: (bytes: ArrayBuffer) => void;
 };
 
@@ -250,7 +250,7 @@ function useDocsStore(): DocsStore {
   return store;
 }
 
-/** Reads the current F-Office Docs state and commands inside a {@link DocsProvider}. */
+/** Reads the current Bluefox Docs state and commands inside a {@link DocsProvider}. */
 export function useDocs(): DocsContextValue {
   return useDocsStore().publicValue;
 }
@@ -300,11 +300,11 @@ function DocsProviderInner({
   onFocusPages,
   className,
 }: DocsProviderProps) {
-  defineFOfficeDocsElement();
+  defineBluefoxDocsElement();
   const { dir, t } = useDocsI18n();
   const keeper = keeperProp === undefined ? getDefaultKeeper() : keeperProp;
   const picker = useRef<HTMLInputElement>(null);
-  const elementRef = useRef<FOfficeDocsElement | null>(null);
+  const elementRef = useRef<BluefoxDocsElement | null>(null);
 
   // The address's `?target=` and `?fonts=` are read after the first render, so that the first
   // render gives the same HTML as a render on a server. A choice made here wins over them.
@@ -411,7 +411,7 @@ function DocsProviderInner({
 
   /** Sets the review's markup mode on `el` before an open, or gives null when it has none. */
   const syncReviewOnOpen = useEffectEvent(
-    (el: FOfficeDocsElement): Promise<void> | null => {
+    (el: BluefoxDocsElement): Promise<void> | null => {
       if (!review.enabled || review.markupMode === "no-markup") {
         return null;
       }
@@ -533,7 +533,7 @@ function DocsProviderInner({
     setShown((before) => ({ ...before, fidelity }));
   });
 
-  const attachElement = useCallback((node: FOfficeDocsElement | null) => {
+  const attachElement = useCallback((node: BluefoxDocsElement | null) => {
     elementRef.current = node;
     setMountId((n) => n + 1);
     return () => {
@@ -643,7 +643,7 @@ function DocsProviderInner({
 
   useEffect(() => {
     if (!syncDocumentTitle) return;
-    document.title = file ? `${file.name} — F-Office Docs` : "F-Office Docs";
+    document.title = file ? `${file.name} — Bluefox Docs` : "Bluefox Docs";
   }, [file, syncDocumentTitle]);
 
   const exportDocument = useDocsExports({
@@ -884,9 +884,9 @@ function DocsProviderInner({
       <PortalThemeContext value={theme}>
         <div
           dir={dir}
-          data-f-office-theme={themeAttribute(theme)}
+          data-bluefox-theme={themeAttribute(theme)}
           className={cn(
-            "f-office-docs-root flex h-full min-h-0 flex-col bg-background text-foreground",
+            "bluefox-docs-root flex h-full min-h-0 flex-col bg-background text-foreground",
             className,
           )}
           onDragOver={(event) => {

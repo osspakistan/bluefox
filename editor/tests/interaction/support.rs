@@ -5,23 +5,23 @@ use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::rc::Rc;
 
-use f_office::TextStory;
-use f_office_docx::blank::BlankDocument;
-use f_office_docx::package_check::PackageCheck;
-use f_office_docx::testing::word_2013_document;
-use f_office_editor::chrome::command::first_line_twips;
-use f_office_editor::chrome::{EditorShell, bind_keys};
-use f_office_editor::clipboard::PasteKind;
-use f_office_editor::contract::{
+use bluefox::TextStory;
+use bluefox_docx::blank::BlankDocument;
+use bluefox_docx::package_check::PackageCheck;
+use bluefox_docx::testing::word_2013_document;
+use bluefox_editor::chrome::command::first_line_twips;
+use bluefox_editor::chrome::{EditorShell, bind_keys};
+use bluefox_editor::clipboard::PasteKind;
+use bluefox_editor::contract::{
     Affinity, Alignment, EditPosition, EditRange, EditorCommand, EditorSession, Fragment,
     MeasurementUnit, NodeKey, NullHost, Selection, SourceDocument, StoryOffset, TextPlace,
     TextRange, ThemeMode, TriState, ZoomLevel,
 };
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
-use f_office_editor::view::EditorView;
-use f_office_fonts::FontDb;
-use f_office_opc::{Limits, write_new_package};
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::host::{AppHost, HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::view::EditorView;
+use bluefox_fonts::FontDb;
+use bluefox_opc::{Limits, write_new_package};
 use gpui::{
     Entity, Focusable as _, Modifiers, Pixels, Point, TestAppContext, VisualTestContext, point, px,
     size,
@@ -437,7 +437,7 @@ fn caret_box(
     view: &Entity<EditorView>,
     cx: &mut VisualTestContext,
     at: usize,
-) -> f_office_editor::contract::Rect {
+) -> bluefox_editor::contract::Rect {
     place_caret(view, cx, at);
     view.read_with(cx, |view, _| view.viewport().caret_box())
         .expect("the caret lies on a page near the viewport")
@@ -490,7 +490,7 @@ fn shown_box_point(
     view: &Entity<EditorView>,
     cx: &mut VisualTestContext,
     (paragraph, text, at): (usize, &str, usize),
-    within: impl Fn(&f_office_editor::contract::Rect) -> (f64, f64),
+    within: impl Fn(&bluefox_editor::contract::Rect) -> (f64, f64),
 ) -> Point<Pixels> {
     view.read_with(cx, |view, _| {
         let paragraphs = view.doc().story_text(TextStory::Body);

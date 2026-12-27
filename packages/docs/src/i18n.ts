@@ -6,17 +6,17 @@ import {
   type MessageValues,
   type PartialMessages,
   type Translate,
-} from "@f-office/locales";
+} from "@bluefox/locales";
 
 export type { MessageKey, Messages, MessageValues, PartialMessages, Translate };
 
 /**
- * Built-in English-only defaults for `@f-office/docs` chrome, toolbar, outline, status,
+ * Built-in English-only defaults for `@bluefox/docs` chrome, toolbar, outline, status,
  * commands, and keyboard shortcut descriptions. Non-English catalogs are never bundled here;
- * pass a lazily loaded `@f-office/locales/<lang>` catalog via `messages`.
+ * pass a lazily loaded `@bluefox/locales/<lang>` catalog via `messages`.
  */
 export const DOCS_ENGLISH_MESSAGES = Object.freeze({
-  "common.aboutFOffice": "About F-Office",
+  "common.aboutBluefox": "About Bluefox",
   "common.close": "Close",
   "common.copy": "Copy",
   "common.downloadDocx": "Download (.docx)",
@@ -65,7 +65,7 @@ export const DOCS_ENGLISH_MESSAGES = Object.freeze({
 export type DocsMessageKey = keyof typeof DOCS_ENGLISH_MESSAGES;
 export type DocsTranslator = Translate<DocsMessageKey>;
 
-/** Creates an ICU translator for `@f-office/docs` with built-in English fallback. */
+/** Creates an ICU translator for `@bluefox/docs` with built-in English fallback. */
 export function createDocsTranslator(
   locale = "en",
   messages?: PartialMessages | null,

@@ -2,7 +2,7 @@
  * The calls of the WebAssembly module's session that the viewer's worker makes, and the call of
  * each message of the element that changes the view of the open document.
  */
-import type { CommentInfo, Revision } from "@f-office/core";
+import type { CommentInfo, Revision } from "@bluefox/core";
 import {
   handledSchema,
   linkSchema,

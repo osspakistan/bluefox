@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-use f_office_editor::contract::ZoomLevel;
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::GESTURE_PAUSE_MS;
+use bluefox_editor::contract::ZoomLevel;
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::GESTURE_PAUSE_MS;
 use gpui::{
     Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext,
     point, px,

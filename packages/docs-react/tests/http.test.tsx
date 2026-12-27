@@ -10,7 +10,7 @@ import type {
   BackendLineBox,
   BackendPageWords,
   DocumentBackend,
-} from "@f-office/docs/backend";
+} from "@bluefox/docs/backend";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyZoomAnchor,
@@ -114,7 +114,7 @@ function makeDoc(
   };
 }
 
-describe("@f-office/docs-react/http helpers", () => {
+describe("@bluefox/docs-react/http helpers", () => {
   it("formats addresses concisely", () => {
     expect(formatAddresses([])).toBe("");
     expect(formatAddresses(["p3"])).toBe("p3");
@@ -221,14 +221,14 @@ describe("@f-office/docs-react/http helpers", () => {
     const outside = document.createElement("span");
     outside.textContent = "Outside";
     const s1 = document.createElement("span");
-    s1.dataset.fofficeLine = "1";
-    s1.dataset.fofficePage = "1";
-    s1.dataset.fofficeAddress = "p1";
+    s1.dataset.bluefoxLine = "1";
+    s1.dataset.bluefoxPage = "1";
+    s1.dataset.bluefoxAddress = "p1";
     s1.textContent = "Quarterly revenue";
     const s2 = document.createElement("span");
-    s2.dataset.fofficeLine = "1";
-    s2.dataset.fofficePage = "1";
-    s2.dataset.fofficeAddress = "p1";
+    s2.dataset.bluefoxLine = "1";
+    s2.dataset.bluefoxPage = "1";
+    s2.dataset.bluefoxAddress = "p1";
     s2.textContent = "   ";
     root.append(s1, s2);
     document.body.append(root, outside);
@@ -271,7 +271,7 @@ describe("@f-office/docs-react/http helpers", () => {
   });
 });
 
-describe("@f-office/docs-react/http shared controls", () => {
+describe("@bluefox/docs-react/http shared controls", () => {
   it("renders DocsMark, DocsWordmark, PageControls, ThemeButton, and FidelityPill", () => {
     const onZoom = vi.fn();
     const onTheme = vi.fn();
@@ -420,7 +420,7 @@ describe("HttpDocumentCanvas", () => {
     // Native browser drag selection syncs selected text and addresses on mouseup, then clears.
     const lineEl = screen
       .getByTestId("doc-text-layer-1")
-      .querySelector<HTMLElement>("[data-foffice-line]")!;
+      .querySelector<HTMLElement>("[data-bluefox-line]")!;
     const range = document.createRange();
     range.setStart(lineEl.firstChild!, 0);
     range.setEnd(lineEl.firstChild!, 9);

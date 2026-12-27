@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
+import { BluefoxDocsElement } from "@bluefox/docs";
 import type { NewDocumentCall } from "../src/docs-provider.js";
 import { Keeper } from "../src/keep.js";
 import { MemorySlots, MemoryTab } from "./fake.js";
@@ -26,7 +26,7 @@ function ownKeeper() {
 /** Makes the viewer's `newDocument` answer with the bytes of `blank NAME`. */
 function blankDocuments() {
   return vi
-    .spyOn(FOfficeDocsElement.prototype, "newDocument")
+    .spyOn(BluefoxDocsElement.prototype, "newDocument")
     .mockImplementation((name: string) =>
       Promise.resolve(new TextEncoder().encode(`blank ${name}`).buffer),
     );
@@ -95,7 +95,7 @@ describe("New", () => {
   });
 
   it("tells the user when the new document cannot be made, and opens nothing", async () => {
-    vi.spyOn(FOfficeDocsElement.prototype, "newDocument").mockRejectedValue(
+    vi.spyOn(BluefoxDocsElement.prototype, "newDocument").mockRejectedValue(
       new Error("the engine made no document"),
     );
     const { user, open } = shown(ownKeeper().keeper);

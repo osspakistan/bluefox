@@ -5,7 +5,7 @@
  * `editor/src/host/message.rs`), so that each option reaches the editor unchanged.
  */
 
-import type { FontFetcher } from "@f-office/core";
+import type { FontFetcher } from "@bluefox/core";
 
 export type { FontFetcher };
 
@@ -292,7 +292,7 @@ export interface DocsEditorOptions extends DocsEditorHostState, DocsEditorCallba
   /** The person's language, a tag such as `en-GB` or `ja`; else the browser's first language. */
   readonly locale?: string;
   /** The messages of the editor's controls in that language, such as a catalog of
-   * `@f-office/locales`; English where a message is missing. */
+   * `@bluefox/locales`; English where a message is missing. */
   readonly messages?: Readonly<Record<string, string>>;
   /** The family in which the editor draws its controls. It must be one of the fonts that the
    * editor starts with (default `Arimo CF`, which the open fonts hold). */

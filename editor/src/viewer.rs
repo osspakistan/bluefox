@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 
 use anyhow::Context as _;
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use gpui::{
     AppContext as _, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable as _, Image,
     ImageFormat, InteractiveElement as _, KeyDownEvent, ParentElement as _, Render, SharedString,
@@ -22,6 +22,8 @@ use crate::chrome::icons::IconAssets;
 use crate::contract::{EditorCommand, FindQuery, ZoomLevel};
 use crate::doc::load_native_system_fonts;
 use crate::host::open_document;
+use crate::i18n::{Arg, MessageKey as M};
+use crate::language::{say, say_with};
 use crate::page_look;
 use crate::presentation::{Done, Presentation, Source};
 use crate::reader_formats::{self, Document};
@@ -56,6 +58,7 @@ fn bluefox_mark(dark: bool) -> Arc<Image> {
 
 pub fn run(paths: Vec<PathBuf>) {
     page_look::load();
+    crate::language::load();
     let (fonts, face_count) = load_native_system_fonts();
     let icon = image::load_from_memory(include_bytes!("../assets/bluefox-launcher.png"))
         .ok()
@@ -144,7 +147,8 @@ enum LoadedDocument {
 
 impl Reader {
     fn new(fonts: FontDb, face_count: usize, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let find = cx.new(|cx| InputState::new(window, cx).placeholder("Find in document"));
+        let find =
+            cx.new(|cx| InputState::new(window, cx).placeholder(say(M::CommonFindInDocument)));
         let find_events = cx.subscribe_in(
             &find,
             window,
@@ -180,6 +184,19 @@ impl Reader {
             focus: cx.focus_handle(),
             _view_changes: None,
         }
+    }
+
+    /// Retitles what was written when the reader was made.
+    fn speak(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.find.update(cx, |find, cx| {
+            find.set_placeholder(say(M::CommonFindInDocument), window, cx);
+        });
+        // A presentation is made again, in the new language, when next opened.
+        if !self.presenting {
+            self.presentation = None;
+        }
+        self.find_message = None;
+        cx.notify();
     }
 
     /// Frees the page images of a document being closed.
@@ -294,9 +311,10 @@ impl Reader {
                 .filter_map(|(index, text)| text.to_lowercase().contains(&query).then_some(index))
                 .collect();
             self.find_message = Some(match hits.len() {
-                0 => "No matches in the PDF text".to_owned(),
-                1 => "1 matching page".to_owned(),
-                count => format!("{count} matching pages"),
+                0 => say(M::ReaderNoMatchesPdf).to_string(),
+                count => {
+                    say_with(M::ReaderMatchingPages, &[("count", Arg::Uint(count))]).to_string()
+                }
             });
             if let Some(index) = hits
                 .iter()
@@ -318,7 +336,7 @@ impl Reader {
                 let _ = view.dispatch(command, cx);
                 let session = view.session();
                 session.current_match_index().map_or_else(
-                    || "No matches".to_owned(),
+                    || say(M::ReaderNoMatches).to_string(),
                     |index| format!("{} of {}", index + 1, session.find_matches().len()),
                 )
             }));
@@ -510,7 +528,7 @@ impl Render for Reader {
             .flex_col()
             .children(
                 self.opening
-                    .then(|| div().px_4().py_2().child("Opening document…")),
+                    .then(|| div().px_4().py_2().child(say(M::ReaderOpeningDocument))),
             )
             .children(self.show_find.then(|| {
                 div()
@@ -520,13 +538,17 @@ impl Render for Reader {
                     .px_3()
                     .py_1()
                     .child(div().w(px(230.0)).child(Input::new(&self.find)))
-                    .child(Button::new("find-next").label("Find next").on_click(
-                        cx.listener(|reader, _, window, cx| reader.find_next(window, cx)),
-                    ))
+                    .child(
+                        Button::new("find-next")
+                            .label(say(M::ReaderFindNext))
+                            .on_click(
+                                cx.listener(|reader, _, window, cx| reader.find_next(window, cx)),
+                            ),
+                    )
                     .children(self.find_message.clone())
                     .child(
                         Button::new("close-find")
-                            .label("Close")
+                            .label(say(M::CommonClose))
                             .ghost()
                             .on_click(cx.listener(|reader, _, window, cx| {
                                 reader.show_find = false;

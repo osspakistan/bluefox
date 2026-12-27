@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI Referansı"
-description: "F-Office CLI aracı için eksiksiz kılavuz: komutlar, blok adresleri, çıktı biçimleri, yapılandırma ve çıkış kodları."
+description: "Bluefox CLI aracı için eksiksiz kılavuz: komutlar, blok adresleri, çıktı biçimleri, yapılandırma ve çıkış kodları."
 section: "Referans"
 order: 2
 ---
 
-`foffice`, F-Office'in komut satırı aracıdır. Yeni Word (`.docx`) dosyaları oluşturur, var olan dosyaları okur ve düzenler, onları PDF'ye ya da PNG'ye dönüştürür ve iki dosyayı sayfa sayfa karşılaştırır. Ayrıca bir dosyanın yapısını denetler ve tarayıcıda yerel bir önizleme sunar, `foffice mcp` ise onu kodlama ajanları için bir MCP sunucusu olarak çalıştırır. Aynı girdi için her zaman aynı çıktıyı verdiğinden betiklerde ve CI'da kullanılabilir.
+`bluefox`, Bluefox'in komut satırı aracıdır. Yeni Word (`.docx`) dosyaları oluşturur, var olan dosyaları okur ve düzenler, onları PDF'ye ya da PNG'ye dönüştürür ve iki dosyayı sayfa sayfa karşılaştırır. Ayrıca bir dosyanın yapısını denetler ve tarayıcıda yerel bir önizleme sunar, `bluefox mcp` ise onu kodlama ajanları için bir MCP sunucusu olarak çalıştırır. Aynı girdi için her zaman aynı çıktıyı verdiğinden betiklerde ve CI'da kullanılabilir.
 
 Bu sayfa her komutu örnekleriyle listeler. Ardından blok adreslerini ve çıktı biçimlerini açıklar ve çıkış kodlarıyla biter. `p12` ya da `t2/r4/c1` gibi bir blok adresi, bir belgedeki tek bir paragrafı, tabloyu, satırı ya da hücreyi adlandırır.
 
@@ -14,35 +14,35 @@ Bu sayfa her komutu örnekleriyle listeler. Ardından blok adreslerini ve çıkt
 
 | Komut                    | Amaç                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------ |
-| `foffice new <file>`     | Geçerli, boş bir `.docx` belgesi oluşturur (`--page letter` veya `a4`)               |
-| `foffice read <file>`    | Paragrafları ve tabloları blok adresleriyle yazdırır (`--at <addr>`)                 |
-| `foffice edit <file>`    | Dokunulmayan paket XML'ini koruyarak bir JSON düzenleme listesini temizce uygular    |
-| `foffice convert <file>` | Sayfaları PDF (`--to pdf`) veya PNG (`--to png --dpi 144 --pages 1-3`) olarak dışa aktarır |
-| `foffice diff <a> <b>`   | Her iki dosyayı işler ve değişen tam sayfa bölgelerini raporlar                      |
-| `foffice check <file>`   | OOXML şemalarını, ilişkilerini ve paket bütünlüğünü doğrular                         |
-| `foffice config`         | Etkin mizanpaj, yazıcı, saat dilimi ve yazı tipi ayarlarını gösterir                 |
-| `foffice serve`          | Diskteki belgeler için yerel bir F-Office Docs tarayıcı önizlemesi sunar             |
-| `foffice mcp`            | `foffice` komutlarını stdio üzerinden Model Context Protocol araçları olarak sunar   |
-| `foffice skill`          | Yapay zeka kodlama ajanları için F-Office beceri kılavuzunu yazdırır veya kurar      |
-| `foffice update`         | Yayınlanan en son CLI sürümünü kontrol eder veya kurar                               |
+| `bluefox new <file>`     | Geçerli, boş bir `.docx` belgesi oluşturur (`--page letter` veya `a4`)               |
+| `bluefox read <file>`    | Paragrafları ve tabloları blok adresleriyle yazdırır (`--at <addr>`)                 |
+| `bluefox edit <file>`    | Dokunulmayan paket XML'ini koruyarak bir JSON düzenleme listesini temizce uygular    |
+| `bluefox convert <file>` | Sayfaları PDF (`--to pdf`) veya PNG (`--to png --dpi 144 --pages 1-3`) olarak dışa aktarır |
+| `bluefox diff <a> <b>`   | Her iki dosyayı işler ve değişen tam sayfa bölgelerini raporlar                      |
+| `bluefox check <file>`   | OOXML şemalarını, ilişkilerini ve paket bütünlüğünü doğrular                         |
+| `bluefox config`         | Etkin mizanpaj, yazıcı, saat dilimi ve yazı tipi ayarlarını gösterir                 |
+| `bluefox serve`          | Diskteki belgeler için yerel bir Bluefox Docs tarayıcı önizlemesi sunar             |
+| `bluefox mcp`            | `bluefox` komutlarını stdio üzerinden Model Context Protocol araçları olarak sunar   |
+| `bluefox skill`          | Yapay zeka kodlama ajanları için Bluefox beceri kılavuzunu yazdırır veya kurar      |
+| `bluefox update`         | Yayınlanan en son CLI sürümünü kontrol eder veya kurar                               |
 
 ## Yaygın örnekler
 
 ```sh
 # Belgenin tamamını PDF'ye dönüştürün
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # 2 ile 4 arasındaki sayfaları 144 DPI PNG olarak işleyin
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # Yalnızca ikinci tabloyu JSON olarak inceleyin
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # İki sürümü görsel olarak karşılaştırın ve herhangi bir sayfa farklıysa 1 koduyla çıkın
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # Tek bir çalıştırmada bir mizanpaj yapılandırma değerini geçersiz kılın
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
 ## Blok adresleri

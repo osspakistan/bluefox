@@ -29,8 +29,8 @@ use std::path::Path;
 #[cfg(not(target_family = "wasm"))]
 use std::sync::mpsc;
 
-use f_office_docx::transaction::VersionId;
-use f_office_fonts::FontDb;
+use bluefox_docx::transaction::VersionId;
+use bluefox_fonts::FontDb;
 #[cfg(not(target_family = "wasm"))]
 use futures::channel::oneshot;
 
@@ -180,9 +180,9 @@ impl ExportTracker {
 pub enum ExportError {
     /// The edit session could not write the DOCX file.
     Docx(String),
-    /// F-Office could not lay out the DOCX file.
+    /// Bluefox could not lay out the DOCX file.
     Layout(String),
-    /// F-Office could not write the PDF file.
+    /// Bluefox could not write the PDF file.
     Pdf(String),
     /// The host could not store the file.
     Store(String),
@@ -195,7 +195,7 @@ impl fmt::Display for ExportError {
         match self {
             Self::Docx(error) => write!(f, "the DOCX file cannot be written: {error}"),
             Self::Layout(error) => write!(f, "the document cannot be laid out: {error}"),
-            Self::Pdf(error) => write!(f, "F-Office cannot write the PDF: {error}"),
+            Self::Pdf(error) => write!(f, "Bluefox cannot write the PDF: {error}"),
             Self::Store(error) => write!(f, "the file cannot be stored: {error}"),
             Self::LaneStopped => f.write_str("the export stopped before it answered"),
         }
@@ -353,7 +353,7 @@ impl ExportLane {
     fn start(&self) -> Option<mpsc::Sender<LaneJob>> {
         let (jobs, queue) = mpsc::channel::<LaneJob>();
         std::thread::Builder::new()
-            .name(format!("f-office-{}", self.name))
+            .name(format!("bluefox-{}", self.name))
             .spawn(move || {
                 for job in queue {
                     // A panic drops the job's answer, which cancels its receiver; the panic hook

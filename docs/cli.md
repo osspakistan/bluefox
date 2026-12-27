@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI Reference"
-description: "Complete guide to the foffice command-line tool: commands, block addresses, output formats, configuration, and exit codes."
+description: "Complete guide to the bluefox command-line tool: commands, block addresses, output formats, configuration, and exit codes."
 section: "Reference"
 order: 3
 ---
 
-`foffice` is the command line tool of F-Office. It makes new Word (`.docx`) files, reads and edits existing ones, converts them to PDF or PNG and compares two files page by page. It also checks the structure of a file and serves a local preview in the browser, and `foffice mcp` runs it as an MCP server for coding agents. For the same input it always gives the same output, so you can use it in scripts and in CI.
+`bluefox` is the command line tool of Bluefox. It makes new Word (`.docx`) files, reads and edits existing ones, converts them to PDF or PNG and compares two files page by page. It also checks the structure of a file and serves a local preview in the browser, and `bluefox mcp` runs it as an MCP server for coding agents. For the same input it always gives the same output, so you can use it in scripts and in CI.
 
 This page lists every command with examples. It then explains block addresses and the output formats, and it ends with the exit codes. A block address, such as `p12` or `t2/r4/c1`, names one paragraph, table, row or cell of a document.
 
@@ -14,39 +14,39 @@ This page lists every command with examples. It then explains block addresses an
 
 | Command                  | Purpose                                                                    |
 | ------------------------ | -------------------------------------------------------------------------- |
-| `foffice new <file>`     | Create a valid blank `.docx` document (`--page letter` or `a4`)            |
-| `foffice read <file>`    | Print paragraphs and tables with their block addresses (`--at <addr>`)     |
-| `foffice edit <file>`    | Apply a JSON edit list cleanly while preserving untouched package XML      |
-| `foffice convert <file>` | Export pages to PDF (`--to pdf`) or PNG (`--to png --dpi 144 --pages 1-3`) |
-| `foffice redline <a> <b>` | Generate a Word-for-Windows-compatible tracked-change redline DOCX        |
-| `foffice diff <a> <b>`   | Render both files and report exact page regions that changed               |
-| `foffice check <file>`   | Validate OOXML schemas, relationships, and package integrity               |
-| `foffice config`         | Show active layout, printer, timezone, and font settings                   |
-| `foffice serve`          | Serve a local F-Office Docs browser preview for documents on disk          |
-| `foffice mcp`            | Expose `foffice` commands as Model Context Protocol tools over stdio       |
-| `foffice skill`          | Print or install the F-Office skill guide for AI coding agents             |
-| `foffice update`         | Check for or install the latest published CLI release                      |
+| `bluefox new <file>`     | Create a valid blank `.docx` document (`--page letter` or `a4`)            |
+| `bluefox read <file>`    | Print paragraphs and tables with their block addresses (`--at <addr>`)     |
+| `bluefox edit <file>`    | Apply a JSON edit list cleanly while preserving untouched package XML      |
+| `bluefox convert <file>` | Export pages to PDF (`--to pdf`) or PNG (`--to png --dpi 144 --pages 1-3`) |
+| `bluefox redline <a> <b>` | Generate a Word-for-Windows-compatible tracked-change redline DOCX        |
+| `bluefox diff <a> <b>`   | Render both files and report exact page regions that changed               |
+| `bluefox check <file>`   | Validate OOXML schemas, relationships, and package integrity               |
+| `bluefox config`         | Show active layout, printer, timezone, and font settings                   |
+| `bluefox serve`          | Serve a local Bluefox Docs browser preview for documents on disk          |
+| `bluefox mcp`            | Expose `bluefox` commands as Model Context Protocol tools over stdio       |
+| `bluefox skill`          | Print or install the Bluefox skill guide for AI coding agents             |
+| `bluefox update`         | Check for or install the latest published CLI release                      |
 
 ## Common examples
 
 ```sh
 # Convert an entire document to PDF
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # Render pages 2 through 4 as 144 DPI PNGs
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # Inspect only the second table as JSON
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # Compare two revisions visually and exit 1 if any page differs
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # Override a layout configuration value on a single run
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
-For benchmarking F-Office against Microsoft Word (matching Word for Windows references, supplying matching `--fonts`, and aligning `--markup`), see [`BENCHMARKING.md`](../BENCHMARKING.md).
+For benchmarking Bluefox against Microsoft Word (matching Word for Windows references, supplying matching `--fonts`, and aligning `--markup`), see [`BENCHMARKING.md`](../BENCHMARKING.md).
 
 ## Block addresses
 

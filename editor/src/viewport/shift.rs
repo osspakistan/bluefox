@@ -20,13 +20,13 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
-use f_office::Page;
-use f_office_fonts::{FontDb, FontId, OutlineError, PathCommand as GlyphCommand};
-use f_office_paint::{
+use bluefox::Page;
+use bluefox_fonts::{FontDb, FontId, OutlineError, PathCommand as GlyphCommand};
+use bluefox_paint::{
     Clip, Glyph, GlyphRun, Group, GroupClip, ImageItem, Item, PathCommand, PathItem, Point, Rect,
     Turn,
 };
-use f_office_units::Length;
+use bluefox_units::Length;
 
 /// Rows of margin above and below the box of an item, for the pixels that anti-aliasing touches
 /// at its edges.

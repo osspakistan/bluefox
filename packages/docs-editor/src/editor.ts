@@ -37,7 +37,7 @@ import type {
   DocsEditorTheme,
   DocsEditorUpdate,
 } from "./types.js";
-import type * as EditorGlueModule from "./wasm/f_office_editor.js";
+import type * as EditorGlueModule from "./wasm/bluefox_editor.js";
 
 /** The editor's glue, the module that wasm-bindgen writes for the editor's WebAssembly. */
 type EditorGlue = typeof EditorGlueModule;
@@ -45,8 +45,8 @@ type EditorGlue = typeof EditorGlueModule;
 // The glue and the WebAssembly beside this file. A bundler that reads `new URL(..., import.meta.url)`
 // copies both files as they are, and the glue keeps its own address, which the editor's raster
 // worker imports.
-const GLUE_URL = new URL("./wasm/f_office_editor.js", import.meta.url);
-const WASM_URL = new URL("./wasm/f_office_editor_bg.wasm", import.meta.url);
+const GLUE_URL = new URL("./wasm/bluefox_editor.js", import.meta.url);
+const WASM_URL = new URL("./wasm/bluefox_editor_bg.wasm", import.meta.url);
 
 /** The functions of the glue that the package calls. */
 export const GLUE_FUNCTIONS = [
@@ -251,7 +251,7 @@ class EditorHandle implements DocsEditor {
       onError: (value: unknown) => {
         const error = errorOf(value);
         if (error !== null) this.#report(error);
-        else console.error("F-Office editor: an error that does not read", value);
+        else console.error("Bluefox editor: an error that does not read", value);
       },
       onFontsNeeded: (value: unknown) => {
         const families = familiesOf(value);
@@ -293,7 +293,7 @@ class EditorHandle implements DocsEditor {
   #action(value: unknown): void {
     const action = actionOf(value);
     if (action === null) {
-      console.warn("F-Office editor: a host action that does not read", value);
+      console.warn("Bluefox editor: a host action that does not read", value);
       return;
     }
     if (this.#callbacks.onAction) this.#callbacks.onAction(action);
@@ -302,7 +302,7 @@ class EditorHandle implements DocsEditor {
 
   #report(error: DocsEditorError): void {
     if (this.#callbacks.onError) this.#callbacks.onError(error);
-    else console.error(`F-Office editor: ${error.action}: ${error.message}`);
+    else console.error(`Bluefox editor: ${error.action}: ${error.message}`);
   }
 
   /** Loads the files of `families` and adds them to the editor once it has started. */

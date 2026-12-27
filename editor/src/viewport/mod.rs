@@ -1,5 +1,5 @@
 //! The viewport of the editor: a viewer shell in GPUI of the viewer core
-//! ([`f_office_docs::Viewer`]).
+//! ([`bluefox_docs::Viewer`]).
 //!
 //! The viewer core decides what the viewport shows: where each page lies in the scroll area at
 //! the zoom, which pages are near the viewport, and which drawings of them to make and which to
@@ -42,13 +42,13 @@ use std::collections::VecDeque;
 use std::ops::Range;
 use std::sync::Arc;
 
-use f_office::{LinkTarget, Page, StoryParagraph, TextLine, TextStory};
-use f_office_docs::{
+use bluefox::{LinkTarget, Page, StoryParagraph, TextLine, TextStory};
+use bluefox_docs::{
     CaretMove, DrawRequest, Frame, Handled, HitKind, PIXELS_PER_POINT, PagePoint, PointerEvent,
     Rect, ScrollBlock, TableLine, TextPlace, TextRange, Viewer, Zoom,
 };
-use f_office_fonts::FontDb;
-use f_office_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
+use bluefox_fonts::FontDb;
+use bluefox_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
 use web_time::Instant;
 
 use crate::doc::{DocSession, PageChange, StorySync};
@@ -409,7 +409,7 @@ impl Viewport {
         if on {
             let (width, height, dpr) = self.size;
             if width > 0.0 && height > 0.0 {
-                let pad = 2.0 * f_office_docs::GAP;
+                let pad = 2.0 * bluefox_docs::GAP;
                 self.viewer.resize(width + pad, height + pad, dpr);
             }
             self.viewer.set_zoom(Zoom::FitWidth, None);
@@ -542,7 +542,7 @@ impl Viewport {
         }
         self.size = size;
         if self.paper_only {
-            let pad = 2.0 * f_office_docs::GAP;
+            let pad = 2.0 * bluefox_docs::GAP;
             self.viewer
                 .resize(width + pad, height + pad, device_pixel_ratio);
             self.viewer.set_zoom(Zoom::FitWidth, None);
@@ -696,7 +696,7 @@ impl Viewport {
             }
         }
         let event = if self.paper_only {
-            let gap = f_office_docs::GAP;
+            let gap = bluefox_docs::GAP;
             match event {
                 PointerEvent::Down(mut down) => {
                     down.at = (down.at.0 + gap, down.at.1 + gap);
@@ -1388,8 +1388,8 @@ impl Viewport {
                 Some(Patch::band(drawing.strips().clone(), top, bottom))
             }
             PageChange::Whole => {
-                let size = f_office_raster::page_size(page, request.dpi).ok()?;
-                if f_office_raster::page_size(drawing.page(), request.dpi).ok()? != size {
+                let size = bluefox_raster::page_size(page, request.dpi).ok()?;
+                if bluefox_raster::page_size(drawing.page(), request.dpi).ok()? != size {
                     return None;
                 }
                 let plan = shift::plan(
@@ -1500,7 +1500,7 @@ impl Viewport {
     pub fn last_visible_page(&self) -> Option<usize> {
         let frame = self.frame.as_ref()?;
         let pad = if self.paper_only {
-            f_office_docs::GAP
+            bluefox_docs::GAP
         } else {
             0.0
         };
@@ -1558,7 +1558,7 @@ impl Viewport {
             .iter()
             .find(|shown| {
                 let place = self.in_viewport(frame, shown.place);
-                place.bottom() + f_office_docs::GAP * PAGE_GAP_SHARE >= at.1
+                place.bottom() + bluefox_docs::GAP * PAGE_GAP_SHARE >= at.1
             })
             .or_else(|| frame.pages.last())?;
         let place = self.in_viewport(frame, shown.place);
@@ -1812,7 +1812,7 @@ impl Viewport {
     /// `rect` of the scroll area of `frame`, moved to the viewport's coordinates.
     fn in_viewport(&self, frame: &Frame, rect: Rect) -> Rect {
         let inset = if self.paper_only {
-            f_office_docs::GAP
+            bluefox_docs::GAP
         } else {
             0.0
         };

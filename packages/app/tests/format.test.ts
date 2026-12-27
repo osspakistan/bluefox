@@ -26,7 +26,7 @@ describe("formatClock", () => {
 describe("revisionAuthor", () => {
   it("names the client first, then the source", () => {
     expect(revisionAuthor({ source: "agent", client_name: "codex" })).toBe("Codex");
-    expect(revisionAuthor({ source: "cli", client_name: null })).toBe("foffice edit");
+    expect(revisionAuthor({ source: "cli", client_name: null })).toBe("bluefox edit");
     expect(revisionAuthor({ source: "disk", client_name: null })).toBe("On disk");
     expect(revisionAuthor({ source: "undo", client_name: null })).toBe("Undo");
     expect(revisionAuthor({ source: "redo", client_name: null })).toBe("Redo");
@@ -43,7 +43,7 @@ describe("revisionLabel", () => {
   });
 
   it("leaves out empty parts", () => {
-    expect(revisionLabel({ at: "bad", source: "cli", client_name: null, summary: "" })).toBe("foffice edit");
+    expect(revisionLabel({ at: "bad", source: "cli", client_name: null, summary: "" })).toBe("bluefox edit");
   });
 });
 

@@ -175,7 +175,7 @@ describe("editActor", () => {
   });
 
   it("names the CLI and nobody for other sources", () => {
-    expect(editActor({ source: "cli", client_name: null }, [claude], "d1")).toBe("foffice edit");
+    expect(editActor({ source: "cli", client_name: null }, [claude], "d1")).toBe("bluefox edit");
     expect(editActor({ source: "disk", client_name: null }, [claude], "d1")).toBeNull();
     expect(editActor({ source: "undo", client_name: null }, [claude], "d1")).toBeNull();
   });

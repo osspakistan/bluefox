@@ -908,11 +908,11 @@ mod tests {
     /// A session of one paragraph with `text`, whose writer is named, and whose text shows the
     /// tracked changes as the editor's pages do ([`crate::doc::editing_options`]).
     fn session(text: &str) -> EditorSession {
-        let bytes = f_office::blank_document(&f_office::BlankDocument::default())
-            .expect("a blank document");
-        let mut options = f_office::Options::default();
+        let bytes =
+            bluefox::blank_document(&bluefox::BlankDocument::default()).expect("a blank document");
+        let mut options = bluefox::Options::default();
         options.markup_mode = crate::doc::editing_options().markup_mode;
-        let source = f_office::PreparedDocument::open(&bytes, &options)
+        let source = bluefox::PreparedDocument::open(&bytes, &options)
             .and_then(|prepared| prepared.source_document())
             .expect("the document reads");
         let mut session = EditorSession::new(source, bytes).expect("the document edits");

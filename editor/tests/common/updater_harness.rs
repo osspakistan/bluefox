@@ -18,12 +18,12 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
 
-use ed25519_dalek::{Signer as _, SigningKey};
-use f_office_editor::channel::Channel;
-use f_office_editor::host::desktop::updater::{
+use bluefox_editor::channel::Channel;
+use bluefox_editor::host::desktop::updater::{
     MANIFEST_SCHEMA_VERSION, ReleaseArtifact, ReleaseManifest, TrustedPublicKey, UpdateConfig,
     sha256_hex,
 };
+use ed25519_dalek::{Signer as _, SigningKey};
 
 static NEXT_DIR_ID: AtomicU64 = AtomicU64::new(0);
 
@@ -31,7 +31,7 @@ static NEXT_DIR_ID: AtomicU64 = AtomicU64::new(0);
 pub fn temp_dir(label: &str) -> PathBuf {
     let id = NEXT_DIR_ID.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!(
-        "f-office-updater-test-{label}-{}-{id}",
+        "bluefox-updater-test-{label}-{}-{id}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
@@ -72,7 +72,7 @@ fn compile_probe_binary(dir: &Path, name: &str, version: &str, healthy: bool) ->
         "eprintln!(\"simulated self-check failure\"); std::process::exit(42);".to_owned()
     };
     let program = format!(
-        "fn main() {{\n    let args: Vec<String> = std::env::args().skip(1).collect();\n    if args.iter().any(|a| a == \"--self-check\") {{ {self_check_stmt} }}\n    println!(\"f-office {version}\");\n}}\n"
+        "fn main() {{\n    let args: Vec<String> = std::env::args().skip(1).collect();\n    if args.iter().any(|a| a == \"--self-check\") {{ {self_check_stmt} }}\n    println!(\"bluefox {version}\");\n}}\n"
     );
     fs::write(&src, program).expect("write probe source");
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
@@ -150,18 +150,18 @@ pub fn pack_tar_gz(staging_root: &Path, entry_name: &str) -> Vec<u8> {
     bytes
 }
 
-/// Creates a fake macOS `.app` bundle at `<parent>/F-Office.app` with `bin_bytes` at
-/// `Contents/MacOS/f-office-desktop` and returns the `.app` bundle path.
+/// Creates a fake macOS `.app` bundle at `<parent>/Bluefox.app` with `bin_bytes` at
+/// `Contents/MacOS/bluefox-desktop` and returns the `.app` bundle path.
 pub fn write_fake_macos_bundle(parent: &Path, bundle_name: &str, bin_bytes: &[u8]) -> PathBuf {
     let bundle = parent.join(bundle_name);
     let macos_bin = bundle
         .join("Contents")
         .join("MacOS")
-        .join("f-office-desktop");
+        .join("bluefox-desktop");
     write_native_executable(&macos_bin, bin_bytes);
     fs::write(
         bundle.join("Contents").join("Info.plist"),
-        "<plist><dict><key>CFBundleExecutable</key><string>f-office-desktop</string></dict></plist>",
+        "<plist><dict><key>CFBundleExecutable</key><string>bluefox-desktop</string></dict></plist>",
     )
     .expect("write Info.plist");
     bundle

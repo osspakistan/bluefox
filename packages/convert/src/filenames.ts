@@ -121,10 +121,10 @@ export function allocateUniqueOutputPath(
   }
 }
 
-/** Returns the default batch ZIP filename `f-office-pdfs-YYYY-MM-DD.zip`. */
+/** Returns the default batch ZIP filename `bluefox-pdfs-YYYY-MM-DD.zip`. */
 export function defaultZipFilename(date: Date = new Date()): string {
   const y = String(date.getFullYear());
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
-  return `f-office-pdfs-${y}-${m}-${d}.zip`;
+  return `bluefox-pdfs-${y}-${m}-${d}.zip`;
 }

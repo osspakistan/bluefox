@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { FOfficeApp } from "./App.js";
+import { BluefoxApp } from "./App.js";
 import "./app.css";
 import { exchangeBootstrapFromHash } from "./store/api.js";
 import { eventStore } from "./store/event-store.js";
@@ -12,7 +12,7 @@ async function boot() {
   if (!rootEl) return;
   createRoot(rootEl).render(
     <StrictMode>
-      <FOfficeApp />
+      <BluefoxApp />
     </StrictMode>,
   );
 }

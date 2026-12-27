@@ -4,7 +4,7 @@
 //! over the whole window while the editor page menu is open. Each test reads the shape that the
 //! view's last frame set.
 
-use f_office_editor::view::{EditorView, PointerShape};
+use bluefox_editor::view::{EditorView, PointerShape};
 use gpui::{
     CursorStyle, Entity, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext,
     point, px,

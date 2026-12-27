@@ -4,7 +4,7 @@
  * integration and browser guides (`integrate.md` and `browser.md`) and from the
  * package READMEs of PACKAGE_DOC_FILES, and typechecks them with strict
  * `tsc --noEmit` against the built local workspace declarations for
- * `@f-office/{core,docs,docs-react,docs-editor,convert,locales}`.
+ * `@bluefox/{core,docs,docs-react,docs-editor,convert,locales}`.
  *
  * Pass `--docs-dir <path>` to check a custom docs folder; otherwise checks
  * `docs/` at the repository root (or the unique top-level mirror folder
@@ -170,7 +170,7 @@ if (snippets.length === 0) {
   process.exit(1);
 }
 
-const tempRoot = mkdtempSync(path.join(tmpdir(), "f-office-doc-snippets-"));
+const tempRoot = mkdtempSync(path.join(tmpdir(), "bluefox-doc-snippets-"));
 const snippetByName = new Map();
 
 try {
@@ -219,30 +219,30 @@ try {
       types: ["node"],
       typeRoots,
       paths: {
-        "@f-office/core": [path.join(packagesDir, "core/dist/index.d.ts")],
-        "@f-office/core/*": [path.join(packagesDir, "core/dist/*.d.ts")],
-        "@f-office/docs": [path.join(packagesDir, "docs/dist/index.d.ts")],
-        "@f-office/docs/*": [path.join(packagesDir, "docs/dist/*.d.ts")],
-        "@f-office/docs-react": [
+        "@bluefox/core": [path.join(packagesDir, "core/dist/index.d.ts")],
+        "@bluefox/core/*": [path.join(packagesDir, "core/dist/*.d.ts")],
+        "@bluefox/docs": [path.join(packagesDir, "docs/dist/index.d.ts")],
+        "@bluefox/docs/*": [path.join(packagesDir, "docs/dist/*.d.ts")],
+        "@bluefox/docs-react": [
           path.join(packagesDir, "docs-react/dist/index.d.ts"),
         ],
-        "@f-office/docs-react/*": [
+        "@bluefox/docs-react/*": [
           path.join(packagesDir, "docs-react/dist/*.d.ts"),
         ],
-        "@f-office/docs-editor": [
+        "@bluefox/docs-editor": [
           path.join(packagesDir, "docs-editor/dist/index.d.ts"),
         ],
-        "@f-office/docs-editor/wasm-glue": [
-          path.join(packagesDir, "docs-editor/dist/wasm/f_office_editor.d.ts"),
+        "@bluefox/docs-editor/wasm-glue": [
+          path.join(packagesDir, "docs-editor/dist/wasm/bluefox_editor.d.ts"),
         ],
-        "@f-office/convert": [
+        "@bluefox/convert": [
           path.join(packagesDir, "convert/dist/index.d.ts"),
         ],
-        "@f-office/convert/*": [path.join(packagesDir, "convert/dist/*.d.ts")],
-        "@f-office/locales": [
+        "@bluefox/convert/*": [path.join(packagesDir, "convert/dist/*.d.ts")],
+        "@bluefox/locales": [
           path.join(packagesDir, "locales/dist/index.d.ts"),
         ],
-        "@f-office/locales/*": [
+        "@bluefox/locales/*": [
           path.join(packagesDir, "locales/dist/catalogs/*.d.ts"),
         ],
         react: [path.join(reactTypesDir, "react/index.d.ts")],

@@ -1,6 +1,6 @@
 //! The rows "Enter, Tab and Shift+Tab" of the contract's edge-case table.
 
-use f_office_editor::contract::{Alignment, BuiltInStyle, EditorCommand};
+use bluefox_editor::contract::{Alignment, BuiltInStyle, EditorCommand};
 use gpui::TestAppContext;
 
 use crate::support::{
@@ -260,7 +260,7 @@ fn tab_at_paragraph_start_sets_first_line_indent(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn column_break_horizontal_line_columns_and_paint_format_interaction(cx: &mut TestAppContext) {
-    use f_office_editor::contract::{Alignment, TriState};
+    use bluefox_editor::contract::{Alignment, TriState};
     use gpui::Modifiers;
 
     let (view, cx) = open(cx, &plain(&["First para", "Second para"]));
@@ -269,7 +269,7 @@ fn column_break_horizontal_line_columns_and_paint_format_interaction(cx: &mut Te
     place_caret(&view, cx, 5);
     cx.simulate_keystrokes(&secondary_key("secondary-shift-enter"));
     let bytes = view.read_with(cx, |view, _| view.doc().session().to_docx_bytes().unwrap());
-    let pkg = f_office_opc::Package::open(&bytes, &f_office_opc::Limits::default()).unwrap();
+    let pkg = bluefox_opc::Package::open(&bytes, &bluefox_opc::Limits::default()).unwrap();
     let doc_xml = String::from_utf8(pkg.part("word/document.xml").unwrap().to_vec()).unwrap();
     assert!(doc_xml.contains(r#"<w:br w:type="column"/>"#));
 
@@ -387,7 +387,7 @@ fn tab_moves_through_table_cells_and_adds_a_row_after_the_last(cx: &mut TestAppC
     let (layout_error, laid_out_paragraphs) = view.read_with(cx, |view, _| {
         (
             view.doc().layout_error().map(str::to_owned),
-            view.doc().story_text(f_office::TextStory::Body).len(),
+            view.doc().story_text(bluefox::TextStory::Body).len(),
         )
     });
     assert_eq!(

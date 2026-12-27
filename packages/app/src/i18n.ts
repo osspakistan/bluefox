@@ -1,5 +1,5 @@
-import { useDocsI18n } from "@f-office/docs-react/http";
-import { createTranslator, type PartialMessages, type Translate } from "@f-office/locales";
+import { useDocsI18n } from "@bluefox/docs-react/http";
+import { createTranslator, type PartialMessages, type Translate } from "@bluefox/locales";
 import { useMemo } from "react";
 
 export const APP_ENGLISH_MESSAGES = {
@@ -20,10 +20,10 @@ export const APP_ENGLISH_MESSAGES = {
   "app.agent.state.idle": "Idle",
   "app.agent.state.reading": "Reading",
   "app.agent.youPointAt": "You point at {address}",
-  "app.banner.notAnswering": "foffice serve is not answering. The pages show the last version.",
+  "app.banner.notAnswering": "bluefox serve is not answering. The pages show the last version.",
   "app.banner.tryNow": "Try now",
-  "app.boot.connecting": "Connecting to foffice",
-  "app.boot.connectingEllipsis": "Connecting to foffice…",
+  "app.boot.connecting": "Connecting to bluefox",
+  "app.boot.connectingEllipsis": "Connecting to bluefox…",
   "app.compare.after": "After",
   "app.compare.before": "Before",
   "app.compare.changed": "Changed",
@@ -49,12 +49,12 @@ export const APP_ENGLISH_MESSAGES = {
   "app.connect.commandHint": "Agents that start a command find this server by themselves:",
   "app.connect.tokenHint": "The bearer token stays in {label}; this page never sees it.",
   "app.connect.urlHint": "Agents that take a URL use Streamable HTTP:",
-  "app.connection.authLost": "Lost the link to foffice",
-  "app.connection.booting": "Connecting to foffice",
-  "app.connection.connected": "Connected to foffice",
-  "app.connection.reconnecting": "Reconnecting to foffice",
+  "app.connection.authLost": "Lost the link to bluefox",
+  "app.connection.booting": "Connecting to bluefox",
+  "app.connection.connected": "Connected to bluefox",
+  "app.connection.reconnecting": "Reconnecting to bluefox",
   "app.dropWarning":
-    "The browser does not tell this page where a dropped file is on disk, so it cannot open it in place. Run foffice open with the file, or add its folder.",
+    "The browser does not tell this page where a dropped file is on disk, so it cannot open it in place. Run bluefox open with the file, or add its folder.",
   "app.error.openFailed": "Could not open the document",
   "app.error.redoFailed": "The redo was not applied.",
   "app.error.undoFailed": "The undo was not applied.",
@@ -62,8 +62,8 @@ export const APP_ENGLISH_MESSAGES = {
   "app.export.markdown": "Export Markdown",
   "app.export.menu": "Download or export",
   "app.export.pdf": "Export PDF",
-  "app.linkLost.body": "Run foffice link (or foffice open) in a terminal to pair this browser.",
-  "app.linkLost.title": "This page lost its link to foffice",
+  "app.linkLost.body": "Run bluefox link (or bluefox open) in a terminal to pair this browser.",
+  "app.linkLost.title": "This page lost its link to bluefox",
   "app.notes.addShortcut": "Point at a paragraph and press Ctrl+Alt+M to leave a note for agents.",
   "app.notes.closeAria": "Close the notes pane",
   "app.notes.closeTitle": "Close (Alt+N)",
@@ -72,7 +72,7 @@ export const APP_ENGLISH_MESSAGES = {
   "app.notes.delete": "Delete the note",
   "app.notes.document": "document",
   "app.notes.ephemeral":
-    "Agents read these notes. They are not saved in the file and end when foffice serve stops.",
+    "Agents read these notes. They are not saved in the file and end when bluefox serve stops.",
   "app.notes.label": "Notes",
   "app.notes.show": "Show",
   "app.notes.title": "Notes for agents",
@@ -106,7 +106,7 @@ export const APP_ENGLISH_MESSAGES = {
   "app.rail.hide": "Hide the sidebar",
   "app.rail.hideWithKey": "Hide the sidebar ({key})",
   "app.rail.noDocxFiles": "No .docx files",
-  "app.rail.noFolders": "No folders yet. Run foffice open ./folder or add one.",
+  "app.rail.noFolders": "No folders yet. Run bluefox open ./folder or add one.",
   "app.rail.noMatches": "No file matches “{query}”.",
   "app.rail.openDocs": "Open documents",
   "app.rail.openFile": "Open a file",
@@ -136,7 +136,7 @@ export const APP_ENGLISH_MESSAGES = {
   "app.undo.lastEdit": "the last edit",
   "app.undo.missingFile": "The file was moved or deleted on disk",
   "app.undo.none": "No edits to undo",
-  "app.undo.offline": "Waiting for foffice",
+  "app.undo.offline": "Waiting for bluefox",
   "app.undo.titleSummary": "Undo {summary} (Ctrl+Z)",
   "app.welcome.connectAgent": "Connect an agent",
   "app.welcome.noteAddFolder": "adds the folder",
@@ -164,7 +164,7 @@ export interface AppI18nValue {
   readonly t: Translate<AppMessageKey>;
 }
 
-/** Reads the active UI locale and translator for `@f-office/app` components. */
+/** Reads the active UI locale and translator for `@bluefox/app` components. */
 export function useAppI18n(): AppI18nValue {
   const { locale, dir, messages } = useDocsI18n();
   const t = useMemo(

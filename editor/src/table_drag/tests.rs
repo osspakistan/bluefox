@@ -1,5 +1,5 @@
-use f_office_docs::{StoryOffset, TableLineKind, TextPlace};
-use f_office_docx::TextStory;
+use bluefox_docs::{StoryOffset, TableLineKind, TextPlace};
+use bluefox_docx::TextStory;
 use gpui::CursorStyle;
 
 use super::{TableDrag, guide_range, resize_shape};

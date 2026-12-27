@@ -53,8 +53,8 @@ describe("the name of the open doc", () => {
     await user.keyboard("Plan{Enter}");
     expect(screen.getByRole("heading", { name: "Plan" })).toBeDefined();
     // Enter goes back to the document, as in Word and Google Docs.
-    expect(document.activeElement?.localName).toBe("f-office-docs");
-    expect(document.title).toBe("Plan.docx — F-Office Docs");
+    expect(document.activeElement?.localName).toBe("bluefox-docs");
+    expect(document.title).toBe("Plan.docx — Bluefox Docs");
     expect(open).toHaveBeenCalledTimes(1);
     // A reload opens the kept copy under the new name.
     await waitFor(async () => {
@@ -68,7 +68,7 @@ describe("the name of the open doc", () => {
     await user.click(screen.getByRole("button", { name: "report" }));
     await user.keyboard("Other{Escape}");
     expect(screen.getByRole("heading", { name: "report" })).toBeDefined();
-    expect(document.activeElement?.localName).toBe("f-office-docs");
+    expect(document.activeElement?.localName).toBe("bluefox-docs");
     await user.click(screen.getByRole("button", { name: "report" }));
     await user.keyboard("{Backspace}{Enter}");
     expect(screen.getByRole("heading", { name: "report" })).toBeDefined();
@@ -110,7 +110,7 @@ describe("the name of the open doc", () => {
       ),
     ).toBeDefined();
     // The dialog hides the page from the accessibility tree; the tab shows the name back.
-    expect(document.title).toBe("Plan.docx — F-Office Docs");
+    expect(document.title).toBe("Plan.docx — Bluefox Docs");
   });
 
   it("is plain text, and File has no Rename, where the rename is off", async () => {

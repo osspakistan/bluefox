@@ -6,8 +6,8 @@
 use std::cell::OnceCell;
 use std::sync::Arc;
 
-use f_office_docs::{Rect, TextPlace, TextRange};
-use f_office_docx::TextStory;
+use bluefox_docs::{Rect, TextPlace, TextRange};
+use bluefox_docx::TextStory;
 use gpui::{
     AnyElement, Context, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement,
     SharedString, Styled, TextRun, Window, div, px, rgb,

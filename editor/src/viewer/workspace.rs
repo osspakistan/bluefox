@@ -6,7 +6,7 @@ use std::{
     rc::Rc,
 };
 
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use gpui::{
     AnyElement, AppContext as _, Context, Entity, ExternalPaths, FocusHandle, Focusable as _,
     InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, ParentElement as _, Render,
@@ -25,6 +25,8 @@ use super::{Reader, ReaderEvent, bluefox_mark, file_name};
 use crate::chrome::icons::Icon;
 use crate::contract::ThemeMode;
 use crate::host::desktop::dialog;
+use crate::i18n::MessageKey as M;
+use crate::language::{self, say};
 use crate::library::{self, Recent};
 use crate::theme::{self, ChromeTheme};
 
@@ -87,6 +89,10 @@ pub(super) struct Workspace {
     pub home: bool,
     /// The File menu is open.
     pub menu: bool,
+    /// The File menu lists the languages.
+    pub languages: bool,
+    /// Home lists the languages.
+    pub home_languages: bool,
     /// The Open from URL box is open over a document.
     pub url_box: bool,
     pub url: Entity<InputState>,
@@ -107,8 +113,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let url = cx
-            .new(|cx| InputState::new(window, cx).placeholder("Paste a direct link to a document"));
+        let url = cx.new(|cx| InputState::new(window, cx).placeholder(say(M::ReaderPasteLink)));
         let url_events = cx.subscribe_in(
             &url,
             window,
@@ -130,6 +135,8 @@ impl Workspace {
             next_id: 0,
             home: true,
             menu: false,
+            languages: false,
+            home_languages: false,
             url_box: false,
             url,
             _url_events: url_events,
@@ -511,6 +518,22 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Switches the language, including the text already in the fields.
+    pub(super) fn speak(&mut self, code: &str, window: &mut Window, cx: &mut Context<Self>) {
+        language::choose(code);
+        self.url.update(cx, |url, cx| {
+            url.set_placeholder(say(M::ReaderPasteLink), window, cx);
+        });
+        let docs = self.tabs.iter().flat_map(|tab| tab.panes.iter().flatten());
+        for doc in docs {
+            doc.reader.update(cx, |reader, cx| reader.speak(window, cx));
+        }
+        self.menu = false;
+        self.languages = false;
+        self.home_languages = false;
+        cx.refresh_windows();
+    }
+
     fn keys(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let key = &event.keystroke;
         if key.modifiers.control || key.modifiers.platform {
@@ -677,7 +700,7 @@ impl Workspace {
                     .h(px(22.0))
                     .px_1()
                     .flex_none()
-                    .tooltip("More open tabs")
+                    .tooltip(say(M::ReaderMoreTabs))
                     .child(
                         div()
                             .flex()
@@ -699,7 +722,7 @@ impl Workspace {
                     .size(px(22.0))
                     .p_0()
                     .flex_none()
-                    .tooltip("Home (Ctrl+T)")
+                    .tooltip(say(M::ReaderHomeTip))
                     .child(Icon::Plus.element(12.0, palette.foreground.hsla()))
                     .on_click(cx.listener(|space, _, window, cx| space.go_home(window, cx)))
             }))
@@ -718,7 +741,7 @@ impl Workspace {
                 .tooltip(label)
                 .child(icon.element(12.0, palette.foreground.hsla()))
         };
-        let word = |id, label: &'static str, on: bool| {
+        let word = |id, label: SharedString, on: bool| {
             let button = Button::new(id).label(label).h(px(22.0)).px_2().text_sm();
             if on {
                 button.secondary()
@@ -733,15 +756,17 @@ impl Workspace {
             .gap_1()
             .child(img(bluefox_mark(dark)).size(px(16.0)).mr_1())
             .child(
-                word("home", "Home", self.home)
+                word("home", say(M::ReaderHome), self.home)
                     .on_click(cx.listener(|space, _, window, cx| space.go_home(window, cx))),
             )
             .child(
-                word("file", "File", self.menu).on_click(cx.listener(|space, _, _, cx| {
-                    space.menu = !space.menu;
-                    space.tab_list = false;
-                    cx.notify();
-                })),
+                word("file", say(M::CommonFile), self.menu).on_click(cx.listener(
+                    |space, _, _, cx| {
+                        space.menu = !space.menu;
+                        space.tab_list = false;
+                        cx.notify();
+                    },
+                )),
             );
         let right = div()
             .flex_none()
@@ -753,9 +778,9 @@ impl Workspace {
                     "split",
                     Icon::Columns,
                     if full {
-                        "No room for more panes"
+                        say(M::ReaderNoRoom)
                     } else {
-                        "Split into panes (Ctrl+\\)"
+                        say(M::ReaderSplit)
                     },
                 )
                 .disabled(full)
@@ -765,7 +790,11 @@ impl Workspace {
                 control(
                     "theme",
                     if dark { Icon::Sun } else { Icon::Moon },
-                    if dark { "Light mode" } else { "Dark mode" },
+                    if dark {
+                        say(M::ReaderLightMode)
+                    } else {
+                        say(M::ReaderDarkMode)
+                    },
                 )
                 .on_click(cx.listener(move |_, _, window, cx| {
                     let mode = if dark {
@@ -781,7 +810,7 @@ impl Workspace {
         let right = right
             .child(div().h(px(12.0)).w(px(1.0)).bg(palette.border.hsla()))
             .child(
-                control("minimize", Icon::Minus, "Minimize")
+                control("minimize", Icon::Minus, say(M::ReaderMinimize))
                     .on_click(|_, window, _| window.minimize_window()),
             )
             .child(
@@ -792,11 +821,17 @@ impl Workspace {
                     } else {
                         Icon::WindowMaximize
                     },
-                    if maximized { "Restore" } else { "Maximize" },
+                    if maximized {
+                        say(M::AppCompareRestore)
+                    } else {
+                        say(M::ReaderMaximize)
+                    },
                 )
                 .on_click(|_, window, _| window.zoom_window()),
             )
-            .child(control("close", Icon::Close, "Close").on_click(|_, _, cx| cx.quit()));
+            .child(
+                control("close", Icon::Close, say(M::CommonClose)).on_click(|_, _, cx| cx.quit()),
+            );
 
         let bar = TitleBar::new()
             .window_controls(false)
@@ -938,47 +973,44 @@ impl Workspace {
                     reader.fit_to(width, cx);
                 });
             }
-            let header =
-                split.then(|| {
-                    let current = pane == tab.focused;
-                    div()
-                        .flex()
-                        .flex_none()
-                        .items_center()
-                        .h(px(24.0))
-                        .pl_2()
-                        .pr_1()
-                        .border_t_2()
-                        .border_color(if current {
-                            palette.primary.hsla()
-                        } else {
-                            palette.border.hsla()
-                        })
-                        .bg(palette.card.hsla())
-                        .text_xs()
-                        .text_color(if current {
-                            palette.foreground.hsla()
-                        } else {
-                            palette.muted_foreground.hsla()
-                        })
-                        .child(
-                            div().flex_1().min_w_0().truncate().child(
-                                doc.map_or_else(|| "New pane".to_owned(), |d| d.name.clone()),
-                            ),
-                        )
-                        .child(
-                            Button::new(("close-pane", pane))
-                                .ghost()
-                                .size(px(18.0))
-                                .p_0()
-                                .tooltip("Close this pane")
-                                .child(Icon::Close.element(9.0, palette.muted_foreground.hsla()))
-                                .on_click(cx.listener(move |space, _, window, cx| {
-                                    cx.stop_propagation();
-                                    space.close_pane(at, pane, window, cx);
-                                })),
-                        )
-                });
+            let header = split.then(|| {
+                let current = pane == tab.focused;
+                div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .h(px(24.0))
+                    .pl_2()
+                    .pr_1()
+                    .border_t_2()
+                    .border_color(if current {
+                        palette.primary.hsla()
+                    } else {
+                        palette.border.hsla()
+                    })
+                    .bg(palette.card.hsla())
+                    .text_xs()
+                    .text_color(if current {
+                        palette.foreground.hsla()
+                    } else {
+                        palette.muted_foreground.hsla()
+                    })
+                    .child(div().flex_1().min_w_0().truncate().child(
+                        doc.map_or_else(|| say(M::ReaderNewPane).to_string(), |d| d.name.clone()),
+                    ))
+                    .child(
+                        Button::new(("close-pane", pane))
+                            .ghost()
+                            .size(px(18.0))
+                            .p_0()
+                            .tooltip(say(M::ReaderClosePane))
+                            .child(Icon::Close.element(9.0, palette.muted_foreground.hsla()))
+                            .on_click(cx.listener(move |space, _, window, cx| {
+                                cx.stop_propagation();
+                                space.close_pane(at, pane, window, cx);
+                            })),
+                    )
+            });
             let body = match doc {
                 Some(doc) => div()
                     .flex_1()
@@ -1019,7 +1051,7 @@ impl Workspace {
     fn pane_home(&self, pane: usize, cx: &mut Context<Self>) -> AnyElement {
         let palette = ChromeTheme::palette(cx);
         let muted = palette.muted_foreground.hsla();
-        let heading = |text: &'static str| div().pt_2().text_xs().text_color(muted).child(text);
+        let heading = |text: SharedString| div().pt_2().text_xs().text_color(muted).child(text);
         let row = move |id: (&'static str, usize), name: String| {
             div()
                 .id(id)
@@ -1060,12 +1092,12 @@ impl Workspace {
             .gap_1()
             .child(
                 Button::new(("open-here", pane))
-                    .label("Open a file")
+                    .label(say(M::AppRailOpenFile))
                     .primary()
                     .on_click(cx.listener(|space, _, window, cx| space.open(window, cx))),
             );
         if !open.is_empty() {
-            list = list.child(heading("Open tabs"));
+            list = list.child(heading(say(M::ReaderOpenTabs)));
         }
         for (index, (id, name)) in open.into_iter().enumerate() {
             list = list.child(row(("pane-open", index), name).on_click(cx.listener(
@@ -1077,7 +1109,7 @@ impl Workspace {
             )));
         }
         if !recent.is_empty() {
-            list = list.child(heading("Recent"));
+            list = list.child(heading(say(M::AppQuickOpenGroupRecent)));
         }
         for (index, entry) in recent.into_iter().enumerate() {
             list = list.child(
@@ -1210,7 +1242,7 @@ impl Render for Workspace {
                             .child(div().flex_1().min_w_0().child(error))
                             .child(
                                 Button::new("dismiss-error")
-                                    .label("Close")
+                                    .label(say(M::CommonClose))
                                     .ghost()
                                     .on_click(cx.listener(|space, _, _, cx| {
                                         space.error = None;

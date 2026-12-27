@@ -10,8 +10,8 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
-use f_office_docs::Zoom;
-use f_office_raster::{RasterRequest, RasterWorkerEngine, ResourceDigest};
+use bluefox_docs::Zoom;
+use bluefox_raster::{RasterRequest, RasterWorkerEngine, ResourceDigest};
 
 use super::{OUTSTANDING_PIXEL_BYTES, PageWork, RasterLane, Started, TASKS_IN_FLIGHT, Taken};
 use crate::contract::EditorCommand;

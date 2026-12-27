@@ -8,10 +8,10 @@ use std::fmt::{self, Write as _};
 use std::ops::Range;
 use std::sync::Arc;
 
-use f_office::transaction::{
+use bluefox::transaction::{
     Affinity, BlockChange, ChangeSet, EditPosition, NodeKey, SourceDocument, VersionId, WordCount,
 };
-use f_office_docx::StoryKey;
+use bluefox_docx::StoryKey;
 
 use crate::work::{self, Counter};
 
@@ -551,10 +551,10 @@ pub(crate) fn utf8_of_utf16(text: &str, utf16: usize) -> usize {
 mod tests {
     use std::sync::Arc;
 
-    use f_office::transaction::{
+    use bluefox::transaction::{
         Affinity, Edit, EditPosition, EditRange, HistoryMode, NewTable, NodeKey, SourceDocument,
     };
-    use f_office::{Options, PreparedDocument};
+    use bluefox::{Options, PreparedDocument};
 
     use super::FlatText;
     use crate::doc::build_sample_docx;

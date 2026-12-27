@@ -2,12 +2,12 @@ import { act } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
+import { BluefoxDocsElement } from "@bluefox/docs";
 import { DocsApp } from "../src/docs-app.js";
 import { must } from "./fake.js";
 import { leavePage, SilentWorker } from "./page-mount.js";
 
-const THEME_KEY = "f-office-viewer:theme";
+const THEME_KEY = "bluefox-viewer:theme";
 
 let root: Root | null = null;
 
@@ -26,8 +26,8 @@ afterEach(() => {
  * errors that React recovered from, such as a mismatch of the HTML.
  */
 async function hydrated(before: () => void) {
-  FOfficeDocsElement.createWorker = () => new SilentWorker();
-  vi.spyOn(FOfficeDocsElement.prototype, "open").mockResolvedValue(1);
+  BluefoxDocsElement.createWorker = () => new SilentWorker();
+  vi.spyOn(BluefoxDocsElement.prototype, "open").mockResolvedValue(1);
   const html = renderToString(<DocsApp keeper={null} />);
   before();
   const container = document.createElement("div");
@@ -43,7 +43,7 @@ async function hydrated(before: () => void) {
     await Promise.resolve();
   });
   const docsRoot = must(
-    container.querySelector<HTMLElement>(".f-office-docs-root"),
+    container.querySelector<HTMLElement>(".bluefox-docs-root"),
   );
   return { container, docsRoot, errors };
 }
@@ -67,7 +67,7 @@ describe("hydration of a server render", () => {
     watch.disconnect();
 
     expect(errors).toEqual([]);
-    expect(docsRoot.dataset["fOfficeTheme"]).toBe("dark");
+    expect(docsRoot.dataset["bluefoxTheme"]).toBe("dark");
     expect(document.documentElement.dataset["theme"]).toBe("dark");
     // The page's theme never went away while React took over.
     expect(pageTheme).not.toContain(undefined);
@@ -75,7 +75,7 @@ describe("hydration of a server render", () => {
       container.querySelector('button[aria-label="Theme: Dark"]'),
     ).not.toBeNull();
     const viewer = must(
-      container.querySelector<FOfficeDocsElement>("f-office-docs"),
+      container.querySelector<BluefoxDocsElement>("bluefox-docs"),
     );
     expect(viewer.target).toBe("word-mac");
   });
@@ -85,7 +85,7 @@ describe("hydration of a server render", () => {
       window.localStorage.setItem(THEME_KEY, "system");
     });
     expect(errors).toEqual([]);
-    expect(docsRoot.hasAttribute("data-f-office-theme")).toBe(false);
+    expect(docsRoot.hasAttribute("data-bluefox-theme")).toBe(false);
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
 });

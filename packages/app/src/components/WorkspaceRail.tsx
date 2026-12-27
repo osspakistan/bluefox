@@ -69,7 +69,7 @@ import {
 const APPLE = typeof navigator !== "undefined" && isApplePlatform(navigator.userAgent);
 const RAIL_KEY_HINT = modKey("\\", APPLE);
 /** The drag data type of a row of the Open list, next to the link that the browser adds. */
-const OPEN_DRAG_TYPE = "application/x-f-office-open-doc";
+const OPEN_DRAG_TYPE = "application/x-bluefox-open-doc";
 
 interface WorkspaceRailProps {
   readonly open: boolean;
@@ -697,7 +697,7 @@ function RailContent({
         setFocusId(id);
       }
     },
-    className: "f-office-tree-item",
+    className: "bluefox-tree-item",
   });
 
   const renderNodes = (nodes: readonly TreeNode[], level: number): ReactNode =>
@@ -713,7 +713,7 @@ function RailContent({
                 setFocusId(node.id);
                 toggle(node.id, !dirOpen);
               }}
-              className="f-office-tree-row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pr-2 text-sm text-foreground transition-colors hover:bg-accent"
+              className="bluefox-tree-row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pr-2 text-sm text-foreground transition-colors hover:bg-accent"
             >
               <ChevronRightIcon
                 aria-hidden="true"
@@ -746,7 +746,7 @@ function RailContent({
             title={node.relPath}
             onClick={showOnPlainClick(node.docId, () => focusRow(node.id))}
             className={cx(
-              "f-office-tree-row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pr-2.5 text-sm outline-none transition-colors pointer-coarse:h-10",
+              "bluefox-tree-row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pr-2.5 text-sm outline-none transition-colors pointer-coarse:h-10",
               current ? "bg-accent font-medium text-foreground" : "text-foreground/90 hover:bg-accent",
               arrived && "animate-arrive",
             )}
@@ -919,7 +919,7 @@ function RailContent({
                         toggle(root.id, !rootOpen);
                       }}
                       title={folder.path_label}
-                      className="f-office-tree-row group/row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pl-2 pr-1 text-sm font-medium text-foreground transition-colors hover:bg-accent pointer-coarse:h-10"
+                      className="bluefox-tree-row group/row flex h-8 cursor-pointer select-none items-center gap-1 rounded-full pl-2 pr-1 text-sm font-medium text-foreground transition-colors hover:bg-accent pointer-coarse:h-10"
                     >
                       <ChevronRightIcon
                         aria-hidden="true"
@@ -1037,7 +1037,7 @@ function RailContent({
         />
         <span className="sr-only">{connectionWords[connection]}</span>
         <span className="min-w-0 flex-1 truncate" title={server?.base_url}>
-          foffice{port ? ` · ${port}` : ""}
+          bluefox{port ? ` · ${port}` : ""}
           {session ? ` · ${session}` : ""}
         </span>
         <button

@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use f_office_editor::contract::HostAction;
+use bluefox_editor::contract::HostAction;
 use gpui::{Modifiers, TestAppContext};
 
 use crate::support::{caret_point, linked, open, place_caret, secondary_modifiers, selection};

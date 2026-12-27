@@ -2,11 +2,11 @@ import { useCallback, useRef, useState, type RefObject } from "react";
 import type {
   CommentInfo,
   EditOperation,
-  FOfficeDocsElement,
+  BluefoxDocsElement,
   MarkupMode,
   Revision,
   WasmInitSource,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import type { OpenFile } from "./use-docs-persistence.js";
 import {
   acceptAllRevisionsOp,
@@ -60,7 +60,7 @@ export type DocsReviewState = {
 
 export type UseDocsReviewParams = {
   readonly options: ReviewOptions | undefined;
-  readonly elementRef: RefObject<FOfficeDocsElement | null>;
+  readonly elementRef: RefObject<BluefoxDocsElement | null>;
   readonly file: OpenFile | null;
   readonly wasmSource?: WasmInitSource;
   readonly replaceBytes: (bytes: ArrayBuffer) => void;

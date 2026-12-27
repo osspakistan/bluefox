@@ -15,8 +15,8 @@ const pkgDir = path.resolve(scriptsDir, "..");
 const repoDir = path.resolve(pkgDir, "..", "..");
 const distDir = path.join(pkgDir, "dist");
 
-// Link workspace @f-office/core locally when running outside npm registry install.
-const scopeDir = path.join(pkgDir, "node_modules", "@f-office");
+// Link workspace @bluefox/core locally when running outside npm registry install.
+const scopeDir = path.join(pkgDir, "node_modules", "@bluefox");
 mkdirSync(scopeDir, { recursive: true });
 const coreLink = path.join(scopeDir, "core");
 const coreTarget = path.join(repoDir, "packages", "core");
@@ -38,7 +38,7 @@ const bin = (name) => {
   return existsSync(local) ? local : name;
 };
 
-console.log("Compiling @f-office/convert ESM and TypeScript declarations...");
+console.log("Compiling @bluefox/convert ESM and TypeScript declarations...");
 execFileSync(bin("tsc"), ["-p", path.join(pkgDir, "tsconfig.build.json")], {
   cwd: pkgDir,
   stdio: "inherit",

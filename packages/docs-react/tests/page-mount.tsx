@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
+import { BluefoxDocsElement } from "@bluefox/docs";
 import { DocsApp, type DocsAppProps } from "../src/docs-app.js";
 import type { Keeper } from "../src/keep.js";
 import { must } from "./fake.js";
@@ -26,9 +26,9 @@ export function files(...names: string[]): File[] {
 /** Mounts `<DocsApp />` with a silent worker and spy on `open`. */
 export function shown(keeper?: Keeper, extraProps?: Partial<DocsAppProps>) {
   const worker = new SilentWorker();
-  FOfficeDocsElement.createWorker = () => worker;
+  BluefoxDocsElement.createWorker = () => worker;
   const open = vi
-    .spyOn(FOfficeDocsElement.prototype, "open")
+    .spyOn(BluefoxDocsElement.prototype, "open")
     .mockResolvedValue(1);
   const user = userEvent.setup();
   const page = render(
@@ -39,7 +39,7 @@ export function shown(keeper?: Keeper, extraProps?: Partial<DocsAppProps>) {
     />,
   );
   const viewer = () =>
-    must(page.container.querySelector<FOfficeDocsElement>("f-office-docs"));
+    must(page.container.querySelector<BluefoxDocsElement>("bluefox-docs"));
   const picker = () =>
     must(page.container.querySelector<HTMLInputElement>('input[type="file"]'));
   const menu = async (title: string, item: string) => {

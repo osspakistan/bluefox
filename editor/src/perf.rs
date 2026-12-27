@@ -5,7 +5,7 @@
 
 use std::collections::VecDeque;
 
-use f_office_docx::{FastPathBailout, ReflowReason};
+use bluefox_docx::{FastPathBailout, ReflowReason};
 
 use crate::latency::LedgerSummary;
 
@@ -165,14 +165,14 @@ pub struct FrameBreakdown {
     /// Redraw/patch planning (the plan of the rows that a drawing keeps and the dirty band), in
     /// milliseconds.
     pub patch_plan_ms: f64,
-    /// Rasterization time inside `f-office-raster` (`render_region` / `render_page`), in ms.
+    /// Rasterization time inside `bluefox-raster` (`render_region` / `render_page`), in ms.
     pub raster_ms: f64,
     /// Converting rasterized RGBA pixels into a GPUI `RenderImage` (BGRA swap + allocation), in ms.
     pub image_create_ms: f64,
     /// Pixel bytes of the earlier drawings that the new drawings show as crops of their strips,
     /// in place or moved, with no copy and no upload.
     pub bytes_kept: usize,
-    /// Pixel bytes newly rasterized by `f-office-raster`, which GPUI uploads as new strip images.
+    /// Pixel bytes newly rasterized by `bluefox-raster`, which GPUI uploads as new strip images.
     pub bytes_drawn: usize,
 }
 

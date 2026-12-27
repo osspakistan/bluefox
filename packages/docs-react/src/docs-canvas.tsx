@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { fixedValue } from "@f-office/docs/chrome";
+import { fixedValue } from "@bluefox/docs/chrome";
 import { useDocs, useDocsInternal } from "./docs-provider.js";
 import { useDocsI18n } from "./i18n.js";
 import { PageMenu } from "./page-menu.js";
@@ -9,7 +9,7 @@ import { DocsStart } from "./start.js";
 import { cn } from "./ui/utils.js";
 
 /**
- * Document canvas area inside {@link DocsProvider}: renders `<f-office-docs>` declaratively
+ * Document canvas area inside {@link DocsProvider}: renders `<bluefox-docs>` declaratively
  * using React 19 native custom-element support, plus the transient page and zoom HUDs,
  * right-click context menu, empty state, hint over an empty document, and drag-and-drop overlay.
  */
@@ -23,7 +23,7 @@ export function DocsCanvas({
   /**
    * Optional hint shown over the first page while the open document is empty, such as what to
    * do with a new document. It is never part of the document, and it goes away as soon as the
-   * document has content. Its box is the page, and `--f-office-pt` is one point of the page.
+   * document has content. Its box is the page, and `--bluefox-pt` is one point of the page.
    */
   emptyDocument?: ReactNode;
   className?: string;
@@ -70,9 +70,9 @@ export function DocsCanvas({
           </div>
         )}
         <div
-          className={file !== null ? "f-office-docs-holder h-full" : "hidden"}
+          className={file !== null ? "bluefox-docs-holder h-full" : "hidden"}
         >
-          <f-office-docs
+          <bluefox-docs
             ref={attachElement}
             chrome="none"
             locale={locale}
@@ -87,7 +87,7 @@ export function DocsCanvas({
             {emptyDocument !== undefined ? (
               <div slot="empty-document">{emptyDocument}</div>
             ) : null}
-          </f-office-docs>
+          </bluefox-docs>
         </div>
         <PageMenu request={menu} elementRef={elementRef} />
         {file !== null ? (

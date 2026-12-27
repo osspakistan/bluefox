@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI-Referenz"
-description: "Vollständige Referenz zur F-Office-CLI: Befehle, Blockadressen, Ausgabeformate, Konfiguration und Exit-Codes."
+description: "Vollständige Referenz zur Bluefox-CLI: Befehle, Blockadressen, Ausgabeformate, Konfiguration und Exit-Codes."
 section: "Referenz"
 order: 2
 ---
 
-`foffice` ist das Kommandozeilenprogramm von F-Office. Es legt neue Word-Dateien (`.docx`) an, liest und bearbeitet bestehende, wandelt sie in PDF oder PNG um und vergleicht zwei Dateien Seite für Seite. Außerdem prüft es die Struktur einer Datei und zeigt eine lokale Vorschau im Browser, und `foffice mcp` startet es als MCP-Server für Coding-Agenten. Dieselbe Eingabe ergibt immer dieselbe Ausgabe, daher können Sie es in Skripten und in CI verwenden.
+`bluefox` ist das Kommandozeilenprogramm von Bluefox. Es legt neue Word-Dateien (`.docx`) an, liest und bearbeitet bestehende, wandelt sie in PDF oder PNG um und vergleicht zwei Dateien Seite für Seite. Außerdem prüft es die Struktur einer Datei und zeigt eine lokale Vorschau im Browser, und `bluefox mcp` startet es als MCP-Server für Coding-Agenten. Dieselbe Eingabe ergibt immer dieselbe Ausgabe, daher können Sie es in Skripten und in CI verwenden.
 
 Diese Seite listet jeden Befehl mit Beispielen auf. Danach erklärt sie Blockadressen und die Ausgabeformate und endet mit den Exit-Codes. Eine Blockadresse wie `p12` oder `t2/r4/c1` benennt einen Absatz, eine Tabelle, eine Zeile oder eine Zelle eines Dokuments.
 
@@ -14,35 +14,35 @@ Diese Seite listet jeden Befehl mit Beispielen auf. Danach erklärt sie Blockadr
 
 | Befehl                   | Zweck                                                                                    |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
-| `foffice new <file>`     | Erstellt ein gültiges leeres `.docx`-Dokument (`--page letter` oder `a4`)                |
-| `foffice read <file>`    | Gibt Absätze und Tabellen mit ihren Blockadressen aus (`--at <addr>`)                    |
-| `foffice edit <file>`    | Wendet eine JSON-Bearbeitungsliste sauber an und erhält unberührtes Paket-XML            |
-| `foffice convert <file>` | Exportiert Seiten als PDF (`--to pdf`) oder PNG (`--to png --dpi 144 --pages 1-3`)       |
-| `foffice diff <a> <b>`   | Rendert beide Dateien und meldet genau die geänderten Seitenbereiche                     |
-| `foffice check <file>`   | Validiert OOXML-Schemas, Beziehungen und Paketintegrität                                 |
-| `foffice config`         | Zeigt aktive Layout-, Drucker-, Zeitzonen- und Schriftarteinstellungen                   |
-| `foffice serve`          | Startet eine lokale F-Office Docs-Browservorschau für Dokumente auf der Festplatte       |
-| `foffice mcp`            | Stellt `foffice`-Befehle als Model-Context-Protocol-Tools über stdio bereit              |
-| `foffice skill`          | Gibt die F-Office-Skill-Anleitung für KI-Coding-Agenten aus oder installiert sie         |
-| `foffice update`         | Prüft auf das neueste veröffentlichte CLI-Release oder installiert es                    |
+| `bluefox new <file>`     | Erstellt ein gültiges leeres `.docx`-Dokument (`--page letter` oder `a4`)                |
+| `bluefox read <file>`    | Gibt Absätze und Tabellen mit ihren Blockadressen aus (`--at <addr>`)                    |
+| `bluefox edit <file>`    | Wendet eine JSON-Bearbeitungsliste sauber an und erhält unberührtes Paket-XML            |
+| `bluefox convert <file>` | Exportiert Seiten als PDF (`--to pdf`) oder PNG (`--to png --dpi 144 --pages 1-3`)       |
+| `bluefox diff <a> <b>`   | Rendert beide Dateien und meldet genau die geänderten Seitenbereiche                     |
+| `bluefox check <file>`   | Validiert OOXML-Schemas, Beziehungen und Paketintegrität                                 |
+| `bluefox config`         | Zeigt aktive Layout-, Drucker-, Zeitzonen- und Schriftarteinstellungen                   |
+| `bluefox serve`          | Startet eine lokale Bluefox Docs-Browservorschau für Dokumente auf der Festplatte       |
+| `bluefox mcp`            | Stellt `bluefox`-Befehle als Model-Context-Protocol-Tools über stdio bereit              |
+| `bluefox skill`          | Gibt die Bluefox-Skill-Anleitung für KI-Coding-Agenten aus oder installiert sie         |
+| `bluefox update`         | Prüft auf das neueste veröffentlichte CLI-Release oder installiert es                    |
 
 ## Häufige Beispiele
 
 ```sh
 # Ein gesamtes Dokument in PDF konvertieren
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # Seiten 2 bis 4 als PNG mit 144 DPI rendern
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # Nur die zweite Tabelle als JSON ausgeben
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # Zwei Versionen visuell vergleichen und mit Exit-Code 1 beenden, falls sich eine Seite unterscheidet
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # Einen Layout-Konfigurationswert für einen einzelnen Lauf überschreiben
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
 ## Blockadressen

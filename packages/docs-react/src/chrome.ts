@@ -4,7 +4,7 @@ import {
   type FidelityReport,
   type FontMode,
   type OpenProgress,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 import type { Theme } from "./theme.js";
 
 /** Dialogs opened from the menu bar or fidelity popover. */

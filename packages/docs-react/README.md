@@ -1,11 +1,11 @@
-# `@f-office/docs-react`
+# `@bluefox/docs-react`
 
-React 19 components and composable Google Docs-style UI for F-Office Docs, backed by `@f-office/docs` and `@f-office/core`.
+React 19 components and composable Google Docs-style UI for Bluefox Docs, backed by `@bluefox/docs` and `@bluefox/core`.
 
 ## Install
 
 ```sh
-npm install @f-office/docs-react @f-office/docs @f-office/core react react-dom
+npm install @bluefox/docs-react @bluefox/docs @bluefox/core react react-dom
 ```
 
 ## Full UI (`<DocsApp />`)
@@ -13,8 +13,8 @@ npm install @f-office/docs-react @f-office/docs @f-office/core react react-dom
 `<DocsApp />` and `<DocsCanvas />` stream long documents from Page 1, show a top progress bar (`role="progressbar"`) while loading, and display transient page and zoom HUDs (`<PageHud />` / `<ZoomHud />`) when paging or zooming:
 
 ```tsx
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function Page() {
   return (
@@ -39,8 +39,8 @@ import {
   DocsProvider,
   DocsThemeButton,
   DocsTitle,
-} from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+} from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function DocsRoute() {
   return (
@@ -67,20 +67,20 @@ export function DocsRoute() {
 
 `<DocsApp />` and `<DocsProvider>` render on a server, or at build time, and hydrate in the browser: their first render reads nothing of the browser. They read the kept theme and the address's `?file=`, `?target=` and `?fonts=` after hydration. For a first frame in the user's theme and the viewer's colors before your script runs:
 
-- Set `data-theme` on `<html>` from `localStorage["f-office-viewer:theme"]` (`"light"` or `"dark"`) in a small script in the page's head. The viewer follows it until it has read the kept theme itself.
-- Give the page's `<body>` the class `f-office-docs-page`, which gives it the viewer's background, text color and font in both themes.
+- Set `data-theme` on `<html>` from `localStorage["bluefox-viewer:theme"]` (`"light"` or `"dark"`) in a small script in the page's head. The viewer follows it until it has read the kept theme itself.
+- Give the page's `<body>` the class `bluefox-docs-page`, which gives it the viewer's background, text color and font in both themes.
 
-## Headless React 19 wrapper (`<FOfficeDocs />`)
+## Headless React 19 wrapper (`<BluefoxDocs />`)
 
 For zero UI chrome (no header, menus, floating outline button, dialogs, or stylesheet required; pass `outlineButton` if you want the floating outline toggle), with optional `onProgress`, `onPagesChange`, and `onFidelityChange` callbacks:
 
 ```tsx
-import { FOfficeDocs } from "@f-office/docs-react";
+import { BluefoxDocs } from "@bluefox/docs-react";
 
 export function EmbeddedDoc({ file }: { file: File }) {
   return (
     <div style={{ height: "80vh" }}>
-      <FOfficeDocs
+      <BluefoxDocs
         source={file}
         zoom="fit-width"
         onProgress={(p) => console.log(p.stage, p.fraction, p.pagesReady)}

@@ -1,32 +1,32 @@
 ---
 slug: "browser"
 title: "Navigateur & React"
-description: "Affichez des documents Microsoft Word (.docx) directement dans le navigateur via WebAssembly avec @f-office/docs-react, @f-office/docs et @f-office/core."
+description: "Affichez des documents Microsoft Word (.docx) directement dans le navigateur via WebAssembly avec @bluefox/docs-react, @bluefox/docs et @bluefox/core."
 section: "SDK"
 order: 6
 ---
 
-Les paquets de F-Office pour le navigateur exécutent son moteur en WebAssembly dans le navigateur de l'utilisateur. Une application web peut s'en servir pour ouvrir des fichiers Word (`.docx`), dessiner leurs pages, y faire des recherches et les exporter en PDF, et le fichier n'est jamais envoyé à un serveur. Le [convertisseur Word en PDF](https://f-office.org/fr/word-to-pdf) de ce site fonctionne ainsi.
+Les paquets de Bluefox pour le navigateur exécutent son moteur en WebAssembly dans le navigateur de l'utilisateur. Une application web peut s'en servir pour ouvrir des fichiers Word (`.docx`), dessiner leurs pages, y faire des recherches et les exporter en PDF, et le fichier n'est jamais envoyé à un serveur. Le [convertisseur Word en PDF](https://github.com/osspakistan/bluefox) de ce site fonctionne ainsi.
 
-Cette page liste les paquets et montre la visionneuse React complète et le composant React headless. Elle montre ensuite le moteur bas niveau, `@f-office/core`, et se termine par les réglages de Vite et de la Content Security Policy et par les navigateurs dont F-Office a besoin.
+Cette page liste les paquets et montre la visionneuse React complète et le composant React headless. Elle montre ensuite le moteur bas niveau, `@bluefox/core`, et se termine par les réglages de Vite et de la Content Security Policy et par les navigateurs dont Bluefox a besoin.
 
 ## Paquets
 
 | Paquet                 | Rôle                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `@f-office/docs-react` | Visionneuse React 19 complète (`<DocsApp />`), primitives composables (`<DocsProvider>`) et composant headless `<FOfficeDocs />` |
-| `@f-office/docs`       | Web Component `<f-office-docs>` indépendant de tout framework                                                            |
-| `@f-office/core`       | Moteur de rendu WebAssembly bas niveau (`Renderer`, client Web Worker, export PDF, recherche de texte)                   |
+| `@bluefox/docs-react` | Visionneuse React 19 complète (`<DocsApp />`), primitives composables (`<DocsProvider>`) et composant headless `<BluefoxDocs />` |
+| `@bluefox/docs`       | Web Component `<bluefox-docs>` indépendant de tout framework                                                            |
+| `@bluefox/core`       | Moteur de rendu WebAssembly bas niveau (`Renderer`, client Web Worker, export PDF, recherche de texte)                   |
 
 ## Visionneuse React 19 complète (`<DocsApp />`)
 
 ```sh
-npm install @f-office/docs-react @f-office/docs @f-office/core react react-dom
+npm install @bluefox/docs-react @bluefox/docs @bluefox/core react react-dom
 ```
 
 ```tsx
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function ViewerPage() {
   return (
@@ -37,17 +37,17 @@ export function ViewerPage() {
 }
 ```
 
-## Wrapper React headless (`<FOfficeDocs />`)
+## Wrapper React headless (`<BluefoxDocs />`)
 
 Intégrez un canevas de document sans menus ni barre d'outils :
 
 ```tsx
-import { FOfficeDocs } from "@f-office/docs-react";
+import { BluefoxDocs } from "@bluefox/docs-react";
 
 export function EmbeddedDoc({ file }: { file: File }) {
   return (
     <div style={{ height: "80vh" }}>
-      <FOfficeDocs
+      <BluefoxDocs
         source={file}
         zoom="fit-width"
         onPagesChange={({ pageCount, complete }) =>
@@ -59,12 +59,12 @@ export function EmbeddedDoc({ file }: { file: File }) {
 }
 ```
 
-## Moteur bas niveau (`@f-office/core`)
+## Moteur bas niveau (`@bluefox/core`)
 
-Utilisez `@f-office/core` directement dans les navigateurs ou Node.js 20+, ou exécutez-le hors du thread principal avec `@f-office/core/worker` :
+Utilisez `@bluefox/core` directement dans les navigateurs ou Node.js 20+, ou exécutez-le hors du thread principal avec `@bluefox/core/worker` :
 
 ```ts
-import { init, Renderer, loadFontsFor } from "@f-office/core";
+import { init, Renderer, loadFontsFor } from "@bluefox/core";
 
 await init();
 
@@ -82,11 +82,11 @@ const pdfBytes = doc.writePdf();
 
 ## Configuration du bundler Vite & CSP
 
-Excluez `@f-office/core` du pré-bundling des dépendances dans `vite.config.ts` afin que Vite préserve l'URL de la ressource `.wasm` :
+Excluez `@bluefox/core` du pré-bundling des dépendances dans `vite.config.ts` afin que Vite préserve l'URL de la ressource `.wasm` :
 
 ```ts
 export default {
-  optimizeDeps: { exclude: ["@f-office/core"] },
+  optimizeDeps: { exclude: ["@bluefox/core"] },
 };
 ```
 
@@ -100,4 +100,4 @@ connect-src 'self' https://cdn.compatifont.com;
 
 ## Prérequis navigateur
 
-Nécessite WebAssembly SIMD128 (Chrome 91+, Firefox 89+, Safari 16.4+, Node.js 20+). Sur téléphone ou dans les onglets disposant de peu de RAM, ouvrez les fichiers avec `{ limits: "mobile" }` et utilisez `createRecyclableWorkerRenderer` depuis `@f-office/core/worker` afin que la mémoire WebAssembly soit restituée au système d'exploitation à la fermeture des documents.
+Nécessite WebAssembly SIMD128 (Chrome 91+, Firefox 89+, Safari 16.4+, Node.js 20+). Sur téléphone ou dans les onglets disposant de peu de RAM, ouvrez les fichiers avec `{ limits: "mobile" }` et utilisez `createRecyclableWorkerRenderer` depuis `@bluefox/core/worker` afin que la mémoire WebAssembly soit restituée au système d'exploitation à la fermeture des documents.

@@ -49,7 +49,7 @@ const CLIENT_NAMES: Readonly<Record<string, string>> = {
   pi: "Pi",
   opencode: "OpenCode",
   "gemini-cli": "Gemini CLI",
-  "foffice-cli": "foffice CLI",
+  "bluefox-cli": "bluefox CLI",
 };
 
 export function formatClientName(raw: string | null | undefined): string {
@@ -60,7 +60,7 @@ export function formatClientName(raw: string | null | undefined): string {
   return CLIENT_NAMES[key] ?? raw.trim();
 }
 
-export { formatAddresses } from "@f-office/docs-react/http";
+export { formatAddresses } from "@bluefox/docs-react/http";
 
 /** Formats an ISO timestamp into a compact relative label (`now`, `4m`, `2h`, `3d`). */
 export function formatAge(iso: string): string {

@@ -7,17 +7,17 @@ import {
   type MessageValues,
   type PartialMessages,
   type Translate,
-} from "@f-office/locales";
+} from "@bluefox/locales";
 
 export type { MessageKey, Messages, MessageValues, PartialMessages, Translate };
 
 /**
- * Built-in English-only defaults for `@f-office/docs-react`.
- * Non-English catalogs are never bundled here; pass a lazily loaded `@f-office/locales/<lang>`
- * catalog via `<DocsI18nProvider>`, `<DocsProvider>`, `<DocsApp>`, or `<FOfficeDocs>`.
+ * Built-in English-only defaults for `@bluefox/docs-react`.
+ * Non-English catalogs are never bundled here; pass a lazily loaded `@bluefox/locales/<lang>`
+ * catalog via `<DocsI18nProvider>`, `<DocsProvider>`, `<DocsApp>`, or `<BluefoxDocs>`.
  */
 export const DOCS_REACT_ENGLISH_MESSAGES = Object.freeze({
-  "common.aboutFOffice": "About F-Office",
+  "common.aboutBluefox": "About Bluefox",
   "common.all": "All",
   "common.cancel": "Cancel",
   "common.close": "Close",
@@ -67,7 +67,7 @@ export const DOCS_REACT_ENGLISH_MESSAGES = Object.freeze({
   "common.zoom.in": "Zoom in",
   "common.zoom.out": "Zoom out",
   "viewer.about.description":
-    "F-Office draws the pages of DOCX files as Word lays them out, in your browser. The file that you open stays in this browser.",
+    "Bluefox draws the pages of DOCX files as Word lays them out, in your browser. The file that you open stays in this browser.",
   "viewer.advanced.description":
     "Target: which Word the layout copies. Not ready yet: this setting exists only for testing.",
   "viewer.advanced.menu": "Advanced settings…",
@@ -308,8 +308,8 @@ export interface DocsI18nProviderProps {
 }
 
 /**
- * Provides UI localization (`locale`, `dir`, `messages`, `t`) to all `@f-office/docs-react`
- * and `@f-office/app` components without bundling non-English catalogs.
+ * Provides UI localization (`locale`, `dir`, `messages`, `t`) to all `@bluefox/docs-react`
+ * and `@bluefox/app` components without bundling non-English catalogs.
  */
 export function DocsI18nProvider({
   locale,

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement, type FidelityReport } from "@f-office/docs";
-import { FOfficeDocs } from "../src/index.js";
+import { BluefoxDocsElement, type FidelityReport } from "@bluefox/docs";
+import { BluefoxDocs } from "../src/index.js";
 import { Keeper } from "../src/keep.js";
 import { MemorySlots, must } from "./fake.js";
 import { files, leavePage, shown, SilentWorker } from "./page-mount.js";
@@ -97,7 +97,7 @@ const DEGRADED_REPORT: FidelityReport = {
 };
 
 function emitFidelity(
-  viewer: FOfficeDocsElement,
+  viewer: BluefoxDocsElement,
   report: FidelityReport | null,
 ): void {
   act(() => {
@@ -397,18 +397,18 @@ describe("Document Fidelity UI", () => {
     ).toBeTruthy();
   });
 
-  it("forwards fidelitychange on headless <FOfficeDocs />", () => {
+  it("forwards fidelitychange on headless <BluefoxDocs />", () => {
     const worker = new SilentWorker();
-    FOfficeDocsElement.createWorker = () => worker;
-    vi.spyOn(FOfficeDocsElement.prototype, "openSource").mockResolvedValue(
+    BluefoxDocsElement.createWorker = () => worker;
+    vi.spyOn(BluefoxDocsElement.prototype, "openSource").mockResolvedValue(
       undefined,
     );
 
     const onFidelityChange = vi.fn();
     const { container } = render(
-      <FOfficeDocs onFidelityChange={onFidelityChange} />,
+      <BluefoxDocs onFidelityChange={onFidelityChange} />,
     );
-    const el = container.querySelector<FOfficeDocsElement>("f-office-docs")!;
+    const el = container.querySelector<BluefoxDocsElement>("bluefox-docs")!;
 
     emitFidelity(el, APPROXIMATE_REPORT);
     expect(onFidelityChange).toHaveBeenCalledWith(APPROXIMATE_REPORT);

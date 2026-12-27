@@ -3,16 +3,16 @@ import {
   Popover as RadixPopover,
   PopoverContent,
   PopoverTrigger,
-} from "@f-office/docs-react/http";
+} from "@bluefox/docs-react/http";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { matchSegments } from "../utils/match.js";
 import { useCopy } from "./hooks.js";
 
-/** Re-export `@f-office/docs-react`'s class-name merger so app code shares one helper. */
+/** Re-export `@bluefox/docs-react`'s class-name merger so app code shares one helper. */
 export { cn as cx };
 
-/** The focus ring of @f-office/docs-react: the ring color, 2 px, outside the control. */
+/** The focus ring of @bluefox/docs-react: the ring color, 2 px, outside the control. */
 export const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -153,7 +153,7 @@ export function CommandLine({ command, note }: { readonly command: string; reado
   );
 }
 
-/** Radix popover adapter sharing `@f-office/docs-react`'s portal + theme + dismiss behavior. */
+/** Radix popover adapter sharing `@bluefox/docs-react`'s portal + theme + dismiss behavior. */
 export function Popover({
   open,
   onOpenChange,

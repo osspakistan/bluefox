@@ -462,7 +462,7 @@ pub(in crate::host::desktop) mod tests {
     use crate::host::desktop::websocket::{self, Message, WebSocket};
     use crate::latency;
     use crate::presence::{FLAG_FADE_IN_MS, FLAG_HOLD_MS, Presence, Role};
-    use f_office_docs::editor::DocHost as _;
+    use bluefox_docs::editor::DocHost as _;
 
     /// The times of the room in a test: short reads and polls, and waits before a join again
     /// that a test sees.

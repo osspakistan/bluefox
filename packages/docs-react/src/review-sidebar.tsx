@@ -13,7 +13,7 @@ import type {
   MarkupMode,
   Revision,
   RevisionKind,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import { useDocsI18n, type DocsReactMessageKey } from "./i18n.js";
 import { MarkupModeSwitcher } from "./markup-mode-switcher.js";
 import {

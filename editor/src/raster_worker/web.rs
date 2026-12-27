@@ -8,7 +8,7 @@
 //! requests that come before it has started. The page needs no cross-origin isolation, and the
 //! bundle no file more than the module and its glue.
 
-use f_office_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
+use bluefox_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
 use futures::channel::mpsc::UnboundedSender;
 use js_sys::{Array, Object, Reflect, Uint8Array};
 use wasm_bindgen::JsCast;

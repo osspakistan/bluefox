@@ -4,8 +4,8 @@ import type {
   BackendPageWords,
   BackendSearchHit,
   DocumentBackend,
-} from "@f-office/docs/backend";
-import type { HighlightItem } from "@f-office/docs";
+} from "@bluefox/docs/backend";
+import type { HighlightItem } from "@bluefox/docs";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -119,7 +119,7 @@ export interface HttpDocumentCanvasProps {
   } | null;
 }
 
-/** Formats a list of `foffice` addresses concisely (e.g. `p12–p14`, or `p4, t1/r2 +2`). */
+/** Formats a list of `bluefox` addresses concisely (e.g. `p12–p14`, or `p4, t1/r2 +2`). */
 export function formatAddresses(addresses: readonly string[]): string {
   if (addresses.length === 0) {
     return "";
@@ -270,7 +270,7 @@ function PageTextLayer({
   return (
     <div
       data-testid={`doc-text-layer-${pageNum}`}
-      className="f-office-text-layer absolute inset-0 z-[2]"
+      className="bluefox-text-layer absolute inset-0 z-[2]"
     >
       {lines.map((line, index) => {
         if (!line.text) {
@@ -286,9 +286,9 @@ function PageTextLayer({
         return (
           <span key={`tl-${index}`} className="contents">
             <span
-              data-foffice-line="1"
-              data-foffice-page={pageNum}
-              data-foffice-address={line.address ?? ""}
+              data-bluefox-line="1"
+              data-bluefox-page={pageNum}
+              data-bluefox-address={line.address ?? ""}
               style={{
                 left: `${leftPx}px`,
                 top: `${topPx}px`,
@@ -298,7 +298,7 @@ function PageTextLayer({
                   ? { transform: `scaleX(${scaleX})` }
                   : {}),
               }}
-              className="f-office-text-line"
+              className="bluefox-text-line"
             >
               {line.text}
             </span>
@@ -376,7 +376,7 @@ function findClosestAddressLine(
 
 /**
  * HTTP-backed multi-page document canvas powered by {@link DocumentBackend}.
- * Shared in `@f-office/docs-react/http` with zero Wasm dependencies.
+ * Shared in `@bluefox/docs-react/http` with zero Wasm dependencies.
  */
 export function HttpDocumentCanvas(props: HttpDocumentCanvasProps) {
   return <HttpDocumentCanvasInner key={props.doc.docId} {...props} />;
@@ -1129,7 +1129,7 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                   );
                 }}
                 style={{ width: `${widthPx}px`, height: `${heightPx}px` }}
-                className="relative shrink-0 cursor-text overflow-hidden bg-white shadow-[0_0_0_1px_var(--f-office-page-line)]"
+                className="relative shrink-0 cursor-text overflow-hidden bg-white shadow-[0_0_0_1px_var(--bluefox-page-line)]"
               >
                 <CrispPageImage
                   src={pageUrl}
@@ -1157,8 +1157,8 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                           width: `${rect.width * scale}px`,
                           height: `${rect.height * scale}px`,
                           background: current
-                            ? "var(--f-office-paper-match-current)"
-                            : "var(--f-office-paper-match)",
+                            ? "var(--bluefox-paper-match-current)"
+                            : "var(--bluefox-paper-match)",
                         }}
                         className="absolute rounded-[2px] mix-blend-multiply"
                       />
@@ -1178,7 +1178,7 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                           top: `${bounds.top * scale}px`,
                           width: `${Math.max(2, 2 * scale)}px`,
                           height: `${(bounds.bottom - bounds.top) * scale}px`,
-                          background: "var(--f-office-paper-edit-bar)",
+                          background: "var(--bluefox-paper-edit-bar)",
                         }}
                         className={cn(
                           "absolute rounded-full transition-opacity duration-150",
@@ -1193,7 +1193,7 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                             top: `${rect.top * scale}px`,
                             width: `${rect.width * scale}px`,
                             height: `${rect.height * scale}px`,
-                            background: "var(--f-office-paper-point)",
+                            background: "var(--bluefox-paper-point)",
                           }}
                           className="absolute rounded-[2px]"
                         />
@@ -1215,7 +1215,7 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                           top: `${bounds.top * scale}px`,
                           width: `${Math.max(2, 2 * scale)}px`,
                           height: `${(bounds.bottom - bounds.top) * scale}px`,
-                          background: "var(--f-office-paper-edit-bar)",
+                          background: "var(--bluefox-paper-edit-bar)",
                         }}
                         className="absolute rounded-full opacity-50"
                       />
@@ -1232,7 +1232,7 @@ function HttpDocumentCanvasInner(props: HttpDocumentCanvasProps) {
                           top: `${rect.top * scale}px`,
                           width: `${rect.width * scale}px`,
                           height: `${rect.height * scale}px`,
-                          background: "var(--f-office-paper-edit)",
+                          background: "var(--bluefox-paper-edit)",
                           animationDuration: `${pulseDurationMs}ms`,
                         }}
                         className="absolute rounded-[2px] animate-edit-pulse"

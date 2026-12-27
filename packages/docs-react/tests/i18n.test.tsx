@@ -1,14 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { FOfficeDocsElement, type FidelityReport } from "@f-office/docs";
-import arMessages from "@f-office/locales/ar";
-import jaMessages from "@f-office/locales/ja";
-import zhMessages from "@f-office/locales/zh-Hans";
+import { BluefoxDocsElement, type FidelityReport } from "@bluefox/docs";
+import arMessages from "@bluefox/locales/ar";
+import jaMessages from "@bluefox/locales/ja";
+import zhMessages from "@bluefox/locales/zh-Hans";
 import {
   DocsI18nProvider,
   DocsProvider,
   DocsStart,
-  FOfficeDocs,
+  BluefoxDocs,
   FidelityPill,
   MarkupModeSwitcher,
   PageControls,
@@ -43,7 +43,7 @@ function DirProbe() {
   );
 }
 
-describe("@f-office/docs-react i18n", () => {
+describe("@bluefox/docs-react i18n", () => {
   it("defaults to English LTR without a provider", () => {
     render(
       <>
@@ -121,20 +121,20 @@ describe("@f-office/docs-react i18n", () => {
         <DocsStart />
       </DocsProvider>,
     );
-    const root = container.querySelector(".f-office-docs-root");
+    const root = container.querySelector(".bluefox-docs-root");
     expect(root?.getAttribute("dir")).toBe("rtl");
     expect(screen.getByText("مستند فارغ")).toBeTruthy();
     expect(screen.getByText("افتح ملف DOCX أو أفلته هنا")).toBeTruthy();
   });
 
-  it("forwards locale and messages from FOfficeDocs to <f-office-docs>", () => {
-    FOfficeDocsElement.createWorker = () => new SilentWorker();
+  it("forwards locale and messages from BluefoxDocs to <bluefox-docs>", () => {
+    BluefoxDocsElement.createWorker = () => new SilentWorker();
     const { container } = render(
-      <FOfficeDocs locale="zh-Hans" messages={zhMessages} />,
+      <BluefoxDocs locale="zh-Hans" messages={zhMessages} />,
     );
     const el = container.querySelector<
       HTMLElement & { locale?: string; messages?: unknown }
-    >("f-office-docs");
+    >("bluefox-docs");
     expect(el).toBeTruthy();
     expect(el?.getAttribute("locale")).toBe("zh-Hans");
     expect(el?.messages).toBe(zhMessages);

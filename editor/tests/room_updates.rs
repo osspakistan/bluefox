@@ -10,16 +10,16 @@
 
 use std::time::Instant;
 
-use f_office_docs_collab::CollabDoc;
-use f_office_editor::contract::{EditRange, EditorCommand};
-use f_office_editor::doc::DocSession;
-use f_office_fonts::FontDb;
-use f_office_kitchen_sink::{Anchor, kitchen_sink};
+use bluefox_docs_collab::CollabDoc;
+use bluefox_editor::contract::{EditRange, EditorCommand};
+use bluefox_editor::doc::DocSession;
+use bluefox_fonts::FontDb;
+use bluefox_kitchen_sink::{Anchor, kitchen_sink};
 
 /// Carlito, the font of the synthetic documents, which stands for the Calibri that their
 /// document defaults name.
 const CARLITO: &[u8] = include_bytes!(concat!(
-    env!("F_OFFICE_UNIT_TEST_FONTS"),
+    env!("BLUEFOX_UNIT_TEST_FONTS"),
     "/Carlito-Regular.ttf"
 ));
 

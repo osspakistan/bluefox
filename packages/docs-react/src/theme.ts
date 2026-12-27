@@ -1,4 +1,4 @@
-/** The themes of F-Office Docs: system, light, or dark. */
+/** The themes of Bluefox Docs: system, light, or dark. */
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -9,8 +9,8 @@ export const THEME_NAMES: Record<Theme, string> = {
   dark: "Dark",
 };
 
-/** Default localStorage key shared with f-office.org so theme stays consistent across pages. */
-export const DEFAULT_THEME_STORAGE_KEY = "f-office-viewer:theme";
+/** Default localStorage key shared with bluefox.invalid so theme stays consistent across pages. */
+export const DEFAULT_THEME_STORAGE_KEY = "bluefox-viewer:theme";
 
 /** Browser storage subset that may throw in private windows or restricted iframes. */
 export type StorageLike = () => Pick<globalThis.Storage, "getItem" | "setItem">;
@@ -60,7 +60,7 @@ export function applyTheme(
 }
 
 /**
- * The value of `data-f-office-theme` for `theme`: none for `"system"`, so that the colors follow
+ * The value of `data-bluefox-theme` for `theme`: none for `"system"`, so that the colors follow
  * the page's `data-theme` and, without it, the system setting.
  */
 export function themeAttribute(

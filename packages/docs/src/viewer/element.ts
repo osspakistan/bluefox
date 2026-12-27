@@ -1,4 +1,4 @@
-import type { CommentInfo, MarkupMode, Revision } from "@f-office/core";
+import type { CommentInfo, MarkupMode, Revision } from "@bluefox/core";
 import { isAnswer, WorkerChannel, type WorkerLike } from "./channel.js";
 import { isDownload, readDownload, type DocsDownload } from "./download.js";
 import { takeKey, type ElementCommands } from "./element-keys.js";
@@ -106,7 +106,7 @@ export type ViewerEvents = {
 };
 
 /**
- * `<f-office-viewer>`: a read-only viewer of DOCX files. Its engine and its state run in a
+ * `<bluefox-viewer>`: a read-only viewer of DOCX files. Its engine and its state run in a
  * Web Worker, in one WebAssembly module, and the element only draws what the worker's frames
  * say. Its attributes are `target`, the ID of the Word whose pages it draws, `module`, the URL
  * of the module's JavaScript glue, `wasm`, the URL of its WebAssembly file when it is not the
@@ -127,7 +127,7 @@ const BaseElement: typeof HTMLElement =
     ? (class {} as unknown as typeof HTMLElement)
     : HTMLElement;
 
-export class FOfficeViewer extends BaseElement {
+export class BluefoxViewer extends BaseElement {
   /** Makes the worker; tests give one of their own. */
   static createWorker: () => WorkerLike = () =>
     new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
@@ -210,7 +210,7 @@ export class FOfficeViewer extends BaseElement {
           this.#emit("selectionchange", { selected });
         },
       },
-      (this.constructor as typeof FOfficeViewer).clock ?? BROWSER_CLOCK,
+      (this.constructor as typeof BluefoxViewer).clock ?? BROWSER_CLOCK,
     );
     body.append(
       this.#outline.aside,
@@ -281,7 +281,7 @@ export class FOfficeViewer extends BaseElement {
   }
 
   #connectWorker(): void {
-    const ctor = this.constructor as typeof FOfficeViewer;
+    const ctor = this.constructor as typeof BluefoxViewer;
     this.#engineReady = false;
     this.#pendingEngineProgress = null;
     this.#progress.reset(true);
@@ -521,7 +521,7 @@ export class FOfficeViewer extends BaseElement {
   #scheduleWarm(): void {
     this.#warmTimer?.();
     const clock =
-      (this.constructor as typeof FOfficeViewer).clock ?? BROWSER_CLOCK;
+      (this.constructor as typeof BluefoxViewer).clock ?? BROWSER_CLOCK;
     this.#warmTimer = clock.after(WARM_AFTER_MS, () => {
       this.#warmTimer = null;
       const source = this.fontSource;
@@ -631,7 +631,7 @@ export class FOfficeViewer extends BaseElement {
   }
 
   /**
-   * Writes the open document's pages as F-Office's PDF, each page one PDF page of the same size
+   * Writes the open document's pages as Bluefox's PDF, each page one PDF page of the same size
    * with the fonts that the viewer draws with, for printing. Resolves with the file's bytes.
    */
   async pdf(): Promise<ArrayBuffer> {
@@ -715,7 +715,7 @@ export class FOfficeViewer extends BaseElement {
     );
   }
 
-  /** Sets lazy per-page highlight overlays rendered by `f-office-docs`. */
+  /** Sets lazy per-page highlight overlays rendered by `bluefox-docs`. */
   setHighlights(items: readonly HighlightItem[]): void {
     this.#send({ kind: "highlights", items });
   }
@@ -920,7 +920,7 @@ export class FOfficeViewer extends BaseElement {
       () => {
         this.#send({ kind: "gesture-end" });
       },
-      (this.constructor as typeof FOfficeViewer).clock,
+      (this.constructor as typeof BluefoxViewer).clock,
     );
     this.#pages.clear(opened.pageCount);
     this.#pages.setEmpty(opened.empty);
@@ -1004,7 +1004,7 @@ export class FOfficeViewer extends BaseElement {
 
   /** Subclass hook called right after a document opens and resizes, before `"open"` fires. */
   protected onOpened(): void {
-    // Subclasses such as FOfficeDocsElement apply declarative defaults (e.g. `zoom`) here.
+    // Subclasses such as BluefoxDocsElement apply declarative defaults (e.g. `zoom`) here.
   }
 
   #show(frame: Frame): void {
@@ -1089,7 +1089,7 @@ export class FOfficeViewer extends BaseElement {
 
   #listen(): void {
     const schedule = (run: () => void) => {
-      ((this.constructor as typeof FOfficeViewer).clock ?? BROWSER_CLOCK).frame(
+      ((this.constructor as typeof BluefoxViewer).clock ?? BROWSER_CLOCK).frame(
         run,
       );
     };
@@ -1120,12 +1120,12 @@ export class FOfficeViewer extends BaseElement {
 
 const PASSIVE_MESSAGES = new Set<ToWorker["kind"]>(["scroll", "hover", "read"]);
 
-/** Defines `<f-office-viewer>` once. */
+/** Defines `<bluefox-viewer>` once. */
 export function defineViewer(): void {
   if (
     typeof customElements !== "undefined" &&
-    !customElements.get("f-office-viewer")
+    !customElements.get("bluefox-viewer")
   ) {
-    customElements.define("f-office-viewer", FOfficeViewer);
+    customElements.define("bluefox-viewer", BluefoxViewer);
   }
 }

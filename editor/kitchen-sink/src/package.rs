@@ -1,10 +1,10 @@
 //! The package writer of the synthetic documents: a main document and the parts that it relates
 //! to, each with its relationship and its content type, written by the package writer of
-//! `f-office-opc`.
+//! `bluefox-opc`.
 
 use std::fmt::Write as _;
 
-use f_office_opc::{CONTENT_TYPES_PART, Limits, write_new_package};
+use bluefox_opc::{CONTENT_TYPES_PART, Limits, write_new_package};
 
 use super::{
     A, DOCUMENT, MAIN, PIC, RELATIONSHIPS, WORD_TYPE, WP, relationship, relationships_of, run,

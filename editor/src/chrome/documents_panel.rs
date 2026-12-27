@@ -1,5 +1,5 @@
 //! Compact top-right Files popover for the desktop app: Recent files, an in-UI local folder
-//! explorer, and the folders and Word files of the signed-in user's F-Office Drive.
+//! explorer, and the folders and Word files of the signed-in user's Bluefox Drive.
 //!
 //! Opened from the top-bar folder button (`HostAction::OpenDocumentList`) when
 //! [`super::ChromeConfig::in_app_documents_panel`] is enabled. Web / embedded builds leave that
@@ -54,7 +54,7 @@ pub(super) enum DocumentsTab {
     #[default]
     Recent,
     Files,
-    /// The folders and Word files of the user's F-Office Drive, on a host with the account.
+    /// The folders and Word files of the user's Bluefox Drive, on a host with the account.
     Drive,
 }
 
@@ -63,7 +63,7 @@ pub(super) enum DocumentsTab {
 enum Source {
     /// The folders of this computer.
     Computer,
-    /// The folders of the user's F-Office Drive.
+    /// The folders of the user's Bluefox Drive.
     Drive,
 }
 
@@ -602,7 +602,7 @@ impl EditorShell {
     }
 
     /// Reusable explorer row shared across the Recent tab and the Files folder explorer (and any
-    /// future F-Office Drive source).
+    /// future Bluefox Drive source).
     fn render_explorer_row(
         &self,
         spec: ExplorerRowSpec,

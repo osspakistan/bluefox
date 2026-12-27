@@ -5,7 +5,7 @@
 //! (`3`) do not depend on the unit. The document keeps every length in twips, and a unit changes
 //! only what the person sees and types.
 
-use f_office_units::Length;
+use bluefox_units::Length;
 use gpui::{App, SharedString};
 
 use super::command::Twips;
@@ -377,7 +377,7 @@ impl RulerMarks {
 
 #[cfg(test)]
 mod tests {
-    use f_office_units::Length;
+    use bluefox_units::Length;
 
     use super::{
         MarkKind, RulerMarks, UNITS, height_text, length_text, lines_text, paper_text,

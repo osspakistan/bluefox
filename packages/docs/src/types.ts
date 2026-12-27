@@ -1,4 +1,4 @@
-import type { FontFetcher, PageRect, TargetId } from "@f-office/core";
+import type { FontFetcher, PageRect, TargetId } from "@bluefox/core";
 import type { PartialMessages } from "./i18n.js";
 import type { DocsDownload } from "./viewer/download.js";
 import type {
@@ -42,14 +42,14 @@ export interface HighlightItem {
   color?: string;
 }
 
-/** Placement options for `FOfficeDocs.scrollTo()`. */
+/** Placement options for `BluefoxDocs.scrollTo()`. */
 export interface ScrollToOptions {
   /** Vertical placement within the viewport (`"center"` | `"nearest"` | `"start"`). Defaults to `"center"`. */
   block?: ScrollBlock;
 }
 
 /**
- * Input accepted by `FOfficeDocs.open()`: the document's bytes, or a download of it, whose bytes
+ * Input accepted by `BluefoxDocs.open()`: the document's bytes, or a download of it, whose bytes
  * the viewer counts in the open's progress as they come.
  */
 export type DocsSource = Uint8Array | ArrayBuffer | Blob | DocsDownload;
@@ -57,10 +57,10 @@ export type DocsSource = Uint8Array | ArrayBuffer | Blob | DocsDownload;
 /** Zoom setting: an explicit scale factor (`1.0` = 96 CSS px/in) or an automatic fit mode. */
 export type ZoomSetting = number | "fit-width" | "fit-page";
 
-/** Built-in chrome mode for `<f-office-docs>`. */
+/** Built-in chrome mode for `<bluefox-docs>`. */
 export type DocsChrome = "none" | "full";
 
-/** Configuration options for `new FOfficeDocs()` / `createFOfficeDocs()`. */
+/** Configuration options for `new BluefoxDocs()` / `createBluefoxDocs()`. */
 export interface DocsOptions {
   /** Whether the document is opened in read-only mode (`true` by default). */
   readOnly?: boolean;
@@ -68,7 +68,7 @@ export interface DocsOptions {
   chrome?: DocsChrome;
   /** Show the built-in floating outline toggle button (`false` by default when `chrome="none"`, `true` when `chrome="full"`). */
   outlineButton?: boolean;
-  /** Optional URL to the `f_office_wasm.js` module glue (defaults to `"@f-office/core"`). */
+  /** Optional URL to the `bluefox_wasm.js` module glue (defaults to `"@bluefox/core"`). */
   moduleUrl?: string;
   /** Optional WebAssembly `.wasm` URL override. */
   wasmUrl?: string;
@@ -101,7 +101,7 @@ export interface DocsOptions {
   onError?: (error: Error) => void;
 }
 
-/** Summary returned when a DOCX document finishes opening in `FOfficeDocs`. */
+/** Summary returned when a DOCX document finishes opening in `BluefoxDocs`. */
 export interface LoadedDocumentInfo {
   pageCount: number;
   zoomSteps: number[];

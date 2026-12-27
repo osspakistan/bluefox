@@ -1,6 +1,6 @@
 //! The rows "Delete and Backspace" of the contract's edge-case table.
 
-use f_office_editor::contract::{Alignment, BuiltInStyle, EditorCommand};
+use bluefox_editor::contract::{Alignment, BuiltInStyle, EditorCommand};
 use gpui::TestAppContext;
 
 use crate::support::{

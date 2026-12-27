@@ -9,26 +9,26 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use f_office_editor::chrome::browser_keys::KeyHost;
-use f_office_editor::chrome::command::{Command, Indents, Margins, Rgb, Twips, pressed};
-use f_office_editor::chrome::command_table::{TopMenu, key_bindings};
-use f_office_editor::chrome::measure::RulerMarks;
-use f_office_editor::chrome::menus::checked;
-use f_office_editor::chrome::palette::ThemeColors;
-use f_office_editor::chrome::rulers::{Handle, RulerGeometry, drag_command};
-use f_office_editor::chrome::toolbar::{Control, ToolbarGroup};
-use f_office_editor::chrome::{
+use bluefox_editor::chrome::browser_keys::KeyHost;
+use bluefox_editor::chrome::command::{Command, Indents, Margins, Rgb, Twips, pressed};
+use bluefox_editor::chrome::command_table::{TopMenu, key_bindings};
+use bluefox_editor::chrome::measure::RulerMarks;
+use bluefox_editor::chrome::menus::checked;
+use bluefox_editor::chrome::palette::ThemeColors;
+use bluefox_editor::chrome::rulers::{Handle, RulerGeometry, drag_command};
+use bluefox_editor::chrome::toolbar::{Control, ToolbarGroup};
+use bluefox_editor::chrome::{
     AgentPopoverInfo, ChromeConfig, ChromeState, ChromeTarget, ConnectedAgentInfo, CustomItem,
     EditorShell, FindStatus, FolderCrumb, FolderEntry, FolderEntryKind, FolderListing, FontChoices,
     PageStatus, RecentDocument, WordCountStatus, bind_keys,
 };
-use f_office_editor::contract::{
+use bluefox_editor::contract::{
     Alignment, BorderStyle, BuiltInStyle, CellBorderSides, CommandOutcome, EditRefusal,
     EditingAccess, EditorCommand, EditorViewState, HostAction, HostCapabilities, LineStyle,
     ListKind, MeasurementUnit, PageSetup, SelectionFormat, SyncStatus, TabStop, TabStopKind,
     ThemeMode, TriState, UiDialog, ZoomLevel,
 };
-use f_office_editor::theme::ChromeTheme;
+use bluefox_editor::theme::ChromeTheme;
 use gpui::{
     App, AppContext as _, Bounds, Context, Entity, FocusHandle, Focusable, InteractiveElement as _,
     IntoElement, Modifiers, MouseButton, OperatingSystem, ParentElement as _, Pixels, Render,
@@ -765,7 +765,7 @@ fn unsupported_commands_draw_nothing(cx: &mut TestAppContext) {
         .expect("the zoom box is drawn");
     assert_eq!(
         output.size.width,
-        px(f_office_editor::chrome::toolbar::group_width(&[
+        px(bluefox_editor::chrome::toolbar::group_width(&[
             Control::PaintFormat,
             Control::Zoom,
         ])),
@@ -1503,7 +1503,7 @@ fn menu_items_check_the_toggles_that_are_on() {
     assert_eq!(checked(&Command::Host(HostAction::Print), &state), None);
 }
 
-/// The header is f-office.org's: the mark in its 40-pixel box across both rows, the title in the
+/// The header is bluefox.invalid's: the mark in its 40-pixel box across both rows, the title in the
 /// top row and the menu bar under it, their texts in one column, and at the right the sync
 /// indicator, Files, Share, the theme button and the agents' button, always last. The header
 /// ends 2 pixels under the menu bar's row, where the toolbar's pill starts, and the ruler starts
@@ -1806,7 +1806,7 @@ fn the_mark_shows_without_a_document_list(cx: &mut TestAppContext) {
 }
 
 /// Builds the native macOS menu bar from the command table and checks:
-/// - the `F-Office` application menu comes first with About before Quit (`⌘Q`), and About is not
+/// - the `Bluefox` application menu comes first with About before Quit (`⌘Q`), and About is not
 ///   duplicated in Help;
 /// - every menu item's action has a registered handler in the mounted `EditorShell` / app;
 /// - no menu or submenu is empty, and separators never lead, trail, or repeat;
@@ -1817,8 +1817,8 @@ fn macos_menu_bar_from_command_table_has_quit_cmd_q_all_handlers_and_no_empty_me
 ) {
     use std::any::TypeId;
 
-    use f_office_editor::chrome::command_table::{Quit, key_bindings, row_with_id};
-    use f_office_editor::chrome::native_menus::{APP_MENU_NAME, build_macos_menus};
+    use bluefox_editor::chrome::command_table::{Quit, key_bindings, row_with_id};
+    use bluefox_editor::chrome::native_menus::{APP_MENU_NAME, build_macos_menus};
     use gpui::{Keystroke, Menu, MenuItem};
 
     cx.update(|cx| {
@@ -1898,34 +1898,34 @@ fn macos_menu_bar_from_command_table_has_quit_cmd_q_all_handlers_and_no_empty_me
         ]
     );
 
-    // Application menu order: About F-Office before Quit F-Office (matching Word for Mac).
+    // Application menu order: About Bluefox before Quit Bluefox (matching Word for Mac).
     let app_menu = &menus[0];
     let about_pos = app_menu.items.iter().position(
-        |item| matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About F-Office"),
+        |item| matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About Bluefox"),
     );
     let quit_pos = app_menu.items.iter().position(|item| {
         matches!(
             item,
             MenuItem::Action { name, action, .. }
-                if name.as_ref() == "Quit F-Office"
+                if name.as_ref() == "Quit Bluefox"
                     && action.as_any().type_id() == TypeId::of::<Quit>()
         )
     });
     assert!(
         about_pos.is_some() && quit_pos.is_some() && about_pos < quit_pos,
-        "application menu must list About F-Office before Quit F-Office"
+        "application menu must list About Bluefox before Quit Bluefox"
     );
 
-    // Help menu does not duplicate About F-Office on macOS.
+    // Help menu does not duplicate About Bluefox on macOS.
     let help_menu = menus
         .iter()
         .find(|m| m.name.as_ref() == "Help")
         .expect("Help menu exists");
     assert!(
         !help_menu.items.iter().any(|item| {
-            matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About F-Office")
+            matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About Bluefox")
         }),
-        "About F-Office belongs in the F-Office application menu on macOS, not Help"
+        "About Bluefox belongs in the Bluefox application menu on macOS, not Help"
     );
 
     // Walk every menu and submenu recursively: non-empty, clean separators, and every action handled.
@@ -2013,10 +2013,10 @@ mod pictures {
 
     use std::path::{Path, PathBuf};
 
-    use f_office_editor::chrome::command_table::TopMenu;
-    use f_office_editor::chrome::icons::Icon;
-    use f_office_editor::chrome::{ChromeConfig, EditorShell, bind_keys};
-    use f_office_editor::contract::ThemeMode;
+    use bluefox_editor::chrome::command_table::TopMenu;
+    use bluefox_editor::chrome::icons::Icon;
+    use bluefox_editor::chrome::{ChromeConfig, EditorShell, bind_keys};
+    use bluefox_editor::contract::ThemeMode;
     use gpui::{
         AnyWindowHandle, AppContext as _, Context, Entity, HeadlessAppContext, IntoElement,
         ParentElement as _, Render, Styled as _, Window, div, px, size,
@@ -2094,7 +2094,7 @@ mod pictures {
             .expect("the picture saves");
     }
 
-    /// The chrome as f-office.org's `/docs` embeds it below the page's own header: no header,
+    /// The chrome as bluefox.invalid's `/docs` embeds it below the page's own header: no header,
     /// the menu bar at the top.
     #[test]
     fn layer3_embedded_chrome_without_its_header() {
@@ -2186,9 +2186,9 @@ mod pictures {
                                 Vec::new(),
                                 cx,
                             );
-                            doc.state.title = "foffice-test".into();
+                            doc.state.title = "bluefox-test".into();
                             doc.state.sync = super::SyncStatus::Local {
-                                path: Some("/tmp/foffice-test.docx".to_owned()),
+                                path: Some("/tmp/bluefox-test.docx".to_owned()),
                                 modified: true,
                             };
                             doc.state.auto_save = Some(false);
@@ -2382,9 +2382,9 @@ fn unified_titlebar_layout_order_autosave_gating_and_toolbar_dedup(cx: &mut Test
     let (shell, vcx) = cx.add_window_view(|window, cx| {
         let doc = cx.new(|cx| {
             let mut doc = TestDoc::new(desktop_caps, Vec::new(), cx);
-            doc.state.title = "foffice-test".into();
+            doc.state.title = "bluefox-test".into();
             doc.state.sync = SyncStatus::Local {
-                path: Some("/tmp/foffice-test.docx".to_owned()),
+                path: Some("/tmp/bluefox-test.docx".to_owned()),
                 modified: true,
             };
             doc.state.auto_save = Some(false);
@@ -2446,7 +2446,7 @@ fn unified_titlebar_layout_order_autosave_gating_and_toolbar_dedup(cx: &mut Test
             .expect("Output group present")
     });
     let expected_no_print =
-        f_office_editor::chrome::toolbar::group_width(&[Control::PaintFormat, Control::Zoom]);
+        bluefox_editor::chrome::toolbar::group_width(&[Control::PaintFormat, Control::Zoom]);
     assert!(
         (output_width - expected_no_print).abs() < 0.01,
         "Output group must omit duplicate Print when unified_titlebar is true (got {output_width}, expected {expected_no_print})"
@@ -2493,7 +2493,7 @@ fn unified_titlebar_layout_order_autosave_gating_and_toolbar_dedup(cx: &mut Test
     // Restoring Local sync shows AutoSave again; auto_save=None hides it.
     doc.update(vcx, |doc, cx| {
         doc.state.sync = SyncStatus::Local {
-            path: Some("/tmp/foffice-test.docx".to_owned()),
+            path: Some("/tmp/bluefox-test.docx".to_owned()),
             modified: false,
         };
         cx.notify();
@@ -2583,7 +2583,7 @@ fn classic_web_chrome_unchanged_without_unified_titlebar(cx: &mut TestAppContext
             .map(|(_, w)| w)
             .expect("Output group present")
     });
-    let expected_with_print = f_office_editor::chrome::toolbar::group_width(&[
+    let expected_with_print = bluefox_editor::chrome::toolbar::group_width(&[
         Control::Print,
         Control::PaintFormat,
         Control::Zoom,
@@ -2996,8 +2996,8 @@ fn documents_panel_folder_split_recent_actions_tabs_escape_and_web_isolation(
 
 #[gpui::test]
 fn file_menu_open_recent_in_macos_and_in_window_menus(cx: &mut TestAppContext) {
-    use f_office_editor::chrome::command_table::{ClearRecentFiles, OpenRecentFile};
-    use f_office_editor::chrome::native_menus::build_macos_menus_with_recent;
+    use bluefox_editor::chrome::command_table::{ClearRecentFiles, OpenRecentFile};
+    use bluefox_editor::chrome::native_menus::build_macos_menus_with_recent;
     use gpui::MenuItem;
 
     cx.update(gpui_component::init);
@@ -3159,7 +3159,7 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
             doc.config = desktop_config;
             doc.agent_info = AgentPopoverInfo {
                 agents: Vec::new(),
-                mcp_executable: "foffice".into(),
+                mcp_executable: "bluefox".into(),
                 current_file_path: Some("/home/u/Docs/Contract.docx".into()),
             };
             doc
@@ -3225,9 +3225,9 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
         "auto-growing monospaced prompt box must fit all 3 spaced paragraphs (height={:?})",
         snippet_bounds.size.height
     );
-    let expected_prompt = "Add this local stdio MCP server, named f-office:\n\n\
-         foffice mcp\n\n\
-         Run `foffice mcp --help` or `foffice skill` if you need setup or usage instructions, then \
+    let expected_prompt = "Add this local stdio MCP server, named bluefox:\n\n\
+         bluefox mcp\n\n\
+         Run `bluefox mcp --help` or `bluefox skill` if you need setup or usage instructions, then \
          ask me what document to work on.";
     let select_all_key = if cfg!(target_os = "macos") {
         "cmd-a"
@@ -3300,7 +3300,8 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
 
     // Bundled executable path with spaces is shell-quoted cleanly in the copied instructions.
     doc.update(vcx, |doc, cx| {
-        doc.agent_info.mcp_executable = "/Applications/F Office.app/Contents/MacOS/foffice".into();
+        doc.agent_info.mcp_executable =
+            "/Applications/Bluefox Reader.app/Contents/MacOS/bluefox".into();
         cx.notify();
     });
     vcx.run_until_parked();
@@ -3317,10 +3318,10 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
         .expect("clipboard quoted instructions");
     assert_eq!(
         copied_quoted,
-        "Add this local stdio MCP server, named f-office:\n\n\
-         '/Applications/F Office.app/Contents/MacOS/foffice' mcp\n\n\
-         Run `'/Applications/F Office.app/Contents/MacOS/foffice' mcp --help` or \
-         `'/Applications/F Office.app/Contents/MacOS/foffice' skill` if you need setup or usage \
+        "Add this local stdio MCP server, named bluefox:\n\n\
+         '/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' mcp\n\n\
+         Run `'/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' mcp --help` or \
+         `'/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' skill` if you need setup or usage \
          instructions, then ask me what document to work on."
     );
 
@@ -3374,7 +3375,7 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
             doc.config = desktop_config;
             doc.agent_info = AgentPopoverInfo {
                 agents: Vec::new(),
-                mcp_executable: "foffice".into(),
+                mcp_executable: "bluefox".into(),
                 current_file_path: None,
             };
             doc
@@ -3415,8 +3416,8 @@ fn connect_agent_popover_unified_copy_live_status_dismiss_and_web_isolation(
 fn macos_native_menus_place_check_for_updates_in_app_menu_and_whats_new_in_help(
     cx: &mut TestAppContext,
 ) {
-    use f_office_editor::chrome::native_menus::build_macos_menus;
-    use f_office_editor::host::desktop::desktop_chrome_config_for;
+    use bluefox_editor::chrome::native_menus::build_macos_menus;
+    use bluefox_editor::host::desktop::desktop_chrome_config_for;
     use gpui::MenuItem;
 
     let (_, _, vcx) = open(cx, 1280.0, ALL_HOST);
@@ -3430,14 +3431,14 @@ fn macos_native_menus_place_check_for_updates_in_app_menu_and_whats_new_in_help(
 
     let app_menu = &menus[0];
     let about_pos = app_menu.items.iter().position(
-        |item| matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About F-Office"),
+        |item| matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "About Bluefox"),
     );
     let check_pos = app_menu.items.iter().position(
         |item| matches!(item, MenuItem::Action { name, .. } if name.as_ref() == "Check for updates…"),
     );
     assert!(
         about_pos.is_some() && check_pos.is_some() && about_pos < check_pos,
-        "macOS app menu must place Check for updates… right after About F-Office"
+        "macOS app menu must place Check for updates… right after About Bluefox"
     );
 
     let help_menu = menus
@@ -3461,9 +3462,9 @@ fn macos_native_menus_place_check_for_updates_in_app_menu_and_whats_new_in_help(
 
 #[gpui::test]
 fn macos_native_file_menu_places_save_and_save_to_drive_after_open(cx: &mut TestAppContext) {
-    use f_office_editor::chrome::SAVE_TO_DRIVE_ITEM_ID;
-    use f_office_editor::chrome::native_menus::build_macos_menus_with_recent;
-    use f_office_editor::host::desktop::desktop_chrome_config_for;
+    use bluefox_editor::chrome::SAVE_TO_DRIVE_ITEM_ID;
+    use bluefox_editor::chrome::native_menus::build_macos_menus_with_recent;
+    use bluefox_editor::host::desktop::desktop_chrome_config_for;
     use gpui::MenuItem;
 
     let mac_desktop = KeyHost {
@@ -3552,7 +3553,7 @@ fn macos_native_file_menu_places_save_and_save_to_drive_after_open(cx: &mut Test
 fn unified_titlebar_save_to_drive_button_and_local_badge_trigger_and_hide_on_drive(
     cx: &mut TestAppContext,
 ) {
-    use f_office_editor::chrome::SAVE_TO_DRIVE_ITEM_ID;
+    use bluefox_editor::chrome::SAVE_TO_DRIVE_ITEM_ID;
 
     cx.update(gpui_component::init);
 

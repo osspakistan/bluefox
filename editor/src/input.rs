@@ -19,7 +19,7 @@
 use std::ops::Range;
 use std::time::Duration;
 
-use f_office_docs::{
+use bluefox_docs::{
     CaretMove, Down, Handled, PointerEvent, PointerKind, Rect, TextPlace, TextRange,
 };
 use gpui::{
@@ -1310,7 +1310,7 @@ impl EntityInputHandler for EditorView {
 
 #[cfg(test)]
 mod tests {
-    use f_office_docs::CaretMove;
+    use bluefox_docs::CaretMove;
     use gpui::Keystroke;
 
     use super::{INPUT_SHORTCUTS, KeyAction, editing_key, utf8_of_utf16};

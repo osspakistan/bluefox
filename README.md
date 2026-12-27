@@ -1,6 +1,6 @@
 # Bluefox Reader
 
-Bluefox is a local, read-only document reader. It uses the F-Office layout engine for Word and Poppler for PDF.
+Bluefox is a local, read-only document reader. It uses the Bluefox layout engine for Word and Poppler for PDF.
 
 | Formats | Reading support |
 | --- | --- |
@@ -33,4 +33,4 @@ cargo build --locked --bin bluefox-reader
 ./packaging/bluefox/stage-linux.sh target/debug/bluefox-reader /path/to/staging
 ```
 
-Bluefox is being prepared for [OSS Pakistan](https://github.com/osspakistan). Its DOCX engine comes from [F-Office](https://github.com/f-hq/f-office). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for upstream attribution.
+Bluefox is being prepared for [OSS Pakistan](https://github.com/osspakistan). Its DOCX engine comes from [Bluefox](https://github.com/osspakistan/bluefox). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for upstream attribution.

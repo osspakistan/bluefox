@@ -4,10 +4,10 @@
 //! the size of the caret's cell, which the Table properties dialog shows; and the file that the
 //! editor writes, which opens again with the moved lines.
 
-use f_office_docx::CellFrame;
-use f_office_editor::contract::EditorCommand;
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::view::{EditorView, PointerShape};
+use bluefox_docx::CellFrame;
+use bluefox_editor::contract::EditorCommand;
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::view::{EditorView, PointerShape};
 use gpui::{
     CursorStyle, Entity, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext,
     point, px,

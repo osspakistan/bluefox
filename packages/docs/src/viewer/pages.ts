@@ -42,7 +42,7 @@ function makePreview(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
  *
  * While the document is empty, the layer also shows the element's slot `empty-document` over
  * the first page, such as a hint that says what to do with a new document. The slot's box is
- * the page's box, and its CSS variable `--f-office-pt` is one point of the page at the zoom,
+ * the page's box, and its CSS variable `--bluefox-pt` is one point of the page at the zoom,
  * so that its content scales with the page.
  */
 export class PageLayer {
@@ -113,7 +113,7 @@ export class PageLayer {
       return;
     }
     place(this.#empty, first);
-    this.#empty.style.setProperty("--f-office-pt", px((96 / 72) * frame.zoom));
+    this.#empty.style.setProperty("--bluefox-pt", px((96 / 72) * frame.zoom));
   }
 
   /** Places the marks of the frame's selection, matches, and custom highlights when they changed. */

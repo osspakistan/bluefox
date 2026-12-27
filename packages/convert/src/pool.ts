@@ -3,12 +3,12 @@ import type {
   LimitProfile,
   TargetId,
   WasmInitSource,
-} from "@f-office/core";
+} from "@bluefox/core";
 import {
   createRecyclableWorkerRenderer,
   type WorkerDocumentInfo,
   type WorkerRendererClient,
-} from "@f-office/core/worker";
+} from "@bluefox/core/worker";
 import { classifyRuntimeError } from "./errors.js";
 import type {
   CachedFontFace,
@@ -105,7 +105,7 @@ interface ActiveSlot {
 }
 
 /**
- * Manages a bounded pool of recyclable `@f-office/core` Web Workers for parallel DOCX-to-PDF
+ * Manages a bounded pool of recyclable `@bluefox/core` Web Workers for parallel DOCX-to-PDF
  * conversion with per-file timeouts, hard worker recycle on timeout/cancel, and per-worker
  * font deduplication.
  */

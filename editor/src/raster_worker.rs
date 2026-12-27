@@ -13,7 +13,7 @@
 
 use std::collections::VecDeque;
 
-use f_office_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
+use bluefox_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
 
 use crate::perf::{DrawPlace, RasterStart};
 

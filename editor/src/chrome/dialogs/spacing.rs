@@ -12,7 +12,7 @@ use gpui_component::{
 };
 
 use super::{choice_list, field, focus_field, labeled, set_text, text_of};
-use f_office_units::Length;
+use bluefox_units::Length;
 
 use crate::chrome::measure::{height_text, lines_text, parse_lines, parse_points, points_text};
 use crate::chrome::{ChromeState, EditorShell};
@@ -253,7 +253,7 @@ impl EditorShell {
 
 #[cfg(test)]
 mod tests {
-    use f_office_units::Length;
+    use bluefox_units::Length;
 
     use super::{SpacingChoice, line_spacing, spacing_choice};
     use crate::contract::LineSpacing;

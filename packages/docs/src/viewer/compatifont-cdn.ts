@@ -10,7 +10,7 @@ import {
   resolveCompatifontFileUrl,
   selectCompatifontFaceFile,
   type CompatifontResolvedFile,
-} from "@f-office/core/compatifont";
+} from "@bluefox/core/compatifont";
 import { z } from "zod";
 import { createBufferCache, type FontSource } from "./fonts.js";
 import type { FontNeed } from "./protocol.js";

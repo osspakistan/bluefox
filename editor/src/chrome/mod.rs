@@ -3,7 +3,7 @@
 //! link popover and chip, the dialogs, the word count pill and the refusal toast.
 //!
 //! A page that embeds the editor chooses which rows the chrome draws, hides commands and adds its
-//! own menu items ([`ChromeConfig`]): f-office.org's `/docs` keeps its own header and turns the
+//! own menu items ([`ChromeConfig`]): bluefox.invalid's `/docs` keeps its own header and turns the
 //! chrome's header off, so that the editor starts at the menu bar.
 //!
 //! The chrome draws no part of the document. It reads the state of the document view through
@@ -83,7 +83,7 @@ use review_panel::{ReviewEntry, review_entries};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChromeConfig {
     /// Whether the chrome draws its header row, with the mark, the title, the sync indicator
-    /// and the host's buttons. A page with a header of its own, such as f-office.org's, turns it
+    /// and the host's buttons. A page with a header of its own, such as bluefox.invalid's, turns it
     /// off; File > Rename then asks the host to start the rename in its own title field
     /// ([`ChromeTarget::start_rename`]).
     pub header: bool,
@@ -345,7 +345,7 @@ pub struct ConnectedAgentInfo {
     pub name: SharedString,
     /// MCP client version from `initialize` `clientInfo.version`.
     pub version: SharedString,
-    /// OS process ID of the connected `f-office mcp` bridge process.
+    /// OS process ID of the connected `bluefox mcp` bridge process.
     pub pid: u32,
     /// Name of the most recent tool invoked by this agent, if any.
     pub last_tool: Option<SharedString>,

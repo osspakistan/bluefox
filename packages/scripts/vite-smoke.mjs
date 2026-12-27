@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Real Vite 8 consumer bundler smoke test against packed @f-office/core, @f-office/docs,
- * @f-office/docs-react and @f-office/docs-editor tarballs (zero src/ aliases). Verifies:
+ * Real Vite 8 consumer bundler smoke test against packed @bluefox/core, @bluefox/docs,
+ * @bluefox/docs-react and @bluefox/docs-editor tarballs (zero src/ aliases). Verifies:
  *   1. Clean Vite 8 + React 19 production build
  *   2. Content-hashed WASM (< 11 MiB), lazy dictionaries.postcard (> 2 MiB), worker JS, and CSS emitted
  *   3. The editor's WebAssembly and JavaScript glue emitted byte for byte as their build.json
  *      records them, because the editor's raster worker imports the glue by its own address
- *   4. Zero unresolved bare "@f-office/core", "@f-office/docs" or "@f-office/docs-editor"
+ *   4. Zero unresolved bare "@bluefox/core", "@bluefox/docs" or "@bluefox/docs-editor"
  *      specifiers in emitted JS bundles
  */
 import assert from "node:assert/strict";
@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(scriptsDir, "..");
-const tempRoot = mkdtempSync(path.join(tmpdir(), "f-office-vite-smoke-"));
+const tempRoot = mkdtempSync(path.join(tmpdir(), "bluefox-vite-smoke-"));
 
 function run(cmd, args, cwd) {
   return execFileSync(cmd, args, {
@@ -57,15 +57,15 @@ try {
     path.join(appDir, "package.json"),
     JSON.stringify(
       {
-        name: "f-office-vite-smoke-consumer",
+        name: "bluefox-vite-smoke-consumer",
         private: true,
         type: "module",
         dependencies: {
-          "@f-office/locales": `file:${tarballs.locales}`,
-          "@f-office/core": `file:${tarballs.core}`,
-          "@f-office/docs": `file:${tarballs.docs}`,
-          "@f-office/docs-react": `file:${tarballs["docs-react"]}`,
-          "@f-office/docs-editor": `file:${tarballs["docs-editor"]}`,
+          "@bluefox/locales": `file:${tarballs.locales}`,
+          "@bluefox/core": `file:${tarballs.core}`,
+          "@bluefox/docs": `file:${tarballs.docs}`,
+          "@bluefox/docs-react": `file:${tarballs["docs-react"]}`,
+          "@bluefox/docs-editor": `file:${tarballs["docs-editor"]}`,
           react: "19.3.1",
           "react-dom": "19.3.1",
         },
@@ -75,9 +75,9 @@ try {
         },
         pnpm: {
           overrides: {
-            "@f-office/locales": `file:${tarballs.locales}`,
-            "@f-office/core": `file:${tarballs.core}`,
-            "@f-office/docs": `file:${tarballs.docs}`,
+            "@bluefox/locales": `file:${tarballs.locales}`,
+            "@bluefox/core": `file:${tarballs.core}`,
+            "@bluefox/docs": `file:${tarballs.docs}`,
           },
         },
       },
@@ -92,7 +92,7 @@ try {
 import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react()],
-  optimizeDeps: { exclude: ["@f-office/core", "@f-office/docs-editor"] },
+  optimizeDeps: { exclude: ["@bluefox/core", "@bluefox/docs-editor"] },
 });
 `,
   );
@@ -119,10 +119,10 @@ import {
   DocsDialogs,
   DocsMark,
   DocsProvider,
-  FOfficeDocs,
-} from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
-import { canRunDocsEditor, createDocsEditor } from "@f-office/docs-editor";
+  BluefoxDocs,
+} from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
+import { canRunDocsEditor, createDocsEditor } from "@bluefox/docs-editor";
 
 const root = document.getElementById("root");
 if (root) {
@@ -131,7 +131,7 @@ if (root) {
       <DocsMark />
       <DocsCanvas />
       <DocsDialogs />
-      <FOfficeDocs />
+      <BluefoxDocs />
       <DocsApp />
     </DocsProvider>,
   );
@@ -143,7 +143,7 @@ if (editor && canRunDocsEditor()) {
 `,
   );
 
-  console.log("Installing packed @f-office tarballs into temp Vite consumer...");
+  console.log("Installing packed @bluefox tarballs into temp Vite consumer...");
   execFileSync("pnpm", ["install", "--no-frozen-lockfile"], {
     cwd: appDir,
     stdio: "inherit",
@@ -174,8 +174,8 @@ if (editor && canRunDocsEditor()) {
     );
     editorFiles[name] = emitted[0];
   }
-  assert.ok(editorFiles["f_office_editor_bg.wasm"].endsWith(".wasm"));
-  assert.ok(editorFiles["f_office_editor.js"].endsWith(".js"));
+  assert.ok(editorFiles["bluefox_editor_bg.wasm"].endsWith(".wasm"));
+  assert.ok(editorFiles["bluefox_editor.js"].endsWith(".js"));
   const editorAssets = new Set(Object.values(editorFiles));
   const entryChunks = assets.filter((f) => f.endsWith(".js") && !editorAssets.has(f));
   for (const file of editorAssets) {
@@ -198,7 +198,7 @@ if (editor && canRunDocsEditor()) {
   const wasmSize = statSync(path.join(assetsDir, wasmFile)).size;
   const dictSize = statSync(path.join(assetsDir, dictFile)).size;
   // The optimized WASM measured 8.88 MiB in 0.5.2, 9.19 MiB in 0.6.0, 10.07 MiB in 0.9.1,
-  // and 11.34 MiB in 0.13.0 (with legacy .doc support in f-office-doc). A bundle that
+  // and 11.34 MiB in 0.13.0 (with legacy .doc support in bluefox-doc). A bundle that
   // accidentally embeds dictionaries.postcard (>2 MiB) or the extended hyphenation tables
   // exceeds 13.5 MiB, so 12.5 MiB still catches such a leak.
   assert.ok(wasmSize < 12.5 * 1024 * 1024, `expected optimized WASM < 12.5 MiB, got ${wasmSize}`);
@@ -207,17 +207,17 @@ if (editor && canRunDocsEditor()) {
   for (const jsFile of jsFiles) {
     const text = readFileSync(path.join(assetsDir, jsFile), "utf8");
     assert.ok(
-      !/\bimport\s*\(\s*["']@f-office\/(core|docs|docs-editor)["']\s*\)/.test(text),
-      `bare @f-office dynamic import leaked into emitted chunk ${jsFile}`,
+      !/\bimport\s*\(\s*["']@bluefox\/(core|docs|docs-editor)["']\s*\)/.test(text),
+      `bare @bluefox dynamic import leaked into emitted chunk ${jsFile}`,
     );
     assert.ok(
-      !/\bfrom\s*["']@f-office\/(core|docs|docs-editor)["']/.test(text),
-      `bare @f-office static import leaked into emitted chunk ${jsFile}`,
+      !/\bfrom\s*["']@bluefox\/(core|docs|docs-editor)["']/.test(text),
+      `bare @bluefox static import leaked into emitted chunk ${jsFile}`,
     );
   }
 
   console.log(
-    `Vite 8 consumer smoke test passed: wasm=${wasmFile} (${(wasmSize / 1048576).toFixed(2)} MiB), dict=${dictFile} (${(dictSize / 1048576).toFixed(2)} MiB), editor=${editorFiles["f_office_editor_bg.wasm"]} + ${editorFiles["f_office_editor.js"]}, chunks=${jsFiles.length}.`,
+    `Vite 8 consumer smoke test passed: wasm=${wasmFile} (${(wasmSize / 1048576).toFixed(2)} MiB), dict=${dictFile} (${(dictSize / 1048576).toFixed(2)} MiB), editor=${editorFiles["bluefox_editor_bg.wasm"]} + ${editorFiles["bluefox_editor.js"]}, chunks=${jsFiles.length}.`,
   );
 } finally {
   rmSync(tempRoot, { recursive: true, force: true });

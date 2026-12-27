@@ -4,10 +4,10 @@
 
 use std::time::Duration;
 
-use f_office_editor::contract::{Affinity, EditPosition, EditorCommand, Selection};
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::Viewport;
+use bluefox_editor::contract::{Affinity, EditPosition, EditorCommand, Selection};
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::Viewport;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 
 use crate::support::{open, place_caret, plain};

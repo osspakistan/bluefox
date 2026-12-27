@@ -7,7 +7,7 @@
 
 use std::cell::RefCell;
 
-use f_office_docs_collab::CollabDoc;
+use bluefox_docs_collab::CollabDoc;
 use js_sys::Uint8Array;
 use wasm_bindgen::prelude::*;
 

@@ -11,10 +11,10 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::Result;
-use f_office::Page;
-use f_office_docs::{PIXELS_PER_POINT, Rect};
-use f_office_raster::PixelRegion;
-use f_office_units::Length;
+use bluefox::Page;
+use bluefox_docs::{PIXELS_PER_POINT, Rect};
+use bluefox_raster::PixelRegion;
+use bluefox_units::Length;
 use gpui::RenderImage;
 use image::{Frame, RgbaImage};
 use smallvec::smallvec;
@@ -543,11 +543,11 @@ mod tests {
     use super::{PREVIEW_LIMIT, PageDrawings, ink_of, preview_dpi};
     use crate::latency::FrameIdentity;
     use crate::viewport::strips::{StripPlan, Strips, band_of, filled};
-    use f_office::Page;
-    use f_office_docs::Rect;
-    use f_office_paint::Orientation;
-    use f_office_raster::PixelRegion;
-    use f_office_units::Length;
+    use bluefox::Page;
+    use bluefox_docs::Rect;
+    use bluefox_paint::Orientation;
+    use bluefox_raster::PixelRegion;
+    use bluefox_units::Length;
     use gpui::RenderImage;
     use image::{Frame, RgbaImage};
     use smallvec::smallvec;
@@ -604,7 +604,7 @@ mod tests {
         // Letter: 792 points at 23 pixels per inch are 253 pixels, at 24 they would be 264.
         assert_eq!(preview_dpi(&page(612, 792)), 23);
         assert_eq!(
-            f_office_raster::page_size(&page(612, 792), 23).unwrap(),
+            bluefox_raster::page_size(&page(612, 792), 23).unwrap(),
             (195, 253)
         );
         // A landscape page takes its width; a small page a resolution above the screen's.

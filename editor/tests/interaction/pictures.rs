@@ -5,9 +5,9 @@
 use std::io::Cursor;
 use std::path::PathBuf;
 
-use f_office_editor::contract::EditorCommand;
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::view::EditorView;
+use bluefox_editor::contract::EditorCommand;
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::view::EditorView;
 use gpui::{
     ClipboardItem, Entity, ExternalPaths, FileDropEvent, Image, ImageFormat, TestAppContext,
     VisualTestContext,
@@ -34,7 +34,7 @@ fn pictures_drawn(doc: &DocSession) -> usize {
         .expect("the first page")
         .items()
         .iter()
-        .filter(|item| matches!(item, f_office_paint::Item::Image(_)))
+        .filter(|item| matches!(item, bluefox_paint::Item::Image(_)))
         .count()
 }
 
@@ -45,7 +45,7 @@ fn pictures_shown(view: &Entity<EditorView>, cx: &mut VisualTestContext) -> usiz
 
 /// A file of the test's own in the system's folder for temporary files, written with `bytes`.
 fn temporary_file(name: &str, bytes: &[u8]) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("f-office-editor-{}-{name}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("bluefox-editor-{}-{name}", std::process::id()));
     std::fs::write(&path, bytes).expect("the test writes its file");
     path
 }

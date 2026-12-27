@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOfficeDocsElement } from "@f-office/docs";
-import { pageLinkElement } from "@f-office/docs/chrome";
+import { BluefoxDocsElement } from "@bluefox/docs";
+import { pageLinkElement } from "@bluefox/docs/chrome";
 import { must } from "./fake.js";
 import { files, leavePage, shown } from "./page-mount.js";
 
@@ -27,7 +27,7 @@ describe("DocsMenuBar and keyboard commands", () => {
       .spyOn(picker(), "click")
       .mockImplementation(() => undefined);
     const find = vi
-      .spyOn(FOfficeDocsElement.prototype, "find")
+      .spyOn(BluefoxDocsElement.prototype, "find")
       .mockImplementation(() => undefined);
     expect(key(document.body, ctrl("o"))).toBe(true);
     expect(click).toHaveBeenCalledTimes(1);
@@ -97,7 +97,7 @@ describe("DocsMenuBar and keyboard commands", () => {
   it("prints via File > Print and Ctrl+P when a document is open", async () => {
     const { viewer, user, open, menu } = shown();
     const pdf = vi
-      .spyOn(FOfficeDocsElement.prototype, "pdf")
+      .spyOn(BluefoxDocsElement.prototype, "pdf")
       .mockResolvedValue(new ArrayBuffer(4));
     const prints = () => document.querySelectorAll("iframe.print-frame");
     await user.click(screen.getByRole("menuitem", { name: "File" }));
@@ -128,9 +128,9 @@ describe("DocsMenuBar and keyboard commands", () => {
   it("handles idle scroll keys and restores focus to pages after dialogs close", async () => {
     const { user } = shown();
     const scroll = vi
-      .spyOn(FOfficeDocsElement.prototype, "scrollByKey")
+      .spyOn(BluefoxDocsElement.prototype, "scrollByKey")
       .mockReturnValue(true);
-    const focus = vi.spyOn(FOfficeDocsElement.prototype, "focus");
+    const focus = vi.spyOn(BluefoxDocsElement.prototype, "focus");
     expect(key(document.body, { key: " ", shiftKey: true })).toBe(true);
     expect(scroll).toHaveBeenLastCalledWith(" ", true);
     expect(focus).toHaveBeenCalledTimes(1);
@@ -221,7 +221,7 @@ describe("DocsMenuBar and keyboard commands", () => {
     await waitFor(() => {
       expect(root.activeElement).toBe(linkEl);
     });
-    const pages = vi.spyOn(FOfficeDocsElement.prototype, "focus");
+    const pages = vi.spyOn(BluefoxDocsElement.prototype, "focus");
     ask();
     await screen.findByRole("menuitem", { name: "Open link" });
     linkEl.remove();

@@ -1,5 +1,5 @@
 //! The Drive windows of the desktop app: windows whose document is a Word file of the user's
-//! Drive on f-office.org.
+//! Drive on bluefox.invalid.
 //!
 //! A Drive window saves on its own, as Word does with AutoSave for a file in the cloud: a short
 //! time after an edit, it saves the document as the next version of the file, made on the version
@@ -34,7 +34,7 @@ mod shared;
 
 use std::time::Duration;
 
-use f_office_docx::transaction::VersionId;
+use bluefox_docx::transaction::VersionId;
 use gpui::{App, Context, Entity, PromptLevel, SharedString, Task, WeakEntity, Window};
 
 use super::account;
@@ -1239,7 +1239,7 @@ pub(in crate::host::desktop) mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use f_office_fonts::FontDb;
+    use bluefox_fonts::FontDb;
     use gpui::{AnyWindowHandle, App, Entity, TestAppContext};
 
     use super::{AUTOSAVE_DEBOUNCE, DRIVE_CHECK_INTERVAL, SAVE_TO_DRIVE_ITEM_ID};
@@ -1263,7 +1263,7 @@ pub(in crate::host::desktop) mod tests {
     };
     use crate::host::{AppHost as _, HostedView};
     use crate::view::EditorView;
-    use f_office_docs::editor::DocHost as _;
+    use bluefox_docs::editor::DocHost as _;
 
     pub(in crate::host::desktop) const PLAN: &str = "PlanPlanPlanPlanPlan01";
 
@@ -1841,7 +1841,7 @@ pub(in crate::host::desktop) mod tests {
             .iter()
             .map(|crumb| crumb.label.as_ref())
             .collect();
-        assert_eq!(crumbs, ["F-Office Drive", "Work"]);
+        assert_eq!(crumbs, ["Bluefox Drive", "Work"]);
         assert_eq!(work.parent.as_deref(), Some(""));
 
         cx.update(|cx| run_account_action(AccountAction::BrowseDrive("".into()), cx));

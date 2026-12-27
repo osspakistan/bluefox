@@ -1,4 +1,4 @@
-import type { LimitProfile } from "@f-office/core";
+import type { LimitProfile } from "@bluefox/core";
 import type { DeviceProfile } from "./types.js";
 
 const MOBILE_UA_RE = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i;

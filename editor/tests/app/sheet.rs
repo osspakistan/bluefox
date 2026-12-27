@@ -20,7 +20,7 @@ const WORDS_HEIGHT: f32 = 44.0;
 const SHRINK: f32 = 2.0;
 
 /// The face of the sheet's words, bundled with the native editor build.
-pub const WORDS_FONT: &str = f_office_editor::doc::BUNDLED_UI_FONT_FAMILY;
+pub const WORDS_FONT: &str = bluefox_editor::doc::BUNDLED_UI_FONT_FAMILY;
 
 /// One picture on the sheet.
 pub struct Tile {

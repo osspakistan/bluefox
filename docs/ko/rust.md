@@ -1,19 +1,19 @@
 ---
 slug: "rust"
 title: "Rust 라이브러리"
-description: "Rust 서비스에 F-Office를 임베드해 Word 문서를 레이아웃하고, 경고를 검사하며, PDF 또는 래스터 페이지 이미지로 내보냅니다."
+description: "Rust 서비스에 Bluefox를 임베드해 Word 문서를 레이아웃하고, 경고를 검사하며, PDF 또는 래스터 페이지 이미지로 내보냅니다."
 section: "SDK"
 order: 5
 ---
 
-`f-office`는 F-Office의 Rust 라이브러리입니다. Rust 프로그램은 이 라이브러리로 Word 문서를 레이아웃하고 페이지를 PDF나 페이지 이미지로 쓸 수 있으며, 문서를 편집할 수도 있습니다. 모든 결과에는 경고 목록이 함께 오는데, 예를 들어 라이브러리가 문서가 요구한 것과 다른 폰트를 썼을 때 알려 줍니다. 이 라이브러리는 C 의존성이 없고 컴퓨터에 다른 오피스 프로그램이 필요하지 않습니다.
+`bluefox`는 Bluefox의 Rust 라이브러리입니다. Rust 프로그램은 이 라이브러리로 Word 문서를 레이아웃하고 페이지를 PDF나 페이지 이미지로 쓸 수 있으며, 문서를 편집할 수도 있습니다. 모든 결과에는 경고 목록이 함께 오는데, 예를 들어 라이브러리가 문서가 요구한 것과 다른 폰트를 썼을 때 알려 줍니다. 이 라이브러리는 C 의존성이 없고 컴퓨터에 다른 오피스 프로그램이 필요하지 않습니다.
 
 이 페이지에서는 크레이트를 추가하고, 문서를 열고, 경고를 읽고, PDF를 쓰는 방법을 보여 줍니다. 이어서 신뢰할 수 없는 사용자의 파일에 제한을 두는 방법과, 같은 서체의 폰트 파일이 두 개일 때 라이브러리가 어느 쪽을 고르는지 설명합니다.
 
 ## 설치
 
 ```sh
-cargo add f-office
+cargo add bluefox
 ```
 
 ## 문서 열기, 경고 검사 및 PDF 쓰기
@@ -21,7 +21,7 @@ cargo add f-office
 라이브러리에는 폰트 파일이 포함되어 있지 않으므로, 로컬 폰트나 Compatifont 폰트 파일을 우선순위대로 `FontDatabase`에 로드합니다.
 
 ```rust
-use f_office::{Document, FontDatabase, Options, Warned};
+use bluefox::{Document, FontDatabase, Options, Warned};
 use std::error::Error;
 
 fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> {
@@ -56,7 +56,7 @@ fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> 
 외부 사용자가 업로드한 `.docx` 파일을 처리할 때는 `Options.limits`를 강화해 과도하게 큰 패키지나 깊게 중첩된 XML을 명확한 오류와 함께 즉시 중단하세요.
 
 ```rust
-use f_office::Options;
+use bluefox::Options;
 
 let mut options = Options::default();
 options.limits.max_total_size = 64 << 20; // 압축 해제 패키지 크기 상한 64 MiB

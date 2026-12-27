@@ -19,8 +19,8 @@ use gpui::{
     AppContext as _, Bounds, Context, CursorStyle, Entity, EventEmitter, FocusHandle,
     Focusable as _, InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton,
     MouseDownEvent, ParentElement as _, Pixels, Point as Position, Render, RenderImage,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, canvas, div, img, px,
-    rgba,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, canvas,
+    div, img, px, rgba,
 };
 #[cfg(not(target_os = "linux"))]
 use gpui::{ClipboardItem, Image, ImageFormat};
@@ -34,6 +34,8 @@ use image::{DynamicImage, Frame, ImageFormat as Format, RgbaImage, imageops};
 use crate::{
     annotation_scene::{Compositor, Mark, Point, crop_box},
     chrome::icons::Icon,
+    i18n::{Arg, MessageKey as M},
+    language::{say, say_with},
     page_look::PageLook,
     presentation_overlay, reader_formats,
     theme::ChromeTheme,
@@ -41,7 +43,7 @@ use crate::{
 
 #[derive(Clone)]
 pub(crate) enum Source {
-    Word(Arc<[u8]>, f_office_fonts::FontDb),
+    Word(Arc<[u8]>, bluefox_fonts::FontDb),
     Pdf(Arc<[u8]>, usize),
 }
 
@@ -54,9 +56,9 @@ impl Source {
             )),
             Self::Word(bytes, fonts) => {
                 let document =
-                    f_office::Document::open(bytes, fonts, &f_office::Options::default())?.value;
+                    bluefox::Document::open(bytes, fonts, &bluefox::Options::default())?.value;
                 let page = document.page(page).context("This page is unavailable")?;
-                let bitmap = f_office_raster::render_page(page, document.fonts(), 132)?.value;
+                let bitmap = bluefox_raster::render_page(page, document.fonts(), 132)?.value;
                 let (width, height) = (bitmap.width(), bitmap.height());
                 let image = RgbaImage::from_raw(width, height, bitmap.into_data())
                     .context("The Word page did not produce a complete image")?;
@@ -220,7 +222,7 @@ impl Presentation {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Type a note"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(say(M::ReaderTypeNote)));
         let events =
             cx.subscribe_in(
                 &input,
@@ -235,7 +237,7 @@ impl Presentation {
                 },
             );
         let save_input =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Path to the PNG file"));
+            cx.new(|cx| InputState::new(window, cx).placeholder(say(M::ReaderPngPath)));
         let save_events = cx.subscribe_in(
             &save_input,
             window,
@@ -997,7 +999,7 @@ impl Presentation {
         });
         cx.spawn(async move |presentation, cx| {
             let status = match copied.await {
-                Ok(()) => "Screenshot copied".into(),
+                Ok(()) => say(M::ReaderCopied).to_string().into(),
                 Err(error) => error.to_string().into(),
             };
             let _ = presentation.update(cx, |presentation, cx| {
@@ -1014,7 +1016,7 @@ impl Presentation {
             ImageFormat::Png,
             bytes,
         )));
-        self.status = Some("Screenshot copied".into());
+        self.status = Some(say(M::ReaderCopied).to_string());
         cx.notify();
     }
 
@@ -1045,7 +1047,13 @@ impl Presentation {
                 });
             match result {
                 Ok(()) => {
-                    self.status = Some(format!("Saved {}", path.display()));
+                    self.status = Some(
+                        say_with(
+                            M::ReaderSaved,
+                            &[("path", Arg::Str(&path.display().to_string()))],
+                        )
+                        .to_string(),
+                    );
                     self.save_bytes = None;
                     window.focus(&self.focus, cx);
                 }
@@ -1115,7 +1123,7 @@ impl Presentation {
         let page = self.marks.get(&self.current);
         let can_undo = page.is_some_and(|page| !page.undo.is_empty());
         let can_redo = page.is_some_and(|page| !page.redo.is_empty());
-        let tool_button = |id: &'static str, icon: Icon, label: &'static str, on: bool| {
+        let tool_button = |id: &'static str, icon: Icon, label: SharedString, on: bool| {
             let button = Button::new(id).icon(icon.kit_icon()).label(label);
             if on { button.primary() } else { button.ghost() }
         };
@@ -1130,24 +1138,30 @@ impl Presentation {
         );
         let draw_with = self.draw;
         pill(cx)
-            .child(tool_button("tool-text", Icon::Text, "Text", text).on_click(
-                cx.listener(move |this, _, _, cx| this.set_tool(toggle(Tool::Text, text), cx)),
-            ))
-            .child(tool_button("tool-draw", Icon::Pen, "Draw", draw).on_click(
-                cx.listener(move |this, _, _, cx| this.set_tool(toggle(draw_with, draw), cx)),
-            ))
-            .child(tool_button("tool-hide", Icon::Hide, "Hide", hide).on_click(
-                cx.listener(move |this, _, _, cx| this.set_tool(toggle(Tool::Hide, hide), cx)),
-            ))
             .child(
-                tool_button("tool-point", Icon::Target, "Point", point).on_click(
+                tool_button("tool-text", Icon::Text, say(M::EditorLinkTextLabel), text).on_click(
+                    cx.listener(move |this, _, _, cx| this.set_tool(toggle(Tool::Text, text), cx)),
+                ),
+            )
+            .child(
+                tool_button("tool-draw", Icon::Pen, say(M::ReaderDraw), draw).on_click(
+                    cx.listener(move |this, _, _, cx| this.set_tool(toggle(draw_with, draw), cx)),
+                ),
+            )
+            .child(
+                tool_button("tool-hide", Icon::Hide, say(M::ReaderHide), hide).on_click(
+                    cx.listener(move |this, _, _, cx| this.set_tool(toggle(Tool::Hide, hide), cx)),
+                ),
+            )
+            .child(
+                tool_button("tool-point", Icon::Target, say(M::ReaderPoint), point).on_click(
                     cx.listener(move |this, _, _, cx| {
                         this.set_tool(toggle(Tool::Point, point), cx)
                     }),
                 ),
             )
             .child(
-                tool_button("tool-snip", Icon::Snip, "Screenshot", snip).on_click(
+                tool_button("tool-snip", Icon::Snip, say(M::ReaderScreenshot), snip).on_click(
                     cx.listener(move |this, _, _, cx| this.set_tool(toggle(Tool::Snip, snip), cx)),
                 ),
             )
@@ -1155,7 +1169,7 @@ impl Presentation {
             .child(
                 Button::new("annotation-undo")
                     .icon(Icon::Undo.kit_icon())
-                    .tooltip("Undo (Ctrl+Z)")
+                    .tooltip(say(M::ReaderUndo))
                     .ghost()
                     .disabled(!can_undo)
                     .on_click(cx.listener(|this, _, _, cx| this.history(false, cx))),
@@ -1163,7 +1177,7 @@ impl Presentation {
             .child(
                 Button::new("annotation-redo")
                     .icon(Icon::Redo.kit_icon())
-                    .tooltip("Redo (Ctrl+Shift+Z)")
+                    .tooltip(say(M::AppRedoTitle))
                     .ghost()
                     .disabled(!can_redo)
                     .on_click(cx.listener(|this, _, _, cx| this.history(true, cx))),
@@ -1195,13 +1209,18 @@ impl Presentation {
         if tool.draws() {
             bar = bar.children(
                 [
-                    (Tool::Pen, Icon::Pen, "Pen"),
-                    (Tool::Highlight, Icon::Highlighter, "Highlighter"),
-                    (Tool::Arrow, Icon::Arrow, "Arrow"),
-                    (Tool::Eraser, Icon::Eraser, "Eraser"),
+                    (Tool::Pen, Icon::Pen, "pen", M::ReaderPen),
+                    (
+                        Tool::Highlight,
+                        Icon::Highlighter,
+                        "highlighter",
+                        M::ReaderHighlighter,
+                    ),
+                    (Tool::Arrow, Icon::Arrow, "arrow", M::ReaderArrow),
+                    (Tool::Eraser, Icon::Eraser, "eraser", M::ReaderEraser),
                 ]
-                .map(|(value, icon, name)| {
-                    let button = Button::new(name).icon(icon.kit_icon()).tooltip(name);
+                .map(|(value, icon, id, name)| {
+                    let button = Button::new(id).icon(icon.kit_icon()).tooltip(say(name));
                     let button = if tool == value {
                         button.primary()
                     } else {
@@ -1214,14 +1233,14 @@ impl Presentation {
                 bar = bar.child(divider(cx));
             }
         }
-        let choice = |id: &'static str, label: &'static str, on: bool| {
+        let choice = |id: &'static str, label: SharedString, on: bool| {
             let button = Button::new(id).label(label);
             if on { button.primary() } else { button.ghost() }
         };
         if tool == Tool::Hide {
             bar = bar
                 .child(
-                    choice("hide-blur", "Blur", !self.solid).on_click(cx.listener(
+                    choice("hide-blur", say(M::ReaderBlur), !self.solid).on_click(cx.listener(
                         |this, _, _, cx| {
                             this.solid = false;
                             cx.notify();
@@ -1229,33 +1248,33 @@ impl Presentation {
                     )),
                 )
                 .child(
-                    choice("hide-solid", "Solid", self.solid).on_click(cx.listener(
-                        |this, _, _, cx| {
+                    choice("hide-solid", say(M::EditorBorderStyleSolid), self.solid).on_click(
+                        cx.listener(|this, _, _, cx| {
                             this.solid = true;
                             cx.notify();
-                        },
-                    )),
+                        }),
+                    ),
                 );
         }
         if tool == Tool::Point {
             bar = bar
                 .child(
-                    choice("point-laser", "Laser", !self.spotlight).on_click(cx.listener(
-                        |this, _, _, cx| {
+                    choice("point-laser", say(M::ReaderLaser), !self.spotlight).on_click(
+                        cx.listener(|this, _, _, cx| {
                             this.spotlight = false;
                             this.selected = None;
                             cx.notify();
-                        },
-                    )),
+                        }),
+                    ),
                 )
                 .child(
-                    choice("point-spotlight", "Spotlight", self.spotlight).on_click(cx.listener(
-                        |this, _, _, cx| {
+                    choice("point-spotlight", say(M::ReaderSpotlight), self.spotlight).on_click(
+                        cx.listener(|this, _, _, cx| {
                             this.spotlight = true;
                             this.laser.clear();
                             cx.notify();
-                        },
-                    )),
+                        }),
+                    ),
                 );
         }
         if colored {
@@ -1267,7 +1286,12 @@ impl Presentation {
             bar = bar.children(COLORS.iter().map(|&(color, name)| {
                 let [r, g, b] = color;
                 Button::new(name)
-                    .tooltip(name)
+                    .tooltip(say(match name {
+                        "Tan" => M::ReaderTan,
+                        "Yellow" => M::ReaderYellow,
+                        "Red" => M::ReaderRed,
+                        _ => M::ReaderWhite,
+                    }))
                     .ghost()
                     .size(px(28.0))
                     .p_1()
@@ -1291,30 +1315,30 @@ impl Presentation {
                 .child(
                     Button::new("text-smaller")
                         .label("A−")
-                        .tooltip("Smaller text")
+                        .tooltip(say(M::ReaderSmallerText))
                         .ghost()
                         .on_click(cx.listener(|this, _, _, cx| this.step_text_size(false, cx))),
                 )
                 .child(
                     Button::new("text-larger")
                         .label("A+")
-                        .tooltip("Larger text")
+                        .tooltip(say(M::ReaderLargerText))
                         .ghost()
                         .on_click(cx.listener(|this, _, _, cx| this.step_text_size(true, cx))),
                 );
         }
         if tool == Tool::Snip {
             let what = if self.area.is_some() {
-                "Selected area"
+                say(M::ReaderSelectedArea)
             } else {
-                "Drag an area, or take the whole page"
+                say(M::ReaderDragArea)
             };
             bar = bar
                 .child(div().px_2().text_sm().child(what))
                 .child(
                     Button::new("copy-shot")
                         .icon(Icon::Copy.kit_icon())
-                        .label("Copy")
+                        .label(say(M::CommonCopy))
                         .ghost()
                         .on_click(
                             cx.listener(|this, _, window, cx| this.screenshot(false, window, cx)),
@@ -1323,7 +1347,7 @@ impl Presentation {
                 .child(
                     Button::new("save-shot")
                         .icon(Icon::Save.kit_icon())
-                        .label("Save PNG")
+                        .label(say(M::ReaderSavePng))
                         .ghost()
                         .on_click(
                             cx.listener(|this, _, window, cx| this.screenshot(true, window, cx)),
@@ -1334,7 +1358,7 @@ impl Presentation {
             bar = bar.child(
                 Button::new("delete-mark")
                     .icon(Icon::Trash.kit_icon())
-                    .tooltip("Delete (Del)")
+                    .tooltip(say(M::ReaderDelete))
                     .ghost()
                     .on_click(cx.listener(|this, _, _, cx| this.delete_selected(cx))),
             );
@@ -1342,7 +1366,7 @@ impl Presentation {
         if can_clear {
             bar = bar.child(
                 Button::new("clear-page")
-                    .label("Clear page")
+                    .label(say(M::ReaderClearPage))
                     .ghost()
                     .on_click(cx.listener(|this, _, _, cx| this.clear(cx))),
             );
@@ -1540,17 +1564,17 @@ impl Render for Presentation {
 
         let save_bar = self.save_bytes.is_some().then(|| {
             pill(cx)
-                .child(div().px_2().text_sm().child("Save to"))
+                .child(div().px_2().text_sm().child(say(M::ReaderSaveTo)))
                 .child(div().w(px(420.0)).child(Input::new(&self.save_input)))
                 .child(
                     Button::new("save-png-confirm")
-                        .label("Save")
+                        .label(say(M::CommonSave))
                         .primary()
                         .on_click(cx.listener(|this, _, window, cx| this.save_png(window, cx))),
                 )
                 .child(
                     Button::new("save-png-cancel")
-                        .label("Cancel")
+                        .label(say(M::CommonCancel))
                         .ghost()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.save_bytes = None;
@@ -1595,7 +1619,7 @@ impl Render for Presentation {
                     .items_center()
                     .child(
                         Button::new("present-done")
-                            .label("Done")
+                            .label(say(M::CommonDone))
                             .ghost()
                             .h(px(22.0))
                             .px_2()
@@ -1606,7 +1630,7 @@ impl Render for Presentation {
             .child(
                 Button::new("present-prev")
                     .icon(Icon::ChevronLeft.kit_icon())
-                    .tooltip("Previous page")
+                    .tooltip(say(M::EditorPillPreviousPage))
                     .ghost()
                     .disabled(current == 0 || self.loading)
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -1621,7 +1645,7 @@ impl Render for Presentation {
             .child(
                 Button::new("present-next")
                     .icon(Icon::ChevronRight.kit_icon())
-                    .tooltip("Next page")
+                    .tooltip(say(M::EditorPillNextPage))
                     .ghost()
                     .disabled(current + 1 >= self.count || self.loading)
                     .on_click(
@@ -1632,7 +1656,7 @@ impl Render for Presentation {
             .child(
                 Button::new("present-zoom-out")
                     .icon(Icon::Minus.kit_icon())
-                    .tooltip("Zoom out")
+                    .tooltip(say(M::CommonZoomOut))
                     .ghost()
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.zoom = (this.zoom - 0.15).max(0.4);
@@ -1643,7 +1667,7 @@ impl Render for Presentation {
             .child(
                 Button::new("present-zoom-in")
                     .icon(Icon::Plus.kit_icon())
-                    .tooltip("Zoom in")
+                    .tooltip(say(M::CommonZoomIn))
                     .ghost()
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.zoom = (this.zoom + 0.15).min(3.0);
@@ -1654,9 +1678,9 @@ impl Render for Presentation {
             .child(
                 Button::new("present-fullscreen")
                     .label(if window.is_fullscreen() {
-                        "Exit fullscreen"
+                        say(M::ReaderExitFullscreen)
                     } else {
-                        "Fullscreen"
+                        say(M::ReaderFullscreen)
                     })
                     .ghost()
                     .on_click(|_, window, _| window.toggle_fullscreen()),

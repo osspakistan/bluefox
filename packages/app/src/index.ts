@@ -1,4 +1,4 @@
-export { App, FOfficeApp, type FOfficeAppProps } from "./App.js";
+export { App, BluefoxApp, type BluefoxAppProps } from "./App.js";
 export {
   APP_ENGLISH_MESSAGES,
   useAppI18n,

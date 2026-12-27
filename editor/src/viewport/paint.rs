@@ -7,7 +7,7 @@
 use crate::page_look::{self, PageLook};
 use std::sync::Arc;
 
-use f_office_docs::Rect;
+use bluefox_docs::Rect;
 use gpui::{Bounds, Corners, Hsla, Pixels, Point, RenderImage, Window, fill, point, px, rgb, size};
 
 use super::strips::{Strip, Strips};
@@ -173,7 +173,7 @@ fn css(length: f64) -> Pixels {
 mod tests {
     use super::{strip_boxes, viewport_point, window_bounds};
     use crate::viewport::strips::{StripPlan, band_of, filled};
-    use f_office_docs::Rect;
+    use bluefox_docs::Rect;
     use gpui::{point, px};
 
     #[test]

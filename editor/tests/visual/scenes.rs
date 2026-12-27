@@ -1,9 +1,9 @@
 //! The scenes of the visual tests: scripted states of the editor view, each a document that the
 //! edit session builds and what the person does to it before the picture.
 
-use f_office_editor::contract::{BuiltInStyle, EditorCommand, FindQuery, ThemeMode, ZoomLevel};
-use f_office_editor::theme;
-use f_office_editor::view::EditorView;
+use bluefox_editor::contract::{BuiltInStyle, EditorCommand, FindQuery, ThemeMode, ZoomLevel};
+use bluefox_editor::theme;
+use bluefox_editor::view::EditorView;
 use gpui::{Context, EntityInputHandler as _, Window, WindowAppearance};
 
 use crate::documents::{built, typed};

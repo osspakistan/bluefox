@@ -2,8 +2,8 @@
 //! ([`super::command_table`]).
 //!
 //! Follows Microsoft Word for Mac's menu conventions:
-//! - Application menu (`F-Office`) first with `About F-Office`, `Services`, and `Quit F-Office`
-//!   (`⌘Q`), omitting `About F-Office` from `Help`.
+//! - Application menu (`Bluefox`) first with `About Bluefox`, `Services`, and `Quit Bluefox`
+//!   (`⌘Q`), omitting `About Bluefox` from `Help`.
 //! - Every `TopMenu` (`File`, `Edit`, `View`, `Insert`, `Format`, `Tools`, `Help`) with the same
 //!   items, submenus (`MenuPlace::path`), and group separators (`top_group`, `group`) as the
 //!   in-window menus, plus any desktop custom items (such as `Tools > Compare documents…`).
@@ -84,13 +84,13 @@ fn channel_app_label(label: SharedString) -> SharedString {
     if !Channel::CURRENT.is_preview() {
         return label;
     }
-    if label.contains("F-Office") && !label.contains(APP_MENU_NAME) {
-        return label.replace("F-Office", APP_MENU_NAME).into();
+    if label.contains("Bluefox") && !label.contains(APP_MENU_NAME) {
+        return label.replace("Bluefox", APP_MENU_NAME).into();
     }
     label
 }
 
-/// Builds the `F-Office` (or `F-Office Preview`) macOS application menu (`About …`,
+/// Builds the `Bluefox` (or `Bluefox Preview`) macOS application menu (`About …`,
 /// `Check for updates…`, `Services`, `Quit …`), matching Word for Mac's application menu order.
 fn build_app_menu(
     available: &dyn Fn(&Command) -> bool,
@@ -150,7 +150,7 @@ fn top_menu_entries(
         .iter()
         .filter_map(|row| {
             let place = row.place.filter(|place| place.menu == top)?;
-            // On macOS, About lives in the F-Office application menu (matching Word for Mac).
+            // On macOS, About lives in the Bluefox application menu (matching Word for Mac).
             if matches!(row.command, Command::Host(HostAction::About)) {
                 return None;
             }
@@ -168,7 +168,7 @@ fn top_menu_entries(
         .collect();
 
     for item in config.custom_items().iter().filter(|item| item.menu == top) {
-        // On macOS, Check for updates… lives right under About in the F-Office application menu.
+        // On macOS, Check for updates… lives right under About in the Bluefox application menu.
         if item.id.as_ref() == CHECK_FOR_UPDATES_ITEM_ID {
             continue;
         }

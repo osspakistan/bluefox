@@ -120,7 +120,7 @@ fn load_os_root_certs() -> Arc<Vec<Certificate<'static>>> {
 /// Returns the shared pooled [`Agent`] with redirects disabled and OS TLS verification enabled.
 fn shared_agent() -> &'static Agent {
     SHARED_AGENT.get_or_init(|| {
-        let user_agent = format!("f-office/{}", crate::channel::APP_VERSION);
+        let user_agent = format!("bluefox/{}", crate::channel::APP_VERSION);
         // `ring` satisfies `deny.toml` (`Apache-2.0 AND ISC`), whereas `aws-lc-rs` pulls an
         // OpenSSL license that `deny.toml` rejects.
         #[allow(deprecated)]
@@ -476,20 +476,23 @@ mod tests {
     #[test]
     fn resolve_redirect_url_handles_absolute_and_relative_locations() {
         assert_eq!(
-            resolve_redirect_url("https://f-office.org/downloads/a", "https://cdn.example/b"),
+            resolve_redirect_url(
+                "https://bluefox.invalid/downloads/a",
+                "https://cdn.example/b"
+            ),
             Ok("https://cdn.example/b".to_owned())
         );
         assert_eq!(
-            resolve_redirect_url("https://f-office.org/downloads/a", "//cdn.example/b"),
+            resolve_redirect_url("https://bluefox.invalid/downloads/a", "//cdn.example/b"),
             Ok("https://cdn.example/b".to_owned())
         );
         assert_eq!(
-            resolve_redirect_url("https://f-office.org/downloads/a", "/releases/b"),
-            Ok("https://f-office.org/releases/b".to_owned())
+            resolve_redirect_url("https://bluefox.invalid/downloads/a", "/releases/b"),
+            Ok("https://bluefox.invalid/releases/b".to_owned())
         );
         assert_eq!(
-            resolve_redirect_url("https://f-office.org/downloads/a", "b.tar.gz"),
-            Ok("https://f-office.org/downloads/b.tar.gz".to_owned())
+            resolve_redirect_url("https://bluefox.invalid/downloads/a", "b.tar.gz"),
+            Ok("https://bluefox.invalid/downloads/b.tar.gz".to_owned())
         );
     }
 }

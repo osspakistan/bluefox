@@ -1,12 +1,12 @@
 import { useCallback, type RefObject } from "react";
-import type { FOfficeDocsElement } from "@f-office/docs";
-import { available, printTarget, type CommandId } from "@f-office/docs/chrome";
+import type { BluefoxDocsElement } from "@bluefox/docs";
+import { available, printTarget, type CommandId } from "@bluefox/docs/chrome";
 import type { ShownDialog } from "./chrome.js";
 import { useCommandKeys } from "./page-keys.js";
 import type { ExportFormat } from "./use-docs-exports.js";
 
 export type UseDocsCommandsOptions = {
-  elementRef: RefObject<FOfficeDocsElement | null>;
+  elementRef: RefObject<BluefoxDocsElement | null>;
   pickerRef: RefObject<HTMLInputElement | null>;
   hasFile: boolean;
   hasSelection: boolean;

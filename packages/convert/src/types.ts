@@ -3,7 +3,7 @@ import type {
   LimitProfile,
   TargetId,
   WasmInitSource,
-} from "@f-office/core";
+} from "@bluefox/core";
 import { z } from "zod";
 
 /** Ordered lifecycle stages for one queued Word-to-PDF conversion item. */
@@ -119,7 +119,7 @@ export interface DeviceProfile {
   readonly saveData: boolean;
 }
 
-/** One resolved font face ready to register on an F-Office worker renderer. */
+/** One resolved font face ready to register on an Bluefox worker renderer. */
 export interface CachedFontFace {
   readonly key: string;
   readonly family: string;
@@ -143,7 +143,7 @@ export interface FontCache {
 export interface FontCacheOptions {
   /** Base URL hosting `catalog.json` and `<slug>/files/<filename>`. Defaults to Compatifont CDN. */
   readonly baseUrl?: string;
-  /** Versioned Cache Storage bucket name. Defaults to `"f-office-compatifont-v1"`. */
+  /** Versioned Cache Storage bucket name. Defaults to `"bluefox-compatifont-v1"`. */
   readonly cacheName?: string;
   /** Verify SHA-256 checksums from `catalog.json` on network fetches. */
   readonly verifySha256?: boolean;
@@ -169,7 +169,7 @@ export interface FolderSaveResult {
 
 /** Options for `createBatchConverter()`. */
 export interface BatchConverterOptions {
-  /** Factory that spawns a fresh module Web Worker running `@f-office/core/worker`. */
+  /** Factory that spawns a fresh module Web Worker running `@bluefox/core/worker`. */
   readonly spawnWorker?: () => Worker;
   /** Optional explicit WASM URL, bytes, or precompiled `WebAssembly.Module`. */
   readonly wasmSource?: WasmInitSource;

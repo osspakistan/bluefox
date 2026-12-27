@@ -16,7 +16,7 @@ pub struct ViewWork {
     /// text read from the source, and the whole text each time that it was joined.
     pub text_bytes_rebuilt: u64,
     /// The maps between the text of a paragraph of the source and the text that the pages show
-    /// of it ([`f_office_docx::ShownMap`]) that the view built, each of which reads the
+    /// of it ([`bluefox_docx::ShownMap`]) that the view built, each of which reads the
     /// paragraph's text from the source: to map a place of the source to the pages' text, or
     /// back.
     pub paragraph_maps_built: u64,

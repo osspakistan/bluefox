@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import { DocsI18nProvider } from "@f-office/docs-react/http";
-import arMessages from "@f-office/locales/ar";
-import jaMessages from "@f-office/locales/ja";
-import zhMessages from "@f-office/locales/zh-Hans";
+import { DocsI18nProvider } from "@bluefox/docs-react/http";
+import arMessages from "@bluefox/locales/ar";
+import jaMessages from "@bluefox/locales/ja";
+import zhMessages from "@bluefox/locales/zh-Hans";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { NotesPane } from "../src/components/NotesPane.js";
@@ -22,7 +22,7 @@ function Probe() {
   );
 }
 
-describe("@f-office/app i18n", () => {
+describe("@bluefox/app i18n", () => {
   it("defaults to English LTR without a provider", () => {
     render(
       <>

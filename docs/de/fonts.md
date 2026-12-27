@@ -1,27 +1,27 @@
 ---
 slug: "fonts"
 title: "Schriftarten & offene Schriften"
-description: "Wie F-Office Schriftarten auflöst, Microsoft-Word-Zeilenumbrüche mit Compatifont trifft und fehlende Schriften meldet."
+description: "Wie Bluefox Schriftarten auflöst, Microsoft-Word-Zeilenumbrüche mit Compatifont trifft und fehlende Schriften meldet."
 section: "Leitfäden"
 order: 4
 ---
 
-F-Office bricht Zeilen und Seiten nur dann an denselben Stellen um wie Word, wenn es jedes Zeichen mit derselben Breite misst wie Word. Die Schriftarten von Word, etwa Calibri, Cambria, Aptos, Arial und Times New Roman, gibt es nur mit Windows und Office. Wenn ein Dokument eine davon verlangt und der Rechner sie nicht hat, nimmt F-Office stattdessen eine Schrift von [Compatifont](https://compatifont.com). Compatifont ist eine kostenlose Sammlung offener Schriftarten unter der SIL Open Font License, und jede dieser Schriften gibt jedem Zeichen dieselbe Breite wie die Word-Schrift, die sie ersetzt.
+Bluefox bricht Zeilen und Seiten nur dann an denselben Stellen um wie Word, wenn es jedes Zeichen mit derselben Breite misst wie Word. Die Schriftarten von Word, etwa Calibri, Cambria, Aptos, Arial und Times New Roman, gibt es nur mit Windows und Office. Wenn ein Dokument eine davon verlangt und der Rechner sie nicht hat, nimmt Bluefox stattdessen eine Schrift von [Compatifont](https://compatifont.com). Compatifont ist eine kostenlose Sammlung offener Schriftarten unter der SIL Open Font License, und jede dieser Schriften gibt jedem Zeichen dieselbe Breite wie die Word-Schrift, die sie ersetzt.
 
-Diese Seite erklärt, in welcher Reihenfolge das Kommandozeilenprogramm nach Schriftarten sucht, und listet die Compatifont-Schriften mit den Word-Schriften auf, die sie ersetzen. Außerdem beschreibt sie die Warnung, die F-Office ausgibt, wenn es eine andere Schrift verwendet als die, die das Dokument verlangt, und wie Sie der Rust-Bibliothek und den Browser-Paketen Schriftarten übergeben.
+Diese Seite erklärt, in welcher Reihenfolge das Kommandozeilenprogramm nach Schriftarten sucht, und listet die Compatifont-Schriften mit den Word-Schriften auf, die sie ersetzen. Außerdem beschreibt sie die Warnung, die Bluefox ausgibt, wenn es eine andere Schrift verwendet als die, die das Dokument verlangt, und wie Sie der Rust-Bibliothek und den Browser-Paketen Schriftarten übergeben.
 
 ## Ladereihenfolge für Schriftarten in der CLI
 
-Wenn `foffice` ein Dokument öffnet, lädt es Schriftarten in einer deterministischen Prioritätsreihenfolge:
+Wenn `bluefox` ein Dokument öffnet, lädt es Schriftarten in einer deterministischen Prioritätsreihenfolge:
 
 1. **Explizite Ordner (`--fonts <DIR>`):** Höchste Priorität; Unterordner werden durchsucht (Symlinks werden nicht verfolgt).
-2. **System-Schriftartenordner:** Sind die Schriftarten von Microsoft Word bereits auf Ihrem Rechner installiert, verwendet F-Office sie automatisch.
+2. **System-Schriftartenordner:** Sind die Schriftarten von Microsoft Word bereits auf Ihrem Rechner installiert, verwendet Bluefox sie automatisch.
 3. **Eingebettete Dokumentschriften:** Deobfuskierte OpenType-/TrueType-Schriften, die direkt in der `.docx`-Datei gespeichert sind (`fontTable.xml`).
 4. **Integrierte offene Compatifont-Schriften:** Werden immer dann verwendet, wenn eine angeforderte Word-Schriftfamilie auf dem System fehlt, und bewahren exakt die Zeichenbreiten und Zeilenumbrüche von Word.
 
 ```sh
 # Eigene oder lizenzierte Unternehmensschriften zuerst bereitstellen
-foffice convert deck-brief.docx --to pdf --fonts ./company-fonts --outdir out
+bluefox convert deck-brief.docx --to pdf --fonts ./company-fonts --outdir out
 ```
 
 ## Enthaltene offene Compatifont-Schriften
@@ -41,9 +41,9 @@ Compatifont bietet metrikkompatible SIL-OFL-Ersatzschriften für die gängigsten
 
 ## Warnungen bei Schriftartenersetzung
 
-F-Office tauscht niemals stillschweigend eine Schriftart aus, ohne Sie zu informieren. Immer wenn ein Dokument eine nicht verfügbare Schriftfamilie anfordert und auf eine andere Schrift ausweicht, gibt F-Office eine `font-substituted`-Warnung auf `stderr` (in der CLI) oder in `Warned.warnings` (in der Rust-Bibliothek und der Browser-API) aus.
+Bluefox tauscht niemals stillschweigend eine Schriftart aus, ohne Sie zu informieren. Immer wenn ein Dokument eine nicht verfügbare Schriftfamilie anfordert und auf eine andere Schrift ausweicht, gibt Bluefox eine `font-substituted`-Warnung auf `stderr` (in der CLI) oder in `Warned.warnings` (in der Rust-Bibliothek und der Browser-API) aus.
 
 ## Schriftarten in Rust- und Browser-Anwendungen nutzen
 
-- **Rust-Bibliothek (`f-office`):** Das Core-Crate bündelt keine Schriftartdateien. Laden Sie Ihre eigenen Ordner oder Compatifont-Dateien in Prioritätsreihenfolge in `FontDatabase`.
-- **Browser (`@f-office/core` / `@f-office/docs`):** Browser besitzen keinen System-Schriftartenordner. Kombinieren Sie den Viewer mit `@compatifont/fonts`, selbst gehosteten `.ttf`- / `.otf`- / `.woff2`-Dateien oder `https://cdn.compatifont.com`. Verwenden Sie vollständige WOFF2-Dateien statt reduzierter Web-Subsets, damit OpenType-Tabellen und Kerning vollständig erhalten bleiben.
+- **Rust-Bibliothek (`bluefox`):** Das Core-Crate bündelt keine Schriftartdateien. Laden Sie Ihre eigenen Ordner oder Compatifont-Dateien in Prioritätsreihenfolge in `FontDatabase`.
+- **Browser (`@bluefox/core` / `@bluefox/docs`):** Browser besitzen keinen System-Schriftartenordner. Kombinieren Sie den Viewer mit `@compatifont/fonts`, selbst gehosteten `.ttf`- / `.otf`- / `.woff2`-Dateien oder `https://cdn.compatifont.com`. Verwenden Sie vollständige WOFF2-Dateien statt reduzierter Web-Subsets, damit OpenType-Tabellen und Kerning vollständig erhalten bleiben.

@@ -1,6 +1,6 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
-import type { View } from "@f-office/docs/chrome";
+import type { View } from "@bluefox/docs/chrome";
 import {
   browserSlots,
   databaseSlots,
@@ -411,7 +411,7 @@ describe("Keeper persistence", () => {
     tab.write("one");
     expect([
       tab.read(),
-      sessionStorage.getItem("f-office-docs:document"),
+      sessionStorage.getItem("bluefox-docs:document"),
     ]).toEqual(["one", "one"]);
     sessionStorage.clear();
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
@@ -459,7 +459,7 @@ describe("browser storage slots", () => {
     await expect(databaseSlots(database).read("name")).rejects.toThrow();
     const newer = new IDBFactory();
     await new Promise((resolve) => {
-      const request = newer.open("f-office-viewer", 2);
+      const request = newer.open("bluefox-viewer", 2);
       request.onsuccess = () => {
         request.result.close();
         resolve(null);

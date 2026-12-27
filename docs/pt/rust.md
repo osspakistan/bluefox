@@ -1,19 +1,19 @@
 ---
 slug: "rust"
 title: "Biblioteca Rust"
-description: "Incorpore o F-Office em serviços Rust para paginar documentos Word, inspecionar avisos e exportar PDF ou imagens raster de páginas."
+description: "Incorpore o Bluefox em serviços Rust para paginar documentos Word, inspecionar avisos e exportar PDF ou imagens raster de páginas."
 section: "SDKs"
 order: 5
 ---
 
-`f-office` é a biblioteca Rust do F-Office. Um programa em Rust a usa para fazer o layout de documentos do Word e gravar suas páginas como PDF ou como imagens de página, e ela também pode editar documentos. Cada resultado vem com uma lista de avisos, por exemplo quando a biblioteca usou uma fonte diferente da que o documento pede. A biblioteca não tem dependências em C e não precisa de nenhum outro programa de escritório no computador.
+`bluefox` é a biblioteca Rust do Bluefox. Um programa em Rust a usa para fazer o layout de documentos do Word e gravar suas páginas como PDF ou como imagens de página, e ela também pode editar documentos. Cada resultado vem com uma lista de avisos, por exemplo quando a biblioteca usou uma fonte diferente da que o documento pede. A biblioteca não tem dependências em C e não precisa de nenhum outro programa de escritório no computador.
 
 Esta página mostra como adicionar o crate, abrir um documento, ler seus avisos e gravar um PDF. Depois mostra como definir limites para arquivos de usuários em quem você não confia, e como a biblioteca escolhe entre dois arquivos de fonte do mesmo estilo.
 
 ## Instalação
 
 ```sh
-cargo add f-office
+cargo add bluefox
 ```
 
 ## Abrir, inspecionar avisos e gravar PDF
@@ -21,7 +21,7 @@ cargo add f-office
 A biblioteca não embute arquivos de fontes — carregue suas fontes locais ou os arquivos da Compatifont no `FontDatabase` em ordem de prioridade:
 
 ```rust
-use f_office::{Document, FontDatabase, Options, Warned};
+use bluefox::{Document, FontDatabase, Options, Warned};
 use std::error::Error;
 
 fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> {
@@ -56,7 +56,7 @@ fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> 
 Ao processar uploads de `.docx` de usuários externos, restrinja `Options.limits` para que pacotes grandes demais ou XML profundamente aninhado parem imediatamente com um erro claro:
 
 ```rust
-use f_office::Options;
+use bluefox::Options;
 
 let mut options = Options::default();
 options.limits.max_total_size = 64 << 20; // limite de 64 MiB para o pacote descompactado

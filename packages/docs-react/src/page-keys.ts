@@ -1,14 +1,14 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
-import type { FOfficeDocsElement } from "@f-office/docs";
+import type { BluefoxDocsElement } from "@bluefox/docs";
 import {
   pageCommand,
   type CommandId,
   type KeyPlace,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 
 function keyPlace(
   event: KeyboardEvent,
-  docs: FOfficeDocsElement | null,
+  docs: BluefoxDocsElement | null,
 ): KeyPlace {
   const path = event.composedPath();
   const first = path[0];
@@ -27,7 +27,7 @@ function keyPlace(
 
 function idleScroll(
   event: KeyboardEvent,
-  docs: FOfficeDocsElement | null,
+  docs: BluefoxDocsElement | null,
 ): boolean {
   const idle =
     event.target === document.body || event.target === document.documentElement;
@@ -57,7 +57,7 @@ export type KeyCommands = {
  */
 export function useCommandKeys(
   commands: KeyCommands,
-  docsRef: RefObject<FOfficeDocsElement | null>,
+  docsRef: RefObject<BluefoxDocsElement | null>,
   enabled = true,
 ): void {
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {

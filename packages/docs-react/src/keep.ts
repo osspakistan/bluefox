@@ -1,4 +1,4 @@
-import { parseView, type View } from "@f-office/docs/chrome";
+import { parseView, type View } from "@bluefox/docs/chrome";
 
 /** The largest file kept across reloads, in bytes: 50 MB. */
 export const KEEP_LIMIT = 50_000_000;
@@ -86,7 +86,7 @@ export type TabMemory = {
 const CLOSED = "";
 
 /** The key of the tab's document in `sessionStorage`. */
-const TAB_KEY = "f-office-docs:document";
+const TAB_KEY = "bluefox-docs:document";
 
 /** The tab's memory in `sessionStorage`, or a memory of this page alone where it is blocked. */
 export function sessionTabMemory(): TabMemory {
@@ -134,7 +134,7 @@ const RECORD_NAME = /^document-(.+)\.json$/;
 const BYTES_NAME = /^document-.+\.docx$/;
 
 /** The lock under which the keepers of all tabs of the browser take turns. */
-const LOCK = "f-office-viewer-keeper";
+const LOCK = "bluefox-viewer-keeper";
 
 /** The ID of the document that keepers before the per-document store kept, once it is moved: one
  * ID, so that a move that runs again, after a page closed during one, keeps one document. */
@@ -670,7 +670,7 @@ export function folderSlots(folder: Folder): Slots {
   };
 }
 
-const DATABASE = "f-office-viewer";
+const DATABASE = "bluefox-viewer";
 const STORE = "kept";
 
 /** Stores entries in an IndexedDB object store. */

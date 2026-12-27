@@ -1,12 +1,12 @@
 ---
 slug: "cli"
 title: "CLI 参考"
-description: "F-Office CLI 完整指南：涵盖命令、块地址、输出格式、配置及退出码。"
+description: "Bluefox CLI 完整指南：涵盖命令、块地址、输出格式、配置及退出码。"
 section: "参考"
 order: 2
 ---
 
-`foffice` 是 F-Office 的命令行工具。它可以新建 Word (`.docx`) 文件，读取和编辑已有文件，把文件转换为 PDF 或 PNG，并逐页比较两个文件。它还可以检查文件结构、在浏览器中提供本地预览，`foffice mcp` 则把它作为面向编程代理的 MCP 服务器运行。相同的输入总会得到相同的输出，因此可以用于脚本和 CI。
+`bluefox` 是 Bluefox 的命令行工具。它可以新建 Word (`.docx`) 文件，读取和编辑已有文件，把文件转换为 PDF 或 PNG，并逐页比较两个文件。它还可以检查文件结构、在浏览器中提供本地预览，`bluefox mcp` 则把它作为面向编程代理的 MCP 服务器运行。相同的输入总会得到相同的输出，因此可以用于脚本和 CI。
 
 本页列出所有命令并附有示例，接着说明块地址和输出格式，最后列出退出码。块地址是 `p12` 或 `t2/r4/c1` 这样的名称，指向文档中的一个段落、表格、行或单元格。
 
@@ -14,35 +14,35 @@ order: 2
 
 | 命令 | 用途 |
 | --- | --- |
-| `foffice new <file>` | 创建有效的空白 `.docx` 文档（`--page letter` 或 `a4`） |
-| `foffice read <file>` | 输出段落和表格及其块地址（`--at <addr>`） |
-| `foffice edit <file>` | 精准应用 JSON 编辑列表，同时完整保留未修改的文档包 XML |
-| `foffice convert <file>` | 将页面导出为 PDF（`--to pdf`）或 PNG（`--to png --dpi 144 --pages 1-3`） |
-| `foffice diff <a> <b>` | 渲染两个文件并报告发生变化的精确页面区域 |
-| `foffice check <file>` | 校验 OOXML 架构、引用关系及文档包完整性 |
-| `foffice config` | 显示当前生效的排版、打印机、时区与字体设置 |
-| `foffice serve` | 为磁盘上的文档启动本地 F-Office Docs 浏览器预览服务 |
-| `foffice mcp` | 通过 stdio 将 `foffice` 命令暴露为 Model Context Protocol 工具 |
-| `foffice skill` | 输出或安装面向 AI 编程代理的 F-Office 技能指南 |
-| `foffice update` | 检查或安装最新发布的 CLI 版本 |
+| `bluefox new <file>` | 创建有效的空白 `.docx` 文档（`--page letter` 或 `a4`） |
+| `bluefox read <file>` | 输出段落和表格及其块地址（`--at <addr>`） |
+| `bluefox edit <file>` | 精准应用 JSON 编辑列表，同时完整保留未修改的文档包 XML |
+| `bluefox convert <file>` | 将页面导出为 PDF（`--to pdf`）或 PNG（`--to png --dpi 144 --pages 1-3`） |
+| `bluefox diff <a> <b>` | 渲染两个文件并报告发生变化的精确页面区域 |
+| `bluefox check <file>` | 校验 OOXML 架构、引用关系及文档包完整性 |
+| `bluefox config` | 显示当前生效的排版、打印机、时区与字体设置 |
+| `bluefox serve` | 为磁盘上的文档启动本地 Bluefox Docs 浏览器预览服务 |
+| `bluefox mcp` | 通过 stdio 将 `bluefox` 命令暴露为 Model Context Protocol 工具 |
+| `bluefox skill` | 输出或安装面向 AI 编程代理的 Bluefox 技能指南 |
+| `bluefox update` | 检查或安装最新发布的 CLI 版本 |
 
 ## 常用示例
 
 ```sh
 # 将整个文档转换为 PDF
-foffice convert report.docx --to pdf --outdir out
+bluefox convert report.docx --to pdf --outdir out
 
 # 将第 2 至第 4 页渲染为 144 DPI 的 PNG 图像
-foffice convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
+bluefox convert report.docx --to png --pages 2-4 --dpi 144 --outdir out
 
 # 仅以 JSON 格式检查第二个表格
-foffice read report.docx --at t2 --format json
+bluefox read report.docx --at t2 --format json
 
 # 对两个版本进行视觉对比，若任意页面存在差异则以退出码 1 退出
-foffice diff v1.docx v2.docx --outdir diff-out
+bluefox diff v1.docx v2.docx --outdir diff-out
 
 # 在单次运行中覆盖某项排版配置值
-foffice convert report.docx --to pdf --set printer.dots_per_inch=1200
+bluefox convert report.docx --to pdf --set printer.dots_per_inch=1200
 ```
 
 ## 块地址

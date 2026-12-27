@@ -1,0 +1,82 @@
+[package]
+name = "bluefox-docx"
+description = "DOCX model and Word's layout rules."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bluefox-drawingml = { version = "0.15.0", path = "../bluefox-drawingml" }
+bluefox-fonts = { version = "0.15.0", path = "../bluefox-fonts" }
+bluefox-effects = { version = "0.15.0", path = "../bluefox-effects" }
+bluefox-hyphenate = { version = "0.15.0", path = "../bluefox-hyphenate", default-features = false }
+bluefox-opc = { version = "0.15.0", path = "../bluefox-opc" }
+bluefox-schema = { version = "0.15.0", path = "../bluefox-schema" }
+bluefox-paint = { version = "0.15.0", path = "../bluefox-paint", features = ["decode"] }
+bluefox-units = { version = "0.15.0", path = "../bluefox-units" }
+bluefox-vml = { version = "0.15.0", path = "../bluefox-vml" }
+bluefox-warnings = { version = "0.15.0", path = "../bluefox-warnings" }
+bluefox-emf = { version = "0.15.0", path = "../bluefox-emf" }
+bluefox-svg = { version = "0.15.0", path = "../bluefox-svg" }
+bluefox-xml = { version = "0.15.0", path = "../bluefox-xml" }
+# The Compatifont descriptions that the font choice ranks, with the known ones compiled in; the
+# commit is the one of bluefox-fonts, and the TOML reader stays out.
+compatifont = { version = "0.3.0", default-features = false, features = ["known"] }
+# The Base64 text of the pictures that a copied fragment carries.
+base64 = { version = "0.23.1", default-features = false, features = ["alloc"] }
+unicode-bidi = { version = "0.3.18", default-features = false, features = ["hardcoded-data"] }
+unicode-normalization = { version = "0.1.26", default-features = false }
+# The configuration, and the JSON of the profiles that the build makes.
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+# Optional JSON Schema generation for Configuration (behind the `development` feature).
+schemars = { version = "1.2.3", optional = true }
+# LSTM word-boundary line breaking for Southeast Asian scripts without spaces (Thai, Lao, Khmer,
+# Myanmar), behind the default `sea-line-break` feature.
+icu_segmenter = { version = "2.4.0", default-features = false, features = ["compiled_data", "lstm"], optional = true }
+
+[build-dependencies]
+# The build turns the TOML files of `profiles/` into JSON, so that the library carries no
+# TOML reader.
+serde_json = "1.0.154"
+toml = { version = "1.1.8", default-features = false, features = ["parse", "serde", "std"] }
+
+[features]
+default = ["extended-hyphenation", "sea-line-break"]
+# Embed extended European, Nordic, Cyrillic, Turkish, and Greek hyphenation patterns.
+extended-hyphenation = ["bluefox-hyphenate/extended-languages"]
+# Embed ICU4X LSTM models for Southeast Asian (Thai, Lao, Khmer, Myanmar) line breaking.
+sea-line-break = ["dep:icu_segmenter"]
+# Optional profiling timing spans; off by default.
+timing = []
+# The DOCX package builder of the tests of the crates that lay out DOCX files (`testing`); off
+# by default.
+testing = ["bluefox-opc/testing"]
+# The work counters of the layout (`layout_work`), of packages and of XML, for the tests that
+# bound the work of an edit; off by default, when each count is a no-op.
+work-counters = ["bluefox-opc/work-counters", "bluefox-xml/work-counters"]
+# Preview non-Windows targets (`word-mac`, `word-web`) not yet included in stable releases;
+# off by default.
+preview-targets = []
+# Unstable profile overrides, target profile/quirks inspection modules, and configuration
+# JSON Schema generation; off by default.
+development = ["dep:schemars", "preview-targets"]
+
+[dev-dependencies]
+bluefox-opc = { path = "../bluefox-opc", features = ["testing"] }
+# The tests of the symbol stand-in face draw with the open font of the symbols, and the tests of
+# the font choice choose the open fonts for the families whose layout they carry, with the MATH
+# table of the open font of Cambria Math.
+bluefox-fonts = { path = "../bluefox-fonts", features = ["caladea-cf", "intos-cf", "intos-display-cf", "curunir-cf", "gelasio-cf", "arimo-narrow-cf", "arimo-black-cf", "caladea-math-cf", "sindar-cf", "comic-relief-cf", "noto-symbols-cf", "tulkas-cf", "varda-cf", "plumeria-cf"] }
+# The tests write their descriptions in TOML.
+compatifont = { version = "0.3.0", default-features = false, features = ["known", "toml"] }
+# The tests of the font choice write the SHA-256 of a face's file into its description, from
+# their own hash of its bytes.
+sha2 = { version = "0.11.1", default-features = false }

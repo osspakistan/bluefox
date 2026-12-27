@@ -19,17 +19,17 @@
 
 use std::time::Duration;
 
-use f_office_docx::blank::{BlankDocument, PageSize};
-use f_office_editor::contract::{Affinity, EditPosition, EditorCommand, Selection, Zoom};
-use f_office_editor::doc::{DocSession, load_native_system_fonts};
-use f_office_editor::latency::{
+use bluefox_docx::blank::{BlankDocument, PageSize};
+use bluefox_editor::contract::{Affinity, EditPosition, EditorCommand, Selection, Zoom};
+use bluefox_editor::doc::{DocSession, load_native_system_fonts};
+use bluefox_editor::latency::{
     CanvasFrame, CanvasPage, Disposition, FrameIdentity, InputLedger, InputRecord,
     LEDGER_TIMEOUT_MS, LedgerReport,
 };
-use f_office_editor::perf::LatencyQuantiles;
-use f_office_editor::viewport::Viewport;
-use f_office_opc::{Limits, write_new_package};
-use f_office_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
+use bluefox_editor::perf::LatencyQuantiles;
+use bluefox_editor::viewport::Viewport;
+use bluefox_opc::{Limits, write_new_package};
+use bluefox_raster::{RasterRequest, RasterResponse, RasterWorkerEngine};
 
 /// The interval of the display's frames in milliseconds: 60 frames a second.
 const FRAME_MS: f64 = 1_000.0 / 60.0;

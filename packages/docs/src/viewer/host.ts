@@ -1,4 +1,4 @@
-import type { MarkupMode } from "@f-office/core";
+import type { MarkupMode } from "@bluefox/core";
 import {
   fidelityReportSchema,
   fontNeedsSchema,
@@ -33,7 +33,7 @@ import {
 } from "./session-calls.js";
 import { blobReader, encodeDrawing, type ReadAt } from "./transfer.js";
 
-/** Serializes an optional target ID into the JSON `OpenOptions` contract shared with `@f-office/core`. */
+/** Serializes an optional target ID into the JSON `OpenOptions` contract shared with `@bluefox/core`. */
 function sessionOptionsJson(target: string | null): string | null {
   return target !== null ? JSON.stringify({ target }) : null;
 }

@@ -24,7 +24,7 @@ import {
   test,
   type Choice,
 } from "@anomaly/tear/mbt";
-import type { View } from "@f-office/docs/chrome";
+import type { View } from "@bluefox/docs/chrome";
 import { Keeper } from "../src/keep.js";
 import { MemoryTab } from "./fake.js";
 import { newPage, nextEvent, Profile, type Page } from "./keep-browser.js";

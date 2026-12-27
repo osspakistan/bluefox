@@ -531,7 +531,7 @@ pub(super) fn connect(
     let key = base64::engine::general_purpose::STANDARD.encode(nonce);
     let mut request = format!(
         "GET {} HTTP/1.1\r\nHost: {}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
-         Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nUser-Agent: f-office/{}\r\n",
+         Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nUser-Agent: bluefox/{}\r\n",
         address.target,
         address.authority,
         crate::channel::APP_VERSION
@@ -923,7 +923,7 @@ pub(in crate::host::desktop) mod tests {
 
     #[test]
     fn addresses_take_wss_anywhere_and_ws_only_on_this_computer() {
-        let address = Address::parse("wss://f-office.org/api/files/x/ws?a=1").expect("wss");
+        let address = Address::parse("wss://bluefox.invalid/api/files/x/ws?a=1").expect("wss");
         assert_eq!(
             (address.secure, address.port, address.target.as_str()),
             (true, 443, "/api/files/x/ws?a=1")
@@ -941,15 +941,15 @@ pub(in crate::host::desktop) mod tests {
             "::1"
         );
         assert!(matches!(
-            Address::parse("ws://f-office.org/ws"),
+            Address::parse("ws://bluefox.invalid/ws"),
             Err(WsError::Address(_))
         ));
         assert!(matches!(
-            Address::parse("https://f-office.org/ws"),
+            Address::parse("https://bluefox.invalid/ws"),
             Err(WsError::Address(_))
         ));
         assert!(matches!(
-            Address::parse("wss://f office.org/ws"),
+            Address::parse("wss://bad host.invalid/ws"),
             Err(WsError::Address(_))
         ));
     }

@@ -9,8 +9,8 @@ const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const pkgDir = path.resolve(scriptsDir, "..");
 const repoDir = path.resolve(pkgDir, "..", "..");
 
-// Link workspace @f-office/core into packages/docs/node_modules for local ESM resolution.
-const scopeDir = path.join(pkgDir, "node_modules", "@f-office");
+// Link workspace @bluefox/core into packages/docs/node_modules for local ESM resolution.
+const scopeDir = path.join(pkgDir, "node_modules", "@bluefox");
 const coreLink = path.join(scopeDir, "core");
 if (!existsSync(coreLink)) {
   mkdirSync(scopeDir, { recursive: true });
@@ -25,11 +25,11 @@ const stylesMod = await import(path.join(pkgDir, "dist", "viewer", "styles.js"))
 const coreMod = await import(path.join(repoDir, "packages", "core", "dist", "node.js"));
 
 const {
-  FOfficeDocs,
-  createFOfficeDocs,
+  BluefoxDocs,
+  createBluefoxDocs,
   DOCS_TAG_NAME,
-  FOfficeDocsElement,
-  defineFOfficeDocsElement,
+  BluefoxDocsElement,
+  defineBluefoxDocsElement,
   fontFetcherToSource,
   compatifontCdnSource,
   DEFAULT_COMPATIFONT_CDN,
@@ -38,11 +38,11 @@ const {
   fetchCdnFamilyFileUrls,
 } = docsMod;
 
-assert.equal(DOCS_TAG_NAME, "f-office-docs");
-assert.equal(typeof FOfficeDocs, "function");
-assert.equal(typeof createFOfficeDocs, "function");
-assert.equal(typeof FOfficeDocsElement, "function");
-assert.equal(typeof defineFOfficeDocsElement, "function");
+assert.equal(DOCS_TAG_NAME, "bluefox-docs");
+assert.equal(typeof BluefoxDocs, "function");
+assert.equal(typeof createBluefoxDocs, "function");
+assert.equal(typeof BluefoxDocsElement, "function");
+assert.equal(typeof defineBluefoxDocsElement, "function");
 assert.equal(typeof fontFetcherToSource, "function");
 assert.equal(typeof compatifontCdnSource, "function");
 assert.equal(DEFAULT_COMPATIFONT_CDN, "https://cdn.compatifont.com/v0.3.0");
@@ -75,10 +75,10 @@ assert.deepEqual(
 assert.equal(typeof chromeMod.COMMANDS, "object");
 assert.equal(typeof chromeMod.readZoom, "function");
 assert.equal(typeof chromeMod.printTarget, "function");
-assert.equal(chromeMod.CORE_MODULE_SPECIFIER, "@f-office/core");
+assert.equal(chromeMod.CORE_MODULE_SPECIFIER, "@bluefox/core");
 assert.ok(
   existsSync(path.join(pkgDir, "dist", "dictionaries.postcard")),
-  "expected dist/dictionaries.postcard in @f-office/docs",
+  "expected dist/dictionaries.postcard in @bluefox/docs",
 );
 const defaultDictUrl = chromeMod.defaultDictionariesUrl();
 assert.ok(
@@ -86,7 +86,7 @@ assert.ok(
   `unexpected default dictionaries URL: ${defaultDictUrl}`,
 );
 const expectedViewerFont =
-  'var(--f-office-viewer-font, "Arimo CF", system-ui, -apple-system, "Segoe UI", sans-serif)';
+  'var(--bluefox-viewer-font, "Arimo CF", system-ui, -apple-system, "Segoe UI", sans-serif)';
 assert.ok(
   stylesMod.STYLES.includes(`font: 14px/1.4 ${expectedViewerFont};`),
   "expected :host viewer UI font stack to lead with Arimo CF",
@@ -97,7 +97,7 @@ assert.ok(
 );
 assert.ok(
   stylesMod.STYLES.includes(
-    `font: calc(11 * var(--f-office-pt, 1px)) / 1.5 ${expectedViewerFont};`,
+    `font: calc(11 * var(--bluefox-pt, 1px)) / 1.5 ${expectedViewerFont};`,
   ),
   "expected .empty-document font stack to lead with Arimo CF",
 );
@@ -172,7 +172,7 @@ const sampleDocx = makeZip([
   ],
 ]);
 
-// 1. Verify unified @f-office/core Session + Viewer Host pipeline end to end.
+// 1. Verify unified @bluefox/core Session + Viewer Host pipeline end to end.
 await coreMod.init();
 const carlitoBytes = new Uint8Array(
   readFileSync(path.join(repoDir, "tests", "fonts", "Carlito-Regular.ttf")),
@@ -196,7 +196,7 @@ const host = new hostMod.Host(
 
 await host.handle({
   kind: "init",
-  module: "@f-office/core",
+  module: "@bluefox/core",
   wasm: null,
   dictionaries: null,
 });
@@ -322,4 +322,4 @@ try {
   globalThis.fetch = originalFetch;
 }
 
-console.log("@f-office/docs converged Node smoke test passed.");
+console.log("@bluefox/docs converged Node smoke test passed.");

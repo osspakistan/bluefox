@@ -78,9 +78,9 @@ pub enum Icon {
     CloudUpload,
     /// A cloud with a cross: not saved.
     CloudError,
-    /// A sun: the light theme, as the theme button of f-office.org draws it.
+    /// A sun: the light theme, as the theme button of bluefox.invalid draws it.
     Sun,
-    /// A crescent moon: the dark theme, as the theme button of f-office.org draws it.
+    /// A crescent moon: the dark theme, as the theme button of bluefox.invalid draws it.
     Moon,
     /// A screen: the theme that follows the system.
     Monitor,
@@ -106,7 +106,7 @@ pub enum Icon {
     WindowMaximize,
     /// Window restore: two overlapping square frames.
     WindowRestore,
-    /// A person, a head over shoulders: the Sign in button of the header, as f-office.org's
+    /// A person, a head over shoulders: the Sign in button of the header, as bluefox.invalid's
     /// header draws it.
     Person,
     /// A speech bubble with a pencil: Suggesting.
@@ -155,7 +155,7 @@ enum Seg {
 struct Shape {
     fill: bool,
     width: f32,
-    /// Whether the stroke has round ends and corners, as the icons of f-office.org's pages
+    /// Whether the stroke has round ends and corners, as the icons of bluefox.invalid's pages
     /// have; the others have butt ends and mitered corners.
     round: bool,
     segs: &'static [Seg],
@@ -171,7 +171,7 @@ const fn stroke(segs: &'static [Seg]) -> Shape {
     }
 }
 
-/// A figure stroked 2 units wide with round ends and corners, as the icons of f-office.org's
+/// A figure stroked 2 units wide with round ends and corners, as the icons of bluefox.invalid's
 /// header draw it.
 const fn round(segs: &'static [Seg]) -> Shape {
     Shape {
@@ -517,7 +517,7 @@ const PLUS: &[Shape] = &[stroke(&[
     L(12.0, 18.0),
 ])];
 
-// The folder, the page, the cloud and the arrows of f-office.org's header: the paths of its
+// The folder, the page, the cloud and the arrows of bluefox.invalid's header: the paths of its
 // cloud bar, with their relative path commands written out as absolute points.
 const FOLDER: &[Shape] = &[round(&[
     M(2.5, 6.5),
@@ -614,7 +614,7 @@ const CLOUD_ERROR: &[Shape] = &[
     round(&[M(10.0, 11.5), L(14.0, 15.5), M(14.0, 11.5), L(10.0, 15.5)]),
 ];
 
-// The sun, the moon and the screen of f-office.org's theme button: the icons of its icon set
+// The sun, the moon and the screen of bluefox.invalid's theme button: the icons of its icon set
 // (Lucide 1.73), with their relative path commands written out as absolute points.
 const SUN: &[Shape] = &[
     round(&[

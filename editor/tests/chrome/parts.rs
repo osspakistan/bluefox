@@ -6,20 +6,20 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::link_popover::caret_link_range;
-use f_office_editor::chrome::menus::checked;
-use f_office_editor::chrome::review_panel::ReviewEntry;
-use f_office_editor::chrome::{
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::link_popover::caret_link_range;
+use bluefox_editor::chrome::menus::checked;
+use bluefox_editor::chrome::review_panel::ReviewEntry;
+use bluefox_editor::chrome::{
     ChromeState, ChromeTarget, EditorShell, FindStatus, ReviewItems, WordCountStatus, bind_keys,
 };
-use f_office_editor::contract::{
+use bluefox_editor::contract::{
     Affinity, Alignment, CommandOutcome, CommentThread, EditPosition, EditRefusal, EditingAccess,
     EditingMode, EditorCommand, EditorSession, HostAction, HostCapabilities, MeasurementUnit,
     NodeKey, PageSetup, Selection, SourceDocument, TrackedChange, TrackedChangeKind, TriState,
     UiDialog,
 };
-use f_office_editor::doc::editing_options;
+use bluefox_editor::doc::editing_options;
 use gpui::{
     App, AppContext as _, ClipboardItem, Context, Entity, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, Modifiers, Render, Styled as _, TestAppContext,
@@ -42,11 +42,11 @@ impl SessionDoc {
     /// A document of one paragraph with the given text, whose text shows the tracked changes
     /// as the editor's pages do.
     fn new(text: &str, cx: &mut Context<Self>) -> SessionDoc {
-        let bytes = f_office::blank_document(&f_office::BlankDocument::default())
-            .expect("a blank document");
-        let mut options = f_office::Options::default();
+        let bytes =
+            bluefox::blank_document(&bluefox::BlankDocument::default()).expect("a blank document");
+        let mut options = bluefox::Options::default();
         options.markup_mode = editing_options().markup_mode;
-        let source = f_office::PreparedDocument::open(&bytes, &options)
+        let source = bluefox::PreparedDocument::open(&bytes, &options)
             .and_then(|prepared| prepared.source_document())
             .expect("the document reads");
         let mut session = EditorSession::new(source, bytes).expect("the document edits");
@@ -690,7 +690,7 @@ fn insert_table_submenu_flyout_hover_click_keyboard_and_dismiss(cx: &mut TestApp
     cx.simulate_keystrokes("alt-shift-i down down");
     assert_eq!(
         shell.read_with(cx, |shell, _| shell.open_menu_title()),
-        Some(f_office_editor::chrome::command_table::TopMenu::Insert)
+        Some(bluefox_editor::chrome::command_table::TopMenu::Insert)
     );
     assert!(
         cx.debug_bounds("dialog-backdrop").is_none(),
@@ -803,7 +803,7 @@ fn insert_table_submenu_flyout_hover_click_keyboard_and_dismiss(cx: &mut TestApp
     cx2.simulate_keystrokes("alt-shift-i down down right left");
     assert_eq!(
         shell2.read_with(cx2, |shell, _| shell.open_menu_title()),
-        Some(f_office_editor::chrome::command_table::TopMenu::Insert)
+        Some(bluefox_editor::chrome::command_table::TopMenu::Insert)
     );
     cx2.simulate_keystrokes("right right right down down");
     assert_eq!(
@@ -893,7 +893,7 @@ fn insert_table_submenu_flyout_hover_click_keyboard_and_dismiss(cx: &mut TestApp
 /// paragraph indent and `Ctrl+>` / `Ctrl+<` step the font-size ladder.
 #[gpui::test]
 fn font_size_and_indent_shortcuts_step_clamp_and_undo(cx: &mut TestAppContext) {
-    use f_office_editor::contract::TriState;
+    use bluefox_editor::contract::TriState;
 
     let (_, doc, cx) = open_session(cx, "hello world");
     let para_id = doc.read_with(cx, |doc, _| doc.session.selection().focus.paragraph);
@@ -1072,8 +1072,8 @@ fn font_size_and_indent_shortcuts_step_clamp_and_undo(cx: &mut TestAppContext) {
 fn columns_breaks_horizontal_line_and_paint_format_chrome_state_and_shortcuts(
     cx: &mut TestAppContext,
 ) {
-    use f_office_editor::chrome::command::Command;
-    use f_office_editor::chrome::menus;
+    use bluefox_editor::chrome::command::Command;
+    use bluefox_editor::chrome::menus;
 
     let (shell, doc, cx) = open_session(cx, "Alpha Beta");
     let before = state(&shell, cx);
@@ -1144,10 +1144,10 @@ fn columns_breaks_horizontal_line_and_paint_format_chrome_state_and_shortcuts(
 
     // Saved DOCX has zero PackageCheck findings.
     let saved = doc.read_with(cx, |doc, _| doc.session.to_docx_bytes().unwrap());
-    let findings = f_office::package_check::check(
+    let findings = bluefox::package_check::check(
         &saved,
-        f_office::Target::default(),
-        &f_office::Limits::default(),
+        bluefox::Target::default(),
+        &bluefox::Limits::default(),
     )
     .unwrap();
     assert!(findings.is_empty(), "PackageCheck findings: {findings:?}");
@@ -1155,10 +1155,10 @@ fn columns_breaks_horizontal_line_and_paint_format_chrome_state_and_shortcuts(
 
 #[gpui::test]
 fn insert_image_menu_toolbar_search_and_hide(cx: &mut TestAppContext) {
-    use f_office_editor::chrome::ChromeConfig;
-    use f_office_editor::chrome::command::Command;
-    use f_office_editor::chrome::command_table::{TopMenu, row_with_id};
-    use f_office_editor::chrome::toolbar::Control;
+    use bluefox_editor::chrome::ChromeConfig;
+    use bluefox_editor::chrome::command::Command;
+    use bluefox_editor::chrome::command_table::{TopMenu, row_with_id};
+    use bluefox_editor::chrome::toolbar::Control;
 
     let row = row_with_id("insertImage").expect("insertImage command row");
     assert_eq!(row.command, Command::Editor(EditorCommand::OpenInsertImage));
@@ -1187,8 +1187,8 @@ fn insert_image_menu_toolbar_search_and_hide(cx: &mut TestAppContext) {
 pub(crate) mod pictures {
     //! Layer 3: the find bar and the dialogs drawn on Mesa's software Vulkan driver.
 
-    use f_office_editor::chrome::{EditorShell, bind_keys};
-    use f_office_editor::contract::{EditorCommand, ThemeMode};
+    use bluefox_editor::chrome::{EditorShell, bind_keys};
+    use bluefox_editor::contract::{EditorCommand, ThemeMode};
     use gpui::{AppContext as _, px, size};
 
     use super::SessionDoc;

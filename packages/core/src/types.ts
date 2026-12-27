@@ -2,7 +2,7 @@
  * Built-in Microsoft Word rendering targets.
  *
  * `"word-win"` (Microsoft Word for Windows) is the default and only stable target in v0.1.
- * Preview targets (`"word-mac"`, `"word-web"`) require building `f-office-wasm` with
+ * Preview targets (`"word-mac"`, `"word-web"`) require building `bluefox-wasm` with
  * `--features preview-targets`.
  */
 export type TargetId = "word-win" | (string & {});
@@ -302,7 +302,7 @@ export interface EditResult {
   warnings: string[];
 }
 
-/** A file of a call of a base tool of `foffice`, by its path from the root of the host's store. */
+/** A file of a call of a base tool of `bluefox`, by its path from the root of the host's store. */
 export interface ToolFile {
   /** The path, such as `Reports/2026/summary.docx`. */
   path: string;

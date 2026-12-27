@@ -19,11 +19,11 @@ use std::sync::Arc;
 use std::task::Poll;
 use std::time::Duration;
 
-use f_office_docs::TextRange;
-use f_office_docx::TextStory;
-use f_office_docx::transaction::VersionId;
-use f_office_fonts::FontDb;
-use f_office_raster::RasterResponse;
+use bluefox_docs::TextRange;
+use bluefox_docx::TextStory;
+use bluefox_docx::transaction::VersionId;
+use bluefox_fonts::FontDb;
+use bluefox_raster::RasterResponse;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     App, Bounds, ContentMask, Context, CursorStyle, DismissEvent, DispatchPhase,
@@ -478,7 +478,7 @@ impl EditorView {
 
     /// The viewer core's selection as a selection of the session, or `None` when the core has
     /// no selection or the source does not hold one of its ends, such as a place in a note or
-    /// in text that F-Office made itself.
+    /// in text that Bluefox made itself.
     pub(crate) fn core_selection_range(&self) -> Option<Selection> {
         let (anchor, focus) = self.viewport.selection()?;
         Some(Selection::new(
@@ -1165,7 +1165,7 @@ impl EditorView {
             }
             view.cancel_table_drag(cx);
             if view.press.take().is_some() {
-                view.viewport.pointer(f_office_docs::PointerEvent::Blur);
+                view.viewport.pointer(bluefox_docs::PointerEvent::Blur);
                 cx.notify();
             }
         }));
@@ -1311,7 +1311,7 @@ impl Render for EditorView {
         let pointer_shape = self.pointer_shape;
 
         div()
-            .id("f-office-editor-root")
+            .id("bluefox-editor-root")
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(Self::on_key_down))
             .on_modifiers_changed(cx.listener(|view, _: &ModifiersChangedEvent, window, cx| {
@@ -1497,10 +1497,10 @@ fn populate_page_menu_groups(
 }
 
 /// The viewer core's zoom of a zoom level of the editor's contract.
-fn viewer_zoom(level: ZoomLevel) -> f_office_docs::Zoom {
+fn viewer_zoom(level: ZoomLevel) -> bluefox_docs::Zoom {
     match level.percent() {
-        Some(percent) => f_office_docs::Zoom::Fixed(f64::from(percent) / 100.0),
-        None => f_office_docs::Zoom::FitWidth,
+        Some(percent) => bluefox_docs::Zoom::Fixed(f64::from(percent) / 100.0),
+        None => bluefox_docs::Zoom::FitWidth,
     }
 }
 

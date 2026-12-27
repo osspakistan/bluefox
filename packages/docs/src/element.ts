@@ -1,6 +1,6 @@
-import type { FontFetcher, PageRect } from "@f-office/core";
+import type { FontFetcher, PageRect } from "@bluefox/core";
 import { compatifontCdnSource } from "./viewer/compatifont-cdn.js";
-import { FOfficeViewer } from "./viewer/element.js";
+import { BluefoxViewer } from "./viewer/element.js";
 import {
   candidates,
   createBufferCache,
@@ -14,11 +14,11 @@ import type {
   ZoomSetting,
 } from "./types.js";
 
-/** Default custom element tag name registered by `defineFOfficeDocsElement()`. */
-export const DOCS_TAG_NAME = "f-office-docs";
+/** Default custom element tag name registered by `defineBluefoxDocsElement()`. */
+export const DOCS_TAG_NAME = "bluefox-docs";
 
 /**
- * Adapts a `@f-office/core` / `@compatifont/fonts` `FontFetcher` to `FOfficeViewer.fontSource`,
+ * Adapts a `@bluefox/core` / `@compatifont/fonts` `FontFetcher` to `BluefoxViewer.fontSource`,
  * caching each resolved family so opening subsequent documents receives fresh transferable copies.
  */
 export function fontFetcherToSource(fetcher: FontFetcher): FontSource {
@@ -55,14 +55,14 @@ export function fontFetcherToSource(fetcher: FontFetcher): FontSource {
 }
 
 /**
- * Custom element `<f-office-docs>` backed directly by the Rust `f-office-docs` session engine
- * and the unified `@f-office/core` WebAssembly module.
+ * Custom element `<bluefox-docs>` backed directly by the Rust `bluefox-docs` session engine
+ * and the unified `@bluefox/core` WebAssembly module.
  *
- * Defaults to `chrome="none"`, `module="@f-office/core"`, lazy bundled word-break dictionaries,
+ * Defaults to `chrome="none"`, `module="@bluefox/core"`, lazy bundled word-break dictionaries,
  * and verified Compatifont CDN fonts (`https://cdn.compatifont.com/v0.3.0`) when no explicit font
  * source is provided.
  */
-export class FOfficeDocsElement extends FOfficeViewer {
+export class BluefoxDocsElement extends BluefoxViewer {
   static readonly observedAttributes = [
     "src",
     "zoom",
@@ -119,7 +119,7 @@ export class FOfficeDocsElement extends FOfficeViewer {
       this.setAttribute("chrome", "none");
     }
     if (!this.hasAttribute("module")) {
-      this.setAttribute("module", "@f-office/core");
+      this.setAttribute("module", "@bluefox/core");
     }
     if (this.fontSource === null && !this.hasAttribute("fonts")) {
       this.fontSource = this.#fontFetcher
@@ -240,9 +240,9 @@ function parseZoomAttr(raw: string): ZoomSetting {
   return Number.isFinite(num) && num > 0 ? num : "fit-width";
 }
 
-/** Registers `<f-office-docs>` in `customElements` if not already defined. */
-export function defineFOfficeDocsElement(tagName = DOCS_TAG_NAME): void {
+/** Registers `<bluefox-docs>` in `customElements` if not already defined. */
+export function defineBluefoxDocsElement(tagName = DOCS_TAG_NAME): void {
   if (typeof customElements !== "undefined" && !customElements.get(tagName)) {
-    customElements.define(tagName, FOfficeDocsElement);
+    customElements.define(tagName, BluefoxDocsElement);
   }
 }

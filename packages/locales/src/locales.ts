@@ -1,5 +1,5 @@
 /**
- * The 18 BCP-47 languages of F-Office. English has no URL prefix and is the `x-default`
+ * The 18 BCP-47 languages of Bluefox. English has no URL prefix and is the `x-default`
  * of every `hreflang` cluster. Every other language lives under its prefix.
  */
 
@@ -26,7 +26,7 @@ export const LOCALE_CODES = [
 
 export type LocaleCode = (typeof LOCALE_CODES)[number];
 
-/** Locales currently shipped with translated catalogs in `@f-office/locales/<lang>`. */
+/** Locales currently shipped with translated catalogs in `@bluefox/locales/<lang>`. */
 export const AVAILABLE_LOCALES = LOCALE_CODES;
 
 export type AvailableLocaleCode = (typeof AVAILABLE_LOCALES)[number];

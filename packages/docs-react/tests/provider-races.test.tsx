@@ -1,7 +1,7 @@
 import { act, render, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DocsDownload, FOfficeDocsElement } from "@f-office/docs";
+import type { DocsDownload, BluefoxDocsElement } from "@bluefox/docs";
 import {
   DocsProvider,
   useDocs,
@@ -84,7 +84,7 @@ function mountProvider(options: {
     const { attachElement } = internal;
     ctx = { publicValue, internal };
     useEffect(() => {
-      return attachElement(fakeEl as unknown as FOfficeDocsElement);
+      return attachElement(fakeEl as unknown as BluefoxDocsElement);
     }, [attachElement]);
     return null;
   }

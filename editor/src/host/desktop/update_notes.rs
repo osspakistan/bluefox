@@ -601,7 +601,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-update-notes-{label}-{}-{id}",
+            "bluefox-update-notes-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -660,12 +660,12 @@ mod tests {
 ## [0.13.0] - 2026-12-22
 
 ### Added
-- Unified `foffice` launcher: run `foffice file.docx` directly.
+- Unified `bluefox` launcher: run `bluefox file.docx` directly.
 
 ### Fixed
 - Fixed window focus on launch.
 
-[0.13.0]: https://github.com/f-hq/f-office/compare/v0.12.3...v0.13.0
+[0.13.0]: https://github.com/osspakistan/bluefox/compare/v0.12.3...v0.13.0
 ";
         let sections = parse_changelog(md);
         assert_eq!(sections.len(), 2);
@@ -688,11 +688,11 @@ mod tests {
         assert_eq!(sections[1].date.as_deref(), Some("2026-12-22"));
         assert_eq!(
             sections[1].highlights[0].title.as_ref(),
-            "Unified foffice launcher"
+            "Unified bluefox launcher"
         );
         assert_eq!(
             sections[1].highlights[0].detail.as_ref(),
-            "run foffice file.docx directly."
+            "run bluefox file.docx directly."
         );
         assert_eq!(sections[1].also_fixed.len(), 1);
     }

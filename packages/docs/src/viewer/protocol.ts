@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CommentInfo, MarkupMode, Revision } from "@f-office/core";
+import type { CommentInfo, MarkupMode, Revision } from "@bluefox/core";
 
 /** A box in CSS pixels of the scroll area. */
 export const rectSchema = z.object({
@@ -32,7 +32,7 @@ export const viewSchema = z.object({
 });
 export type View = z.infer<typeof viewSchema>;
 
-/** One placed highlight box emitted by `f-office-docs` for a page near the viewport. */
+/** One placed highlight box emitted by `bluefox-docs` for a page near the viewport. */
 export const shownHighlightSchema = rectSchema.extend({
   id: z.string().nullable(),
   kind: z.string(),

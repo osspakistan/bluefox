@@ -37,8 +37,8 @@ pub(crate) fn open(path: &Path) -> Result<Document> {
     let bytes = std::fs::read(path).context("Could not read the file")?;
     let word = match extension.as_str() {
         "pdf" => return Pdf::open(bytes).map(Document::Pdf),
-        "doc" if f_office::is_ole_compound_file(&bytes) => {
-            f_office::doc_to_docx(&bytes).context("Could not read the legacy Word document")?
+        "doc" if bluefox::is_ole_compound_file(&bytes) => {
+            bluefox::doc_to_docx(&bytes).context("Could not read the legacy Word document")?
         }
         "doc" => bail!("This file is not a legacy Word document."),
         "txt" => {

@@ -1,11 +1,11 @@
-//! The desktop app's sign-in to an f-office.org account, and the calls that it makes with the
+//! The desktop app's sign-in to an bluefox.invalid account, and the calls that it makes with the
 //! session (RFC 7636 PKCE with `S256`, RFC 8252 loopback redirect).
 //!
 //! A sign-in starts a [`SignInAttempt`]: a random PKCE verifier, its `S256` challenge, a random
 //! `state` and the redirect that the browser hands the one-time sign-in code back by: the
-//! `f-office://auth/callback` deep link where the system knows the scheme, else a
+//! `bluefox://auth/callback` deep link where the system knows the scheme, else a
 //! [`LoopbackCallback`] on `127.0.0.1`, else none (the user pastes the code). The app opens
-//! [`SignInAttempt::authorize_url`] in the system browser, which signs in on f-office.org and
+//! [`SignInAttempt::authorize_url`] in the system browser, which signs in on bluefox.invalid and
 //! hands back the code; [`exchange_code`] trades the code and the verifier for a session token,
 //! which every later call sends as `Authorization: Bearer`.
 //!
@@ -29,15 +29,15 @@ use subtle::ConstantTimeEq as _;
 use super::http::{self, HttpError, HttpRequest, Method};
 use super::ipc::{DeepLink, is_base64url, parse_deep_link};
 
-/// The environment variable that points the app at another f-office.org origin, such as a local
+/// The environment variable that points the app at another bluefox.invalid origin, such as a local
 /// or staging server for tests.
-pub const APP_ORIGIN_ENV: &str = "F_OFFICE_APP_ORIGIN";
+pub const APP_ORIGIN_ENV: &str = "BLUEFOX_APP_ORIGIN";
 
-/// The origin of f-office.org.
-pub const DEFAULT_APP_ORIGIN: &str = "https://f-office.org";
+/// The origin of bluefox.invalid.
+pub const DEFAULT_APP_ORIGIN: &str = "https://bluefox.invalid";
 
-/// The redirect of a sign-in through the `f-office://` deep link.
-pub const SCHEME_REDIRECT_URI: &str = "f-office://auth/callback";
+/// The redirect of a sign-in through the `bluefox://` deep link.
+pub const SCHEME_REDIRECT_URI: &str = "bluefox://auth/callback";
 
 /// The redirect of a sign-in whose code the user pastes into the app.
 pub const MANUAL_REDIRECT_URI: &str = "urn:ietf:wg:oauth:2.0:oob";
@@ -259,7 +259,7 @@ pub fn is_loopback_authority(authority: &str) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "[::1]")
 }
 
-/// The origin of the f-office.org server that the app signs in to: `https://` and a host, or
+/// The origin of the bluefox.invalid server that the app signs in to: `https://` and a host, or
 /// `http://` and a loopback host for local tests, with no path.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AppOrigin(String);
@@ -285,7 +285,7 @@ impl AppOrigin {
         allowed.then(|| Self(format!("{scheme}://{authority}")))
     }
 
-    /// The origin that `env` names in [`APP_ORIGIN_ENV`], or f-office.org when it names none.
+    /// The origin that `env` names in [`APP_ORIGIN_ENV`], or bluefox.invalid when it names none.
     ///
     /// # Errors
     ///
@@ -303,7 +303,7 @@ impl AppOrigin {
         format!("{}{path}", self.0)
     }
 
-    /// The origin's text, such as `https://f-office.org`.
+    /// The origin's text, such as `https://bluefox.invalid`.
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
@@ -313,7 +313,7 @@ impl AppOrigin {
 /// Where the browser hands the sign-in code back.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Redirect {
-    /// The `f-office://auth/callback` deep link, for an app whose scheme the system knows.
+    /// The `bluefox://auth/callback` deep link, for an app whose scheme the system knows.
     Scheme,
     /// `http://127.0.0.1:<port>/callback`, which a [`LoopbackCallback`] listens on.
     Loopback(u16),
@@ -446,7 +446,7 @@ fn clean_device_label(label: &str) -> String {
         .to_owned()
 }
 
-/// The label of this device in the user's list of sessions, such as `F-Office Desktop (macOS)`.
+/// The label of this device in the user's list of sessions, such as `Bluefox Desktop (macOS)`.
 #[must_use]
 pub fn device_label() -> String {
     let os = match std::env::consts::OS {
@@ -455,7 +455,7 @@ pub fn device_label() -> String {
         "windows" => "Windows",
         other => other,
     };
-    format!("F-Office Desktop ({os})")
+    format!("Bluefox Desktop ({os})")
 }
 
 /// The account of the signed-in user, as the API gives it.
@@ -710,11 +710,11 @@ pub fn revoke_session(origin: &AppOrigin, token: &SessionToken) -> Result<(), Au
 
 /// The page that the browser shows after it handed the code to the loopback listener.
 const LOOPBACK_DONE_PAGE: &str = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
-<title>F-Office</title></head><body style=\"font-family:system-ui,sans-serif;margin:3rem;\">\
-<p>You can close this tab and go back to F-Office.</p></body></html>";
+<title>Bluefox</title></head><body style=\"font-family:system-ui,sans-serif;margin:3rem;\">\
+<p>You can close this tab and go back to Bluefox.</p></body></html>";
 
 /// A one-shot HTTP listener on `127.0.0.1` that takes the browser's sign-in callback
-/// (`GET /callback?code=…&state=…`), for an app whose `f-office://` scheme the system does not
+/// (`GET /callback?code=…&state=…`), for an app whose `bluefox://` scheme the system does not
 /// know. It hands on the first callback with the sign-in's state and stops; it answers other
 /// requests with an error and keeps listening, and it stops after [`LOOPBACK_TTL`] or when it is
 /// dropped.
@@ -742,7 +742,7 @@ impl LoopbackCallback {
         let stop = Arc::new(AtomicBool::new(false));
         let thread_stop = Arc::clone(&stop);
         std::thread::Builder::new()
-            .name("f-office-sign-in".to_owned())
+            .name("bluefox-sign-in".to_owned())
             .spawn(move || listen(&listener, &state, ttl, &thread_stop, on_code))?;
         Ok(Self { port, stop })
     }
@@ -854,7 +854,7 @@ mod tests {
     use crate::host::desktop::ipc::CloudHandle;
 
     /// The label that the tests send.
-    const LABEL: &str = "F-Office Desktop (Linux)";
+    const LABEL: &str = "Bluefox Desktop (Linux)";
 
     /// A sign-in whose code the site issued, traded for a session.
     fn signed_in(site: &MockSite) -> SessionToken {
@@ -1010,7 +1010,7 @@ mod tests {
             &format!("/callback?code={code}&state={}", attempt.state().expose()),
         );
         assert!(right.starts_with("HTTP/1.1 200"), "{right}");
-        assert!(right.contains("go back to F-Office"), "{right}");
+        assert!(right.contains("go back to Bluefox"), "{right}");
         let taken = codes.recv_timeout(Duration::from_secs(5)).expect("code");
         assert_eq!(taken.expose(), code);
         // After its callback the listener no longer takes connections.
@@ -1062,20 +1062,20 @@ mod tests {
 
     #[test]
     fn the_start_url_carries_the_challenge_state_redirect_and_label() {
-        let origin = AppOrigin::parse("https://f-office.org/").expect("origin");
+        let origin = AppOrigin::parse("https://bluefox.invalid/").expect("origin");
         let attempt = SignInAttempt::with_values(
             "v".repeat(43),
             "s".repeat(43),
             Redirect::Loopback(51234),
             Instant::now(),
         );
-        let url = attempt.authorize_url(&origin, "F-Office Desktop (Linux)\n");
+        let url = attempt.authorize_url(&origin, "Bluefox Desktop (Linux)\n");
         assert_eq!(
             url,
             format!(
-                "https://f-office.org/auth/desktop?code_challenge={}&code_challenge_method=S256\
+                "https://bluefox.invalid/auth/desktop?code_challenge={}&code_challenge_method=S256\
                  &state={}&redirect_uri=http%3A%2F%2F127.0.0.1%3A51234%2Fcallback\
-                 &device_label=F-Office%20Desktop%20%28Linux%29",
+                 &device_label=Bluefox%20Desktop%20%28Linux%29",
                 s256_challenge(&"v".repeat(43)),
                 "s".repeat(43)
             )
@@ -1084,7 +1084,7 @@ mod tests {
             !url.contains(&"v".repeat(43)),
             "the verifier never leaves the app"
         );
-        assert_eq!(Redirect::Scheme.uri(), "f-office://auth/callback");
+        assert_eq!(Redirect::Scheme.uri(), "bluefox://auth/callback");
         assert_eq!(Redirect::Manual.uri(), "urn:ietf:wg:oauth:2.0:oob");
         assert_eq!(percent_encode("a b/é"), "a%20b%2F%C3%A9");
     }
@@ -1138,29 +1138,29 @@ mod tests {
         assert_eq!(format!("{:?}", Secret("x".to_owned())), "Secret(..)");
 
         assert_eq!(
-            AppOrigin::parse("https://f-office.org").map(|o| o.url("/api/me")),
-            Some("https://f-office.org/api/me".to_owned())
+            AppOrigin::parse("https://bluefox.invalid").map(|o| o.url("/api/me")),
+            Some("https://bluefox.invalid/api/me".to_owned())
         );
-        assert!(AppOrigin::parse("https://staging.f-office.org:8443/").is_some());
+        assert!(AppOrigin::parse("https://staging.bluefox.invalid:8443/").is_some());
         assert!(AppOrigin::parse("http://127.0.0.1:8787").is_some());
         assert!(AppOrigin::parse("http://localhost:8787").is_some());
         assert!(AppOrigin::parse("http://[::1]:8787").is_some());
         for bad in [
             "",
-            "f-office.org",
-            "http://f-office.org",
+            "bluefox.invalid",
+            "http://bluefox.invalid",
             "http://127.0.0.1.evil.example",
-            "ftp://f-office.org",
-            "https://f-office.org/docs",
-            "https://user@f-office.org",
-            "https://f-office.org?x=1",
+            "ftp://bluefox.invalid",
+            "https://bluefox.invalid/docs",
+            "https://user@bluefox.invalid",
+            "https://bluefox.invalid?x=1",
             "https://",
         ] {
             assert!(AppOrigin::parse(bad).is_none(), "{bad:?}");
         }
         assert_eq!(
             AppOrigin::from_env(|_| None).map(|o| o.as_str().to_owned()),
-            Ok("https://f-office.org".to_owned())
+            Ok("https://bluefox.invalid".to_owned())
         );
         assert_eq!(
             AppOrigin::from_env(|_| Some("http://127.0.0.1:9".to_owned()))

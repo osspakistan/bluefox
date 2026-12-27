@@ -1,6 +1,6 @@
 import { CheckIcon, ChevronDownIcon, EyeIcon } from "lucide-react";
 import { useState } from "react";
-import type { MarkupMode } from "@f-office/docs";
+import type { MarkupMode } from "@bluefox/docs";
 import { useDocsI18n, type DocsReactMessageKey } from "./i18n.js";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.js";
 import { cn } from "./ui/utils.js";

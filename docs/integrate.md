@@ -1,12 +1,12 @@
 ---
 slug: "integrate"
 title: "Integration Guide"
-description: "Step-by-step guide to embedding F-Office Docs viewing, DOCX-to-PDF conversion, and Word-exact rendering in React, Next.js, Vite, vanilla web apps, and Node.js."
+description: "Step-by-step guide to embedding Bluefox Docs viewing, DOCX-to-PDF conversion, and Word-exact rendering in React, Next.js, Vite, vanilla web apps, and Node.js."
 section: "Getting Started"
 order: 2
 ---
 
-This guide shows how to add F-Office to a web app or a Node.js program, so that the program can show Word documents or convert them to PDF with the same pages as Microsoft Word. Each recipe is code that you can copy. The recipes cover React with Vite, the Next.js App Router, plain JavaScript with the web component and the batch converter from Word to PDF, the low-level engine in a browser or in Node.js 20 and later, and the Word editor in a page.
+This guide shows how to add Bluefox to a web app or a Node.js program, so that the program can show Word documents or convert them to PDF with the same pages as Microsoft Word. Each recipe is code that you can copy. The recipes cover React with Vite, the Next.js App Router, plain JavaScript with the web component and the batch converter from Word to PDF, the low-level engine in a browser or in Node.js 20 and later, and the Word editor in a page.
 
 The table below helps you choose a package first. The checklist at the end lists what to set up before you ship, such as fonts, the Content Security Policy, limits for phones and large files, and the language of the interface.
 
@@ -14,14 +14,14 @@ The table below helps you choose a package first. The checklist at the end lists
 
 | Package or tool | Best for | Font loading |
 | --- | --- | --- |
-| `@f-office/docs-react` | Full React 19 Docs UI (`<DocsApp />`), composable `<DocsProvider>`, or headless `<FOfficeDocs />` | Automatic from verified Compatifont CDN |
-| `@f-office/docs` | Framework-agnostic `<f-office-docs>` Web Component and `FOfficeDocs` controller (Vue, Svelte, vanilla JS, custom React) | Automatic from verified Compatifont CDN |
-| `@f-office/docs-editor` | Interactive WYSIWYG Word editing in a page element (`createDocsEditor()`, the GPUI editor as WebAssembly) for vanilla JS, React, and Next.js | Automatic from verified Compatifont CDN |
-| `@f-office/convert` | Headless multi-worker batch `.docx`/`.dotx`/`.docm` to PDF + streaming ZIP converter | Automatic from verified Compatifont CDN with Cache Storage |
-| `@f-office/core` | Low-level WebAssembly engine (`Renderer`, Web Worker client, PDF export, search, edits, redline) for browsers and Node.js 20+ | Opt-in: wire `createCompatifontFetcher()` from `@f-office/core/compatifont` or your own `FontFetcher` (zero hidden network calls) |
-| `foffice` CLI / `foffice mcp` / `f-office` Rust crate | Server batch jobs, CI checks, coding agents, and native Rust services | Bundled Compatifont open fonts in `foffice`; explicit `FontDatabase` files in Rust |
+| `@bluefox/docs-react` | Full React 19 Docs UI (`<DocsApp />`), composable `<DocsProvider>`, or headless `<BluefoxDocs />` | Automatic from verified Compatifont CDN |
+| `@bluefox/docs` | Framework-agnostic `<bluefox-docs>` Web Component and `BluefoxDocs` controller (Vue, Svelte, vanilla JS, custom React) | Automatic from verified Compatifont CDN |
+| `@bluefox/docs-editor` | Interactive WYSIWYG Word editing in a page element (`createDocsEditor()`, the GPUI editor as WebAssembly) for vanilla JS, React, and Next.js | Automatic from verified Compatifont CDN |
+| `@bluefox/convert` | Headless multi-worker batch `.docx`/`.dotx`/`.docm` to PDF + streaming ZIP converter | Automatic from verified Compatifont CDN with Cache Storage |
+| `@bluefox/core` | Low-level WebAssembly engine (`Renderer`, Web Worker client, PDF export, search, edits, redline) for browsers and Node.js 20+ | Opt-in: wire `createCompatifontFetcher()` from `@bluefox/core/compatifont` or your own `FontFetcher` (zero hidden network calls) |
+| `bluefox` CLI / `bluefox mcp` / `bluefox` Rust crate | Server batch jobs, CI checks, coding agents, and native Rust services | Bundled Compatifont open fonts in `bluefox`; explicit `FontDatabase` files in Rust |
 
-**Interactive editing:** `@f-office/docs-editor` runs the GPUI editor, whose source lives in [`editor/`](https://github.com/f-hq/f-office/tree/main/editor), in an element of your page (Recipe 5). The viewer packages stay small, because only a page that edits downloads the editor's WebAssembly.
+**Interactive editing:** `@bluefox/docs-editor` runs the GPUI editor, whose source lives in [`editor/`](https://github.com/osspakistan/bluefox/tree/main/editor), in an element of your page (Recipe 5). The viewer packages stay small, because only a page that edits downloads the editor's WebAssembly.
 
 ---
 
@@ -30,14 +30,14 @@ The table below helps you choose a package first. The checklist at the end lists
 Install the React shell and its peer packages:
 
 ```sh
-npm install @f-office/docs-react @f-office/docs @f-office/core react react-dom
+npm install @bluefox/docs-react @bluefox/docs @bluefox/core react react-dom
 ```
 
 Mount `<DocsApp />` inside a sized container for the full viewer UI (toolbar, outline, search, zoom, print, export, and document fidelity check):
 
 ```tsx
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function ViewerPage() {
   return (
@@ -48,15 +48,15 @@ export function ViewerPage() {
 }
 ```
 
-If you want only the document canvas without menus or toolbars, use `<FOfficeDocs />`:
+If you want only the document canvas without menus or toolbars, use `<BluefoxDocs />`:
 
 ```tsx
-import { FOfficeDocs } from "@f-office/docs-react";
+import { BluefoxDocs } from "@bluefox/docs-react";
 
 export function EmbeddedDocument({ file }: { file: File }) {
   return (
     <div style={{ height: "80vh" }}>
-      <FOfficeDocs
+      <BluefoxDocs
         source={file}
         zoom="fit-width"
         onPagesChange={({ pageCount, complete }) =>
@@ -68,11 +68,11 @@ export function EmbeddedDocument({ file }: { file: File }) {
 }
 ```
 
-Exclude `@f-office/core` from Vite dependency pre-bundling in `vite.config.ts` so Vite keeps the `.wasm` asset URL intact:
+Exclude `@bluefox/core` from Vite dependency pre-bundling in `vite.config.ts` so Vite keeps the `.wasm` asset URL intact:
 
 ```ts
 export default {
-  optimizeDeps: { exclude: ["@f-office/core"] },
+  optimizeDeps: { exclude: ["@bluefox/core"] },
 };
 ```
 
@@ -85,59 +85,59 @@ Place the viewer in a `"use client"` component. `<DocsApp />` and `<DocsProvider
 ```tsx
 "use client";
 
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
 
 export function DocsViewer() {
   return (
-    <div className="f-office-docs-page" style={{ height: "100dvh" }}>
+    <div className="bluefox-docs-page" style={{ height: "100dvh" }}>
       <DocsApp syncDocumentTitle />
     </div>
   );
 }
 ```
 
-To avoid a light-to-dark flash on first paint, set `data-theme` on `<html>` (for example `"light"`, `"dark"`, or `"system"`) and include the `f-office-docs-page` class on the full-viewport wrapper so its background token applies before hydration:
+To avoid a light-to-dark flash on first paint, set `data-theme` on `<html>` (for example `"light"`, `"dark"`, or `"system"`) and include the `bluefox-docs-page` class on the full-viewport wrapper so its background token applies before hydration:
 
 ```html
 <html lang="en" data-theme="light">
   <body>
-    <div class="f-office-docs-page" style="height: 100dvh"></div>
+    <div class="bluefox-docs-page" style="height: 100dvh"></div>
   </body>
 </html>
 ```
 
-For custom navigation or headers around the canvas, compose `<DocsProvider>`, `<DocsCanvas>`, `<DocsHeader>`, and `<DocsDialogs>` from `@f-office/docs-react`.
+For custom navigation or headers around the canvas, compose `<DocsProvider>`, `<DocsCanvas>`, `<DocsHeader>`, and `<DocsDialogs>` from `@bluefox/docs-react`.
 
 ---
 
 ## Recipe 3: Vanilla JS, Web Component, and Batch Converter
 
-### Web Component (`<f-office-docs>`) and controller
+### Web Component (`<bluefox-docs>`) and controller
 
 Install the framework-free package:
 
 ```sh
-npm install @f-office/docs @f-office/core
+npm install @bluefox/docs @bluefox/core
 ```
 
-Register `<f-office-docs>` once with `defineFOfficeDocsElement()` or wrap a container with `createFOfficeDocs()`:
+Register `<bluefox-docs>` once with `defineBluefoxDocsElement()` or wrap a container with `createBluefoxDocs()`:
 
 ```ts
 import {
-  createFOfficeDocs,
-  defineFOfficeDocsElement,
+  createBluefoxDocs,
+  defineBluefoxDocsElement,
   type DocsEvents,
-  type FOfficeDocsElement,
-} from "@f-office/docs";
+  type BluefoxDocsElement,
+} from "@bluefox/docs";
 
-defineFOfficeDocsElement();
+defineBluefoxDocsElement();
 
 export async function mountWebComponent(
   container: HTMLElement,
   file: File,
-): Promise<FOfficeDocsElement> {
-  const viewer = document.createElement("f-office-docs") as FOfficeDocsElement;
+): Promise<BluefoxDocsElement> {
+  const viewer = document.createElement("bluefox-docs") as BluefoxDocsElement;
   viewer.style.display = "block";
   viewer.style.height = "80vh";
   container.append(viewer);
@@ -154,7 +154,7 @@ export async function mountWebComponent(
 }
 
 export async function mountController(container: HTMLElement, file: File) {
-  const docs = createFOfficeDocs(container, {
+  const docs = createBluefoxDocs(container, {
     zoom: "fit-width",
     onFidelityChange: (report) => {
       if (report) {
@@ -168,12 +168,12 @@ export async function mountController(container: HTMLElement, file: File) {
 }
 ```
 
-### Multi-worker batch Word-to-PDF converter (`@f-office/convert`)
+### Multi-worker batch Word-to-PDF converter (`@bluefox/convert`)
 
 Install the batch converter when you need headless `.docx`/`.dotx`/`.docm` to PDF conversion with ZIP download in the browser:
 
 ```sh
-npm install @f-office/convert @f-office/core
+npm install @bluefox/convert @bluefox/core
 ```
 
 ```ts
@@ -181,12 +181,12 @@ import {
   createBatchConverter,
   defaultZipFilename,
   downloadBlob,
-} from "@f-office/convert";
+} from "@bluefox/convert";
 
 export async function convertFilesToZip(files: FileList | File[]) {
   const converter = createBatchConverter({
     spawnWorker: () =>
-      new Worker(new URL("@f-office/convert/worker", import.meta.url), {
+      new Worker(new URL("@bluefox/convert/worker", import.meta.url), {
         type: "module",
       }),
   });
@@ -219,19 +219,19 @@ export async function convertFilesToZip(files: FileList | File[]) {
 
 ## Recipe 4: Low-level Engine in Browser or Node.js 20+
 
-Install `@f-office/core` directly when you control layout, canvas painting, search, edits, redlining, or server-side WASM conversion:
+Install `@bluefox/core` directly when you control layout, canvas painting, search, edits, redlining, or server-side WASM conversion:
 
 ```sh
-npm install @f-office/core
+npm install @bluefox/core
 ```
 
 ### Browser with verified Compatifont CDN (or self-hosted mirror)
 
-Bare `@f-office/core` makes zero network calls on its own. Wire `createCompatifontFetcher()` from `@f-office/core/compatifont` to load only the font families each document requests:
+Bare `@bluefox/core` makes zero network calls on its own. Wire `createCompatifontFetcher()` from `@bluefox/core/compatifont` to load only the font families each document requests:
 
 ```ts
-import { init, Renderer, loadFontsFor } from "@f-office/core";
-import { createCompatifontFetcher } from "@f-office/core/compatifont";
+import { init, Renderer, loadFontsFor } from "@bluefox/core";
+import { createCompatifontFetcher } from "@bluefox/core/compatifont";
 
 export async function renderAndExport(
   docxBytes: Uint8Array,
@@ -260,7 +260,7 @@ In Node.js, pass local `.ttf`/`.otf` files from disk (or use `createCompatifontF
 ```ts
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { init, Renderer, loadFontsFor, type FontFetcher } from "@f-office/core";
+import { init, Renderer, loadFontsFor, type FontFetcher } from "@bluefox/core";
 
 export async function convertDocxInNode(
   docxPath: string,
@@ -291,12 +291,12 @@ export async function convertDocxInNode(
 
 ---
 
-## Recipe 5: Interactive Word Editor (`@f-office/docs-editor`)
+## Recipe 5: Interactive Word Editor (`@bluefox/docs-editor`)
 
-`@f-office/docs-editor` runs the F-Office document editor as WebAssembly inside an element of your page. The person edits with Word's menus and toolbar on pages with Microsoft Word's pagination, and your code gets the edited DOCX file. The package brings `@f-office/core` along for its font catalog:
+`@bluefox/docs-editor` runs the Bluefox document editor as WebAssembly inside an element of your page. The person edits with Word's menus and toolbar on pages with Microsoft Word's pagination, and your code gets the edited DOCX file. The package brings `@bluefox/core` along for its font catalog:
 
 ```sh
-npm install @f-office/docs-editor
+npm install @bluefox/docs-editor
 ```
 
 ### Vanilla JS
@@ -304,7 +304,7 @@ npm install @f-office/docs-editor
 `createDocsEditor()` loads the editor and the open fonts that the document names, and resolves when the editor runs. The editor fills its container, so give the container a height (for example `#editor { height: 100dvh }`):
 
 ```ts
-import { canRunDocsEditor, createDocsEditor } from "@f-office/docs-editor";
+import { canRunDocsEditor, createDocsEditor } from "@bluefox/docs-editor";
 
 const container = document.getElementById("editor");
 if (container !== null && canRunDocsEditor()) {
@@ -321,7 +321,7 @@ if (container !== null && canRunDocsEditor()) {
 }
 ```
 
-Leave out `docx` to start with a new document. Without `onSave`, a save becomes a download of the browser, and without `onAction` the package downloads the files of the exports and Print and opens links in a new tab. `canRunDocsEditor()` returns `false` in a browser without WebAssembly SIMD or without WebGPU and WebGL 2, where `@f-office/docs` can still show the document.
+Leave out `docx` to start with a new document. Without `onSave`, a save becomes a download of the browser, and without `onAction` the package downloads the files of the exports and Print and opens links in a new tab. `canRunDocsEditor()` returns `false` in a browser without WebAssembly SIMD or without WebGPU and WebGL 2, where `@bluefox/docs` can still show the document.
 
 ### React and Next.js App Router
 
@@ -331,7 +331,7 @@ Start the editor in an effect and end it when the component unmounts. In the Nex
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createDocsEditor, type DocsEditor } from "@f-office/docs-editor";
+import { createDocsEditor, type DocsEditor } from "@bluefox/docs-editor";
 
 export function DocxEditor({ docx }: { docx: Uint8Array }) {
   const container = useRef<HTMLDivElement>(null);
@@ -361,11 +361,11 @@ A page runs one editor at a time. Calls that overlap, such as the two mounts of 
 
 ### Vite config
 
-Exclude the editor from dependency pre-bundling, as you do for `@f-office/core`, so that the development server keeps the addresses of its WebAssembly file and its JavaScript glue:
+Exclude the editor from dependency pre-bundling, as you do for `@bluefox/core`, so that the development server keeps the addresses of its WebAssembly file and its JavaScript glue:
 
 ```ts
 export default {
-  optimizeDeps: { exclude: ["@f-office/core", "@f-office/docs-editor"] },
+  optimizeDeps: { exclude: ["@bluefox/core", "@bluefox/docs-editor"] },
 };
 ```
 
@@ -391,9 +391,9 @@ connect-src 'self' blob: https://cdn.compatifont.com;
 
 ### Fonts
 
-- **Default CDN:** `@f-office/docs-react`, `@f-office/docs`, `@f-office/docs-editor`, `@f-office/convert`, and `createCompatifontFetcher()` default to the verified Compatifont CDN (`cdn.compatifont.com`) with SHA-256 verification.
-- **Self-hosted open fonts:** Serve `@compatifont/fonts` (its `catalog.json` and font files) from your own origin and pass `fontCdnUrl="/fonts"` to `<DocsApp />`, `fontCdnUrl: "/fonts"` to `createDocsEditor()`, `fontBaseUrl: "/fonts"` to `createBatchConverter()`, or `createCompatifontFetcher({ baseUrl: "/fonts" })` to `@f-office/core`.
-- **Corporate or licensed fonts:** Combine local device fonts with `installedFonts` / `installedSource` from `@f-office/docs` or load your licensed `.ttf`/`.otf` files in a custom `FontFetcher`. See [Fonts & Open Fonts](fonts.md) for font matching details.
+- **Default CDN:** `@bluefox/docs-react`, `@bluefox/docs`, `@bluefox/docs-editor`, `@bluefox/convert`, and `createCompatifontFetcher()` default to the verified Compatifont CDN (`cdn.compatifont.com`) with SHA-256 verification.
+- **Self-hosted open fonts:** Serve `@compatifont/fonts` (its `catalog.json` and font files) from your own origin and pass `fontCdnUrl="/fonts"` to `<DocsApp />`, `fontCdnUrl: "/fonts"` to `createDocsEditor()`, `fontBaseUrl: "/fonts"` to `createBatchConverter()`, or `createCompatifontFetcher({ baseUrl: "/fonts" })` to `@bluefox/core`.
+- **Corporate or licensed fonts:** Combine local device fonts with `installedFonts` / `installedSource` from `@bluefox/docs` or load your licensed `.ttf`/`.otf` files in a custom `FontFetcher`. See [Fonts & Open Fonts](fonts.md) for font matching details.
 
 ### Content Security Policy (CSP)
 
@@ -405,21 +405,21 @@ worker-src 'self' blob:;
 connect-src 'self' https://cdn.compatifont.com;
 ```
 
-If you self-host Compatifont files on your own origin, `connect-src 'self'` is enough. A page with `@f-office/docs-editor` adds `blob:` to `connect-src`, because the package hands the editor its fonts as `blob:` addresses.
+If you self-host Compatifont files on your own origin, `connect-src 'self'` is enough. A page with `@bluefox/docs-editor` adds `blob:` to `connect-src`, because the package hands the editor its fonts as `blob:` addresses.
 
 ### Mobile and large files
 
-Open documents with `{ limits: "mobile" }` on phones or memory-constrained tabs, and wrap `@f-office/core/worker` with `createRecyclableWorkerRenderer` so WebAssembly linear memory returns to the OS after documents close:
+Open documents with `{ limits: "mobile" }` on phones or memory-constrained tabs, and wrap `@bluefox/core/worker` with `createRecyclableWorkerRenderer` so WebAssembly linear memory returns to the OS after documents close:
 
 ```ts
-import { createRecyclableWorkerRenderer } from "@f-office/core/worker";
+import { createRecyclableWorkerRenderer } from "@bluefox/core/worker";
 
 export async function convertWithWorkerRecycling(
   docxBytes: Uint8Array,
 ): Promise<Uint8Array> {
   const client = createRecyclableWorkerRenderer(
     () =>
-      new Worker(new URL("@f-office/core/worker", import.meta.url), {
+      new Worker(new URL("@bluefox/core/worker", import.meta.url), {
         type: "module",
       }),
     { recycleAboveBytes: 128 * 1024 * 1024 },
@@ -436,12 +436,12 @@ export async function convertWithWorkerRecycling(
 
 ### Localization and RTL
 
-`@f-office/locales` ships 18 UI locales (`ar`, `de`, `en`, `es`, `fr`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `th`, `tr`, `vi`, `zh-Hans`, `zh-Hant`) as lazy subpath imports, with automatic right-to-left (`dir="rtl"`) layout for Arabic:
+`@bluefox/locales` ships 18 UI locales (`ar`, `de`, `en`, `es`, `fr`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `th`, `tr`, `vi`, `zh-Hans`, `zh-Hant`) as lazy subpath imports, with automatic right-to-left (`dir="rtl"`) layout for Arabic:
 
 ```tsx
-import { DocsApp } from "@f-office/docs-react";
-import "@f-office/docs-react/styles.css";
-import ar from "@f-office/locales/ar";
+import { DocsApp } from "@bluefox/docs-react";
+import "@bluefox/docs-react/styles.css";
+import ar from "@bluefox/locales/ar";
 
 export function ArabicDocsPage() {
   return (
@@ -454,5 +454,5 @@ export function ArabicDocsPage() {
 
 ### Fidelity verification and air-gapped deployments
 
-- Read `onFidelityChange` (on `<FOfficeDocs />` or `createFOfficeDocs()`) or `docs.fidelity` to inspect the typed fidelity report (`exact`, `approximate`, or `degraded`), font substitutions, and any missing glyphs.
+- Read `onFidelityChange` (on `<BluefoxDocs />` or `createBluefoxDocs()`) or `docs.fidelity` to inspect the typed fidelity report (`exact`, `approximate`, or `degraded`), font substitutions, and any missing glyphs.
 - `<DocsApp />` includes a built-in **Compare with Word...** dialog (`reportFidelity`). For air-gapped or strictly private deployments, pass `reportFidelity={false}` to hide external reporting controls completely.

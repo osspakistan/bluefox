@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Real Chromium (Playwright) E2E + web-vs-CLI byte-identical PDF golden test for @f-office/convert.
+ * Real Chromium (Playwright) E2E + web-vs-CLI byte-identical PDF golden test for @bluefox/convert.
  *
  * Verifies:
  * 1. Strict CSP (connect-src 'self', worker-src 'self' blob:, script-src 'self' 'wasm-unsafe-eval')
  *    with zero external network requests.
  * 2. Self-hosted same-origin /fonts/catalog.json + SHA-256 verified TTF loading + Cache Storage.
  * 3. Real .docx, .dotx, and .docm files convert in browser Web Workers to valid PDFs.
- * 4. Browser PDF output matches `foffice convert --to pdf` byte-for-byte (SHA-256 identical).
+ * 4. Browser PDF output matches `bluefox convert --to pdf` byte-for-byte (SHA-256 identical).
  * 5. Legacy .doc and password-protected OLE .docx classify cleanly as `old-doc` / `password-protected`.
  * 6. Streaming ZIP download bundles all converted PDFs cleanly.
  * 7. Records browser cold/warm timing and peak memory notes.
@@ -127,13 +127,13 @@ function findChromiumExecutable() {
   return undefined;
 }
 
-function findOrBuildFofficeBin() {
-  const debugBin = path.join(repoDir, "target", "debug", "foffice");
-  const releaseBin = path.join(repoDir, "target", "release", "foffice");
+function findOrBuildBluefoxBin() {
+  const debugBin = path.join(repoDir, "target", "debug", "bluefox");
+  const releaseBin = path.join(repoDir, "target", "release", "bluefox");
   if (existsSync(releaseBin)) return releaseBin;
   if (existsSync(debugBin)) return debugBin;
-  console.log("Building foffice CLI binary for golden PDF comparison...");
-  execFileSync("cargo", ["build", "-p", "f-office-cli", "--bin", "foffice"], {
+  console.log("Building bluefox CLI binary for golden PDF comparison...");
+  execFileSync("cargo", ["build", "-p", "bluefox-cli", "--bin", "bluefox"], {
     cwd: repoDir,
     stdio: "inherit",
   });
@@ -142,10 +142,10 @@ function findOrBuildFofficeBin() {
 
 function findTestFont() {
   if (
-    process.env.FOFFICE_E2E_FONT_PATH &&
-    existsSync(process.env.FOFFICE_E2E_FONT_PATH)
+    process.env.BLUEFOX_E2E_FONT_PATH &&
+    existsSync(process.env.BLUEFOX_E2E_FONT_PATH)
   ) {
-    const p = process.env.FOFFICE_E2E_FONT_PATH;
+    const p = process.env.BLUEFOX_E2E_FONT_PATH;
     return {
       path: p,
       family: "Arial",
@@ -181,17 +181,17 @@ function findTestFont() {
     }
   }
   throw new Error(
-    "Could not locate ArimoCF-Regular.ttf in CARGO_HOME registry; set FOFFICE_E2E_FONT_PATH",
+    "Could not locate ArimoCF-Regular.ttf in CARGO_HOME registry; set BLUEFOX_E2E_FONT_PATH",
   );
 }
 
 async function main() {
-  const fofficeBin = findOrBuildFofficeBin();
+  const bluefoxBin = findOrBuildBluefoxBin();
   const playwright = findPlaywrightCore();
   const executablePath = findChromiumExecutable();
   const testFont = findTestFont();
 
-  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "foffice-convert-e2e-"));
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "bluefox-convert-e2e-"));
   const harnessDir = path.join(tmpDir, "harness");
   const cliFontsDir = path.join(tmpDir, "cli-fonts");
   const webFontsDir = path.join(
@@ -280,7 +280,7 @@ async function main() {
       if (!doc.valid) continue;
       const outPath = path.join(tmpDir, `${doc.name}.cli.pdf`);
       execFileSync(
-        fofficeBin,
+        bluefoxBin,
         [
           "convert",
           inPath,
@@ -311,7 +311,7 @@ async function main() {
       path.join(harnessDir, "index.html"),
       `<!doctype html>
 <html>
-  <head><meta charset="utf-8"><title>F-Office Convert E2E</title></head>
+  <head><meta charset="utf-8"><title>Bluefox Convert E2E</title></head>
   <body>
     <script type="module" src="/harness.js"></script>
   </body>
@@ -325,7 +325,7 @@ window.runBatchE2E = async (payloads) => {
   const t0 = performance.now();
   const converter = createBatchConverter({
     fontBaseUrl: "/fonts",
-    fontCacheName: "foffice-e2e-fonts-v1",
+    fontCacheName: "bluefox-e2e-fonts-v1",
     verifyFontSha256: true,
     poolSize: 2,
     limits: "mobile",
@@ -419,7 +419,7 @@ window.runBatchE2E = async (payloads) => {
         },
       },
       optimizeDeps: {
-        exclude: ["@f-office/core"],
+        exclude: ["@bluefox/core"],
       },
       logLevel: "error",
     });

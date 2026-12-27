@@ -8,7 +8,7 @@ import {
   noInstalledFonts,
   type CommandId,
   type FontMode,
-} from "@f-office/docs/chrome";
+} from "@bluefox/docs/chrome";
 import { zoomOptions, type ChromeCalls, type ChromeState } from "./chrome.js";
 import { useDocs } from "./docs-provider.js";
 import { useDocsI18n, type DocsReactMessageKey } from "./i18n.js";

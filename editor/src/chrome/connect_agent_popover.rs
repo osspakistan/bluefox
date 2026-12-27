@@ -1,6 +1,6 @@
 //! Compact top-right Connect Agent popover for the desktop app: one unified, agent-agnostic
 //! 3-line instruction block with a Copy button and live connection status over the local Unix
-//! domain socket (`agent.sock`), matching `f-office.org/docs` `ConnectPanel.tsx`.
+//! domain socket (`agent.sock`), matching `bluefox.invalid/docs` `ConnectPanel.tsx`.
 //!
 //! Opened from the top-right `Connect agent` / `N agent(s)` header button
 //! (`HostAction::ConnectAgent`) when [`super::ChromeConfig::in_app_connect_agent_popover`] is
@@ -52,7 +52,7 @@ pub(super) fn popover_width_for(viewport_width: f32) -> f32 {
 }
 
 /// First line of the unified copyable agent instruction block.
-const INSTRUCTIONS_BEFORE: &str = "Add this local stdio MCP server, named f-office:";
+const INSTRUCTIONS_BEFORE: &str = "Add this local stdio MCP server, named bluefox:";
 
 /// Crisp green live status dot color (high-contrast in both Light and Dark themes).
 pub(super) fn agent_live_dot_color(cx: &App) -> Hsla {
@@ -99,26 +99,26 @@ pub(super) fn shell_quote(arg: &str) -> String {
     format!("'{escaped}'")
 }
 
-/// Returns the trimmed, shell-quoted `foffice` executable token (`"foffice"` when empty).
-fn quoted_foffice(foffice_cmd: &str) -> String {
-    let exe = if foffice_cmd.trim().is_empty() {
-        "foffice"
+/// Returns the trimmed, shell-quoted `bluefox` executable token (`"bluefox"` when empty).
+fn quoted_bluefox(bluefox_cmd: &str) -> String {
+    let exe = if bluefox_cmd.trim().is_empty() {
+        "bluefox"
     } else {
-        foffice_cmd.trim()
+        bluefox_cmd.trim()
     };
     shell_quote(exe)
 }
 
-/// Formats the standalone `<foffice> mcp` line shown inside the instruction block.
+/// Formats the standalone `<bluefox> mcp` line shown inside the instruction block.
 #[must_use]
-pub(super) fn mcp_command_line(foffice_cmd: &str) -> String {
-    format!("{} mcp", quoted_foffice(foffice_cmd))
+pub(super) fn mcp_command_line(bluefox_cmd: &str) -> String {
+    format!("{} mcp", quoted_bluefox(bluefox_cmd))
 }
 
 /// Formats the third line of the unified instruction block referencing `mcp --help` and `skill`.
 #[must_use]
-pub(super) fn instructions_after_line(foffice_cmd: &str) -> String {
-    let cmd = quoted_foffice(foffice_cmd);
+pub(super) fn instructions_after_line(bluefox_cmd: &str) -> String {
+    let cmd = quoted_bluefox(bluefox_cmd);
     format!(
         "Run `{cmd} mcp --help` or `{cmd} skill` if you need setup or usage instructions, then ask \
          me what document to work on."
@@ -127,11 +127,11 @@ pub(super) fn instructions_after_line(foffice_cmd: &str) -> String {
 
 /// Formats the unified 3-paragraph instruction block copied into any agent.
 #[must_use]
-pub(super) fn agent_instructions(foffice_cmd: &str) -> String {
+pub(super) fn agent_instructions(bluefox_cmd: &str) -> String {
     format!(
         "{INSTRUCTIONS_BEFORE}\n\n{}\n\n{}",
-        mcp_command_line(foffice_cmd),
-        instructions_after_line(foffice_cmd)
+        mcp_command_line(bluefox_cmd),
+        instructions_after_line(bluefox_cmd)
     )
 }
 
@@ -586,35 +586,35 @@ mod tests {
     #[test]
     fn instructions_format_cleanly_for_path_bundled_and_quoted_executables() {
         assert_eq!(
-            agent_instructions("foffice"),
-            "Add this local stdio MCP server, named f-office:\n\n\
-             foffice mcp\n\n\
-             Run `foffice mcp --help` or `foffice skill` if you need setup or usage instructions, \
+            agent_instructions("bluefox"),
+            "Add this local stdio MCP server, named bluefox:\n\n\
+             bluefox mcp\n\n\
+             Run `bluefox mcp --help` or `bluefox skill` if you need setup or usage instructions, \
              then ask me what document to work on."
         );
-        assert_eq!(agent_instructions("   "), agent_instructions("foffice"));
+        assert_eq!(agent_instructions("   "), agent_instructions("bluefox"));
 
-        let bundled = "/Applications/F-Office.app/Contents/MacOS/foffice";
+        let bundled = "/Applications/Bluefox.app/Contents/MacOS/bluefox";
         assert_eq!(
             agent_instructions(bundled),
-            "Add this local stdio MCP server, named f-office:\n\n\
-             /Applications/F-Office.app/Contents/MacOS/foffice mcp\n\n\
-             Run `/Applications/F-Office.app/Contents/MacOS/foffice mcp --help` or \
-             `/Applications/F-Office.app/Contents/MacOS/foffice skill` if you need setup or usage \
+            "Add this local stdio MCP server, named bluefox:\n\n\
+             /Applications/Bluefox.app/Contents/MacOS/bluefox mcp\n\n\
+             Run `/Applications/Bluefox.app/Contents/MacOS/bluefox mcp --help` or \
+             `/Applications/Bluefox.app/Contents/MacOS/bluefox skill` if you need setup or usage \
              instructions, then ask me what document to work on."
         );
 
-        let spaced = "/Applications/F Office.app/Contents/MacOS/foffice";
+        let spaced = "/Applications/Bluefox Reader.app/Contents/MacOS/bluefox";
         assert_eq!(
             mcp_command_line(spaced),
-            "'/Applications/F Office.app/Contents/MacOS/foffice' mcp"
+            "'/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' mcp"
         );
         assert_eq!(
             agent_instructions(spaced),
-            "Add this local stdio MCP server, named f-office:\n\n\
-             '/Applications/F Office.app/Contents/MacOS/foffice' mcp\n\n\
-             Run `'/Applications/F Office.app/Contents/MacOS/foffice' mcp --help` or \
-             `'/Applications/F Office.app/Contents/MacOS/foffice' skill` if you need setup or \
+            "Add this local stdio MCP server, named bluefox:\n\n\
+             '/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' mcp\n\n\
+             Run `'/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' mcp --help` or \
+             `'/Applications/Bluefox Reader.app/Contents/MacOS/bluefox' skill` if you need setup or \
              usage instructions, then ask me what document to work on."
         );
         assert_eq!(shell_quote("a'b"), "'a'\\''b'");
@@ -622,7 +622,7 @@ mod tests {
 
     #[test]
     fn instructions_are_strictly_agent_agnostic() {
-        let rendered = agent_instructions("foffice").to_ascii_lowercase();
+        let rendered = agent_instructions("bluefox").to_ascii_lowercase();
         for brand in [
             "claude",
             "codex",

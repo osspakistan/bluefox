@@ -10,7 +10,7 @@ import {
 function storage(value: string | null, blocked = false): StorageLike {
   const held = new Map<string, string>();
   if (value !== null) {
-    held.set("f-office-viewer:theme", value);
+    held.set("bluefox-viewer:theme", value);
   }
   return () => {
     if (blocked) {

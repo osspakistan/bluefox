@@ -19,7 +19,7 @@ unimplemented = "deny"
 unwrap_used = "deny"
 
 [package]
-name = "f-office-editor"
+name = "bluefox-editor"
 default-run = "bluefox-reader"
 version = "0.15.0"
 edition = "2024"
@@ -51,7 +51,7 @@ bench = ["dep:stats_alloc"]
 # The work counters of the engine (layout, packages and XML) and of the view and its saves, for
 # the tests that bound the work of an edit in the view (`tests/view_latency.rs`). No shipped
 # build has them.
-work-counters = ["f-office-docx/work-counters", "f-office-opc/work-counters"]
+work-counters = ["bluefox-docx/work-counters", "bluefox-opc/work-counters"]
 
 [dependencies]
 anyhow = "1.0"
@@ -62,18 +62,18 @@ base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 # Zero-bake rule for WebAssembly: default-features = false keeps extended hyphenation, SEA LSTM
 # models, and embedded Compatifont packs out of the WASM bundle. Native desktop adds the open
 # Compatifont fallback faces strictly under `[target.'cfg(not(target_family = "wasm"))'.dependencies]`.
-f-office = { path = "../crates/f-office", default-features = false }
+bluefox = { path = "../crates/bluefox", default-features = false }
 # The viewer core: page places, zoom, the drawings to make and drop, the pointer's selection and
 # the search, shared with the Tier 1 viewer. No default features: no embedded hyphenation patterns.
-f-office-docs = { path = "../crates/f-office-docs", default-features = false }
+bluefox-docs = { path = "../crates/bluefox-docs", default-features = false }
 # The shared document of a live room, which the editor's document joins.
-f-office-docs-collab = { path = "../crates/f-office-docs-collab" }
-f-office-docx = { path = "../crates/f-office-docx", default-features = false }
-f-office-fonts = { path = "../crates/f-office-fonts", default-features = false }
-f-office-opc = { path = "../crates/f-office-opc" }
-f-office-paint = { path = "../crates/f-office-paint", features = ["decode"] }
-f-office-raster = { path = "../crates/f-office-raster" }
-f-office-units = { path = "../crates/f-office-units" }
+bluefox-docs-collab = { path = "../crates/bluefox-docs-collab" }
+bluefox-docx = { path = "../crates/bluefox-docx", default-features = false }
+bluefox-fonts = { path = "../crates/bluefox-fonts", default-features = false }
+bluefox-opc = { path = "../crates/bluefox-opc" }
+bluefox-paint = { path = "../crates/bluefox-paint", features = ["decode"] }
+bluefox-raster = { path = "../crates/bluefox-raster" }
+bluefox-units = { path = "../crates/bluefox-units" }
 
 # The answers of the export lanes' jobs (`futures::channel::oneshot`).
 futures = { version = "0.3", default-features = false, features = ["alloc", "std"] }
@@ -88,7 +88,7 @@ gpui-base = { git = "https://github.com/osolmaz/gpui-kit", rev = "682fedee0511d8
 gpui-component = { git = "https://github.com/osolmaz/gpui-kit", rev = "682fedee0511d82684e0fb3ea8f1875c511373bb", default-features = false, features = ["gpui-pre"] }
 
 # PNG and GIF files, which the tests of the pictures that the editor inserts encode; the
-# picture decode of `f-office-paint` already turns on both.
+# picture decode of `bluefox-paint` already turns on both.
 image = { version = "0.25", default-features = false, features = ["gif", "png"] }
 smallvec = "1.15"
 # The counting allocator of the `bench` build, which gives the live heap apart from the module's
@@ -102,8 +102,8 @@ tiny-skia = "0.12"
 # Metric-compatible Compatifont open faces for the native desktop app so Windows Word documents
 # (Arial, Times New Roman, Calibri, Cambria, Aptos, Courier New, Georgia, Segoe UI, etc.) render
 # faithfully out of the box on macOS and Linux. Strictly excluded from wasm32 (web loads faces on
-# demand via @f-office/core/compatifont).
-f-office-fonts = { path = "../crates/f-office-fonts", default-features = false, features = [
+# demand via @bluefox/core/compatifont).
+bluefox-fonts = { path = "../crates/bluefox-fonts", default-features = false, features = [
     "arimo-cf",
     "tinos-cf",
     "celeborn-cf",
@@ -156,13 +156,13 @@ nix = { version = "0.32", default-features = false, features = ["socket", "user"
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 # The engine's builders of small DOCX packages, for the interaction tests' documents.
-f-office-docx = { path = "../crates/f-office-docx", default-features = false, features = ["testing"] }
+bluefox-docx = { path = "../crates/bluefox-docx", default-features = false, features = ["testing"] }
 gpui = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11", "test-support"] }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11", "text-system", "headless-renderer", "test-support"] }
 # The export tests wait for the answers of the export lanes.
 futures = { version = "0.3", default-features = false, features = ["executor"] }
 # The kitchen-sink documents of the tests that bound the work of an edit in the view.
-f-office-kitchen-sink = { path = "kitchen-sink" }
+bluefox-kitchen-sink = { path = "kitchen-sink" }
 # The visual tests' comparison of a scene with its golden image (SSIM, MIT).
 image-compare = "0.5"
 
@@ -218,7 +218,7 @@ debug = false
 opt-level = 2
 
 # "*" skips workspace members. Annotation compositing runs per pixel here.
-[profile.dev.package.f-office-editor]
+[profile.dev.package.bluefox-editor]
 opt-level = 2
 
 [profile.wasm-release]
@@ -230,7 +230,7 @@ panic = "abort"
 strip = false
 
 [patch.crates-io]
-# Match root Cargo.toml fearless_simd pin for deterministic f-office-raster output.
+# Match root Cargo.toml fearless_simd pin for deterministic bluefox-raster output.
 fearless_simd = { git = "https://github.com/osolmaz/fearless_simd", rev = "4213335f57ff19541d8bd167ee5e10b6e5332e6a" }
 # Pin the official zed-industries/gpui workspace to one matching revision across
 # gpui, gpui_platform (with headless-renderer + text-system + single-threaded

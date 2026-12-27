@@ -2,9 +2,9 @@
 //!
 //! Stored as JSON in the platform's standard user config directory so preferences and recent
 //! `.docx` paths survive application updates untouched:
-//! - Linux / Unix: `$XDG_CONFIG_HOME/f-office/config.json` (fallback `~/.config/f-office/config.json`)
-//! - macOS: `~/Library/Application Support/F-Office/config.json`
-//! - Windows: `%APPDATA%\F-Office\config.json`
+//! - Linux / Unix: `$XDG_CONFIG_HOME/bluefox/config.json` (fallback `~/.config/bluefox/config.json`)
+//! - macOS: `~/Library/Application Support/Bluefox/config.json`
+//! - Windows: `%APPDATA%\Bluefox\config.json`
 
 use std::fs;
 use std::io;
@@ -544,7 +544,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let id = TEST_DIRS.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "f-office-config-{label}-{}-{id}",
+            "bluefox-config-{label}-{}-{id}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -567,16 +567,16 @@ mod tests {
                 "linux",
                 lookup(&[("XDG_CONFIG_HOME", "/home/u/.xdg"), ("HOME", "/home/u")])
             ),
-            Some(PathBuf::from("/home/u/.xdg/f-office"))
+            Some(PathBuf::from("/home/u/.xdg/bluefox"))
         );
         assert_eq!(
             config_dir_with("linux", lookup(&[("HOME", "/home/u")])),
-            Some(PathBuf::from("/home/u/.config/f-office"))
+            Some(PathBuf::from("/home/u/.config/bluefox"))
         );
         assert_eq!(
             config_dir_with("macos", lookup(&[("HOME", "/Users/u")])),
             Some(PathBuf::from(
-                "/Users/u/Library/Application Support/F-Office"
+                "/Users/u/Library/Application Support/Bluefox"
             ))
         );
         assert_eq!(
@@ -584,7 +584,7 @@ mod tests {
                 "windows",
                 lookup(&[("APPDATA", r"C:\Users\u\AppData\Roaming")])
             ),
-            Some(PathBuf::from(r"C:\Users\u\AppData\Roaming").join("F-Office"))
+            Some(PathBuf::from(r"C:\Users\u\AppData\Roaming").join("Bluefox"))
         );
 
         // Preview channel config directories are completely isolated from Stable on every OS.
@@ -594,16 +594,16 @@ mod tests {
                 "linux",
                 lookup(&[("XDG_CONFIG_HOME", "/home/u/.xdg"), ("HOME", "/home/u")])
             ),
-            Some(PathBuf::from("/home/u/.xdg/f-office-preview"))
+            Some(PathBuf::from("/home/u/.xdg/bluefox-preview"))
         );
         assert_eq!(
             config_dir_for_channel(Channel::Preview, "linux", lookup(&[("HOME", "/home/u")])),
-            Some(PathBuf::from("/home/u/.config/f-office-preview"))
+            Some(PathBuf::from("/home/u/.config/bluefox-preview"))
         );
         assert_eq!(
             config_dir_for_channel(Channel::Preview, "macos", lookup(&[("HOME", "/Users/u")])),
             Some(PathBuf::from(
-                "/Users/u/Library/Application Support/F-Office Preview"
+                "/Users/u/Library/Application Support/Bluefox Preview"
             ))
         );
         assert_eq!(
@@ -612,7 +612,7 @@ mod tests {
                 "windows",
                 lookup(&[("APPDATA", r"C:\Users\u\AppData\Roaming")])
             ),
-            Some(PathBuf::from(r"C:\Users\u\AppData\Roaming").join("F-Office Preview"))
+            Some(PathBuf::from(r"C:\Users\u\AppData\Roaming").join("Bluefox Preview"))
         );
     }
 

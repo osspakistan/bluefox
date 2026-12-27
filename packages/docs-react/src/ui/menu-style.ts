@@ -12,7 +12,7 @@ export const MENU_CHECK_COLUMN =
 
 /** The panel of a menu. */
 export const MENU_PANEL =
-  "f-office-docs-portal z-50 min-w-48 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg";
+  "bluefox-docs-portal z-50 min-w-48 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg";
 
 /** A line between groups of items. */
 export const MENU_SEPARATOR = "-mx-1 my-1 h-px bg-border";

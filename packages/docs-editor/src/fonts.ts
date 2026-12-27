@@ -5,7 +5,7 @@
  * in for them (each file checked against its SHA-256), the page's own fetcher, or none.
  */
 
-import type { FontFetcher } from "@f-office/core";
+import type { FontFetcher } from "@bluefox/core";
 import {
   fetchCompatifontCatalog,
   fetchVerifiedCompatifontBytes,
@@ -13,7 +13,7 @@ import {
   resolveCompatifontFamily,
   resolveCompatifontFileUrl,
   type CompatifontFamily,
-} from "@f-office/core/compatifont";
+} from "@bluefox/core/compatifont";
 
 /** The family in which the editor draws its controls when the page names none: a sans-serif face
  * of the open fonts, as the page has no system font to give the editor. */

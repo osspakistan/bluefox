@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The smoke test of @f-office/docs-editor's build: the module and its record, the real module in
+// The smoke test of @bluefox/docs-editor's build: the module and its record, the real module in
 // Node (a new document and the fonts that it asks for), the host's start and callbacks against a
 // stand-in glue that records the calls, the font sources against a stand-in font server, the
 // browser check, and publint on the package. It needs the build (node scripts/build.mjs) and no
@@ -38,8 +38,8 @@ async function check(name, body) {
 
 // --- The module and its record --------------------------------------------------------------
 
-const wasmPath = path.join(wasmDir, "f_office_editor_bg.wasm");
-const gluePath = path.join(wasmDir, "f_office_editor.js");
+const wasmPath = path.join(wasmDir, "bluefox_editor_bg.wasm");
+const gluePath = path.join(wasmDir, "bluefox_editor.js");
 const wasmBytes = readFileSync(wasmPath);
 
 await check("the WebAssembly file is optimized and within its budget", () => {
@@ -54,7 +54,7 @@ await check("the WebAssembly file is optimized and within its budget", () => {
 
 await check("build.json records the pinned build and the files' SHA-256", () => {
   const record = JSON.parse(readFileSync(path.join(wasmDir, "build.json"), "utf8"));
-  assert.equal(record.package, "f-office-editor");
+  assert.equal(record.package, "bluefox-editor");
   assert.equal(record.optimized, true);
   assert.equal(record.preview, false);
   assert.equal(record.profile, "wasm-release");
@@ -63,8 +63,8 @@ await check("build.json records the pinned build and the files' SHA-256", () => 
   assert.match(record.rustflags, /\+simd128/);
   assert.match(record.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(record.files).sort(), [
-    "f_office_editor.js",
-    "f_office_editor_bg.wasm",
+    "bluefox_editor.js",
+    "bluefox_editor_bg.wasm",
   ]);
   for (const [file, digest] of Object.entries(record.files)) {
     const bytes = readFileSync(path.join(wasmDir, file));
@@ -109,8 +109,8 @@ await check("the entry exports the host and its constants", () => {
   assert.equal(entry.DEFAULT_UI_FONT, "Arimo CF");
   assert.deepEqual(entry.START_FAMILIES, ["Times New Roman", "Calibri", "Arial", "Aptos"]);
   const source = readFileSync(path.join(distDir, "editor.js"), "utf8");
-  assert.match(source, /new URL\("\.\/wasm\/f_office_editor\.js", import\.meta\.url\)/);
-  assert.match(source, /new URL\("\.\/wasm\/f_office_editor_bg\.wasm", import\.meta\.url\)/);
+  assert.match(source, /new URL\("\.\/wasm\/bluefox_editor\.js", import\.meta\.url\)/);
+  assert.match(source, /new URL\("\.\/wasm\/bluefox_editor_bg\.wasm", import\.meta\.url\)/);
   assert.match(source, /\/\* @vite-ignore \*\/ \/\* webpackIgnore: true \*\//);
 });
 
@@ -298,7 +298,7 @@ await check("the editor's messages read as the package's types", () => {
 
 // --- The host against a stand-in glue -------------------------------------------------------
 
-const work = mkdtempSync(path.join(tmpdir(), "f-office-docs-editor-smoke-"));
+const work = mkdtempSync(path.join(tmpdir(), "bluefox-docs-editor-smoke-"));
 try {
   // The stand-in glue records each call, and keeps the host object of the start. Like the
   // editor, it refuses a start while another runs.
@@ -632,4 +632,4 @@ await check("publint finds nothing in the package", async () => {
   assert.deepEqual(lines, [], lines.join("\n"));
 });
 
-console.log(`@f-office/docs-editor smoke: ${checks} checks passed`);
+console.log(`@bluefox/docs-editor smoke: ${checks} checks passed`);

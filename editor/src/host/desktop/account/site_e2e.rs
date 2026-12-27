@@ -1,10 +1,10 @@
 //! The desktop sign-in, the Drive links and the Drive windows against a running copy of the
-//! f-office.org site and a browser that plays the person. Nothing of the site's API is stood in
+//! bluefox.invalid site and a browser that plays the person. Nothing of the site's API is stood in
 //! for: the app's own code signs in, keeps the session, follows the site's links through the
 //! app's socket, opens, saves and uploads the files, and the site's own web editor reads and
 //! changes them.
 //!
-//! A site driver, the program that `F_OFFICE_SITE_DRIVER` names, starts the site on the loopback
+//! A site driver, the program that `BLUEFOX_SITE_DRIVER` names, starts the site on the loopback
 //! and the browser. It writes `{"event":"ready","origin":ORIGIN}` once the site answers, then
 //! reads one JSON command per line and writes one JSON answer per line, `{"ok":true,...}` or
 //! `{"ok":false,"error":...}`, and ends at the command `close`. Its commands:
@@ -28,7 +28,7 @@
 //! The tests run only when asked for:
 //!
 //! ```text
-//! F_OFFICE_SITE_DRIVER=/path/to/driver cargo test --lib -- --ignored site_e2e
+//! BLUEFOX_SITE_DRIVER=/path/to/driver cargo test --lib -- --ignored site_e2e
 //! ```
 
 use std::io::{BufRead as _, BufReader, Write as _};
@@ -38,7 +38,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use f_office_fonts::FontDb;
+use bluefox_fonts::FontDb;
 use futures::StreamExt as _;
 use futures::executor::block_on;
 use gpui::{App, TestAppContext};
@@ -63,10 +63,10 @@ use crate::host::desktop::ipc::{
 };
 use crate::host::desktop::keychain::{SESSION_FILE_NAME, SessionStore};
 use crate::host::desktop::{DesktopWindows, carry_out_launch, init_desktop_app};
-use f_office_docs::editor::DocHost as _;
+use bluefox_docs::editor::DocHost as _;
 
 /// The variable that names the site driver.
-const DRIVER_ENV: &str = "F_OFFICE_SITE_DRIVER";
+const DRIVER_ENV: &str = "BLUEFOX_SITE_DRIVER";
 
 /// The longest real time that a step of the site and the browser may take.
 const WAIT: Duration = Duration::from_secs(60);
@@ -159,7 +159,7 @@ fn read_line(output: &mut BufReader<ChildStdout>) -> Value {
 /// A new folder of the test that only the user can open, as the app's own folders are.
 fn private_folder(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "f-office-site-e2e-{label}-{}-{:?}",
+        "bluefox-site-e2e-{label}-{}-{:?}",
         std::process::id(),
         Instant::now()
     ));
@@ -322,7 +322,7 @@ fn ended(origin: &AppOrigin, token: &SessionToken) -> bool {
 }
 
 #[gpui::test]
-#[ignore = "needs the site driver that F_OFFICE_SITE_DRIVER names"]
+#[ignore = "needs the site driver that BLUEFOX_SITE_DRIVER names"]
 fn a_loopback_sign_in_opens_the_sites_link_to_a_drive_file_and_sign_out_ends_the_session(
     cx: &mut TestAppContext,
 ) {
@@ -370,7 +370,7 @@ fn a_loopback_sign_in_opens_the_sites_link_to_a_drive_file_and_sign_out_ends_the
     // A Word file that the person uploads in the browser opens in the app from the site's own
     // link, which a second start of the app forwards over the app's socket.
     let bytes =
-        f_office::blank_document(&f_office::BlankDocument::default()).expect("a blank document");
+        bluefox::blank_document(&bluefox::BlankDocument::default()).expect("a blank document");
     let uploaded = site.ask(&json!({
         "cmd": "upload", "name": FILE_NAME, "base64url": auth::base64url(&bytes),
     }));
@@ -378,7 +378,7 @@ fn a_loopback_sign_in_opens_the_sites_link_to_a_drive_file_and_sign_out_ends_the
         .as_str()
         .expect("the site's link")
         .to_owned();
-    assert!(link.starts_with("f-office://open/"), "{link}");
+    assert!(link.starts_with("bluefox://open/"), "{link}");
     launch_with(cx, &folder, &link, &fonts);
     let stem = FILE_NAME.trim_end_matches(".docx");
     wait_for(cx, WAIT, |cx| has_window(cx, stem));
@@ -400,7 +400,7 @@ fn a_loopback_sign_in_opens_the_sites_link_to_a_drive_file_and_sign_out_ends_the
 }
 
 #[gpui::test]
-#[ignore = "needs the site driver that F_OFFICE_SITE_DRIVER names"]
+#[ignore = "needs the site driver that BLUEFOX_SITE_DRIVER names"]
 fn the_sites_callback_link_and_pasted_codes_sign_in_and_sign_out_everywhere_ends_each_session(
     cx: &mut TestAppContext,
 ) {
@@ -426,7 +426,7 @@ fn the_sites_callback_link_and_pasted_codes_sign_in_and_sign_out_everywhere_ends
     }));
     let href = answer["href"]
         .as_str()
-        .expect("the page's Open F-Office link")
+        .expect("the page's Open Bluefox link")
         .to_owned();
     assert!(href.starts_with(auth::SCHEME_REDIRECT_URI), "{href}");
     let copied = answer["copied"]
@@ -513,7 +513,7 @@ fn the_sites_callback_link_and_pasted_codes_sign_in_and_sign_out_everywhere_ends
 }
 
 #[gpui::test]
-#[ignore = "needs the site driver that F_OFFICE_SITE_DRIVER names"]
+#[ignore = "needs the site driver that BLUEFOX_SITE_DRIVER names"]
 fn drive_windows_save_to_the_site_take_the_web_editors_changes_and_end_with_the_session(
     cx: &mut TestAppContext,
 ) {

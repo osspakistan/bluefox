@@ -39,7 +39,7 @@ function hasGraphics(): boolean {
 
 /**
  * Whether this browser runs the editor: WebAssembly with SIMD, and WebGPU or WebGL 2. A page
- * shows its viewer, such as `@f-office/docs`, where it does not.
+ * shows its viewer, such as `@bluefox/docs`, where it does not.
  */
 export function canRunDocsEditor(): boolean {
   return hasWasmSimd() && hasGraphics();

@@ -1,17 +1,17 @@
-//! User-only local Unix domain socket server bridging `foffice mcp` (and one-shot `foffice edit`
-//! / `foffice redline` pings) into the running F-Office desktop GUI on both Linux and macOS.
+//! User-only local Unix domain socket server bridging `bluefox mcp` (and one-shot `bluefox edit`
+//! / `bluefox redline` pings) into the running Bluefox desktop GUI on both Linux and macOS.
 //!
 //! Security model (zero daemon, zero password, local user only — shared with [`super::ipc`] via
 //! [`super::local_socket`]):
-//! - Socket lives inside a strictly `0700` user-owned directory (`$XDG_RUNTIME_DIR/f-office` on
-//!   Linux, `~/Library/Application Support/F-Office` on macOS, or a `0700` uid-scoped fallback in
+//! - Socket lives inside a strictly `0700` user-owned directory (`$XDG_RUNTIME_DIR/bluefox` on
+//!   Linux, `~/Library/Application Support/Bluefox` on macOS, or a `0700` uid-scoped fallback in
 //!   `std::env::temp_dir()`). Symlinks and foreign-owned directories are always refused.
 //! - Socket file is chmod `0600` (errors propagated).
 //! - Every accepted connection is verified via kernel peer credentials (`SO_PEERCRED` on Linux,
 //!   `getpeereid` on macOS/BSD) and rejected immediately if `peer_uid != geteuid()`.
 //!
 //! Wire protocol (newline-delimited JSON on one persistent stream per MCP client, or a one-shot
-//! `Activity { state: "done" }` ping from `foffice edit` / `foffice redline`):
+//! `Activity { state: "done" }` ping from `bluefox edit` / `bluefox redline`):
 //! - `{"type":"hello","agent_id":"...","name":"...","version":"...","pid":1234}`
 //! - `{"type":"activity","agent_id":"...","tool":"edit","path":"/abs/a.docx","state":"running"|"done"}`
 //! - Stream EOF removes a previously registered agent instantaneously (zero ghost agents).
@@ -45,7 +45,7 @@ pub use super::local_socket::{check_peer_uid, current_euid};
 pub use super::local_socket::{ensure_private_socket_dir, peer_uid_of, verify_peer_uid};
 
 /// Optional environment variable overriding the default agent bridge socket path (used by tests).
-pub const AGENT_SOCKET_ENV: &str = "F_OFFICE_AGENT_SOCKET";
+pub const AGENT_SOCKET_ENV: &str = "BLUEFOX_AGENT_SOCKET";
 
 /// Maximum single wire JSON line length (16 KiB) to bound memory per connection.
 #[cfg(unix)]
@@ -59,7 +59,7 @@ pub enum AgentActivityState {
     Done,
 }
 
-/// Wire message sent by `foffice mcp` or `foffice edit`/`redline` over `agent.sock`.
+/// Wire message sent by `bluefox mcp` or `bluefox edit`/`redline` over `agent.sock`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentWireMessage {
@@ -122,26 +122,26 @@ pub fn default_socket_path() -> PathBuf {
     )
 }
 
-/// Resolves the `foffice` CLI command for copyable MCP and terminal setup snippets:
-/// 1. If `foffice` is found on `PATH`, returns `"foffice"`.
-/// 2. Else if a sibling `foffice` binary exists next to `std::env::current_exe()` (for example
-///    `/Applications/F-Office.app/Contents/MacOS/foffice`), returns that path.
-/// 3. Otherwise defaults cleanly to `"foffice"`.
+/// Resolves the `bluefox` CLI command for copyable MCP and terminal setup snippets:
+/// 1. If `bluefox` is found on `PATH`, returns `"bluefox"`.
+/// 2. Else if a sibling `bluefox` binary exists next to `std::env::current_exe()` (for example
+///    `/Applications/Bluefox.app/Contents/MacOS/bluefox`), returns that path.
+/// 3. Otherwise defaults cleanly to `"bluefox"`.
 #[must_use]
-pub fn resolve_foffice_command() -> String {
-    resolve_foffice_command_with(
+pub fn resolve_bluefox_command() -> String {
+    resolve_bluefox_command_with(
         std::env::var_os("PATH").as_deref(),
         std::env::current_exe().ok().as_deref(),
     )
 }
 
-/// Deterministic helper for [`resolve_foffice_command`] scoped to `channel`.
+/// Deterministic helper for [`resolve_bluefox_command`] scoped to `channel`.
 ///
-/// On `preview`, prefers a sibling bundled `foffice` next to `current_exe` (for example inside
-/// `F-Office Preview.app/Contents/MacOS/foffice`) before checking `PATH` for `foffice-preview`
-/// so preview Connect Agent snippets never route into a co-installed Stable `foffice` on `PATH`.
+/// On `preview`, prefers a sibling bundled `bluefox` next to `current_exe` (for example inside
+/// `Bluefox Preview.app/Contents/MacOS/bluefox`) before checking `PATH` for `bluefox-preview`
+/// so preview Connect Agent snippets never route into a co-installed Stable `bluefox` on `PATH`.
 #[must_use]
-pub fn resolve_foffice_command_for_channel(
+pub fn resolve_bluefox_command_for_channel(
     channel: Channel,
     path_env: Option<&OsStr>,
     current_exe: Option<&Path>,
@@ -153,9 +153,9 @@ pub fn resolve_foffice_command_for_channel(
         Path::new(meta.linux_cli_bin)
             .file_name()
             .and_then(OsStr::to_str)
-            .unwrap_or("foffice-preview")
+            .unwrap_or("bluefox-preview")
     } else {
-        "foffice"
+        "bluefox"
     };
     let sibling_bin_name = if cfg!(windows) {
         meta.windows_cli_executable
@@ -190,13 +190,13 @@ pub fn resolve_foffice_command_for_channel(
     path_bin_name.to_owned()
 }
 
-/// Deterministic helper for [`resolve_foffice_command`].
+/// Deterministic helper for [`resolve_bluefox_command`].
 #[must_use]
-pub fn resolve_foffice_command_with(
+pub fn resolve_bluefox_command_with(
     path_env: Option<&OsStr>,
     current_exe: Option<&Path>,
 ) -> String {
-    resolve_foffice_command_for_channel(Channel::CURRENT, path_env, current_exe)
+    resolve_bluefox_command_for_channel(Channel::CURRENT, path_env, current_exe)
 }
 
 fn is_executable_file(path: &Path) -> bool {
@@ -237,10 +237,10 @@ impl AgentBridgeServer {
     ) -> io::Result<(Self, mpsc::UnboundedReceiver<AgentBridgeEvent>)> {
         let (tx, rx) = mpsc::unbounded();
         let server =
-            LocalSocketServer::bind(socket_path, "f-office-agent-ipc", move |stream, stop| {
+            LocalSocketServer::bind(socket_path, "bluefox-agent-ipc", move |stream, stop| {
                 let conn_tx = tx.clone();
                 let _ = std::thread::Builder::new()
-                    .name("f-office-agent-conn".to_owned())
+                    .name("bluefox-agent-conn".to_owned())
                     .spawn(move || handle_agent_connection(stream, conn_tx, stop));
             })?;
         Ok((Self { server }, rx))
@@ -349,7 +349,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     #[cfg(unix)]
-    use super::resolve_foffice_command_with;
+    use super::resolve_bluefox_command_with;
     use super::{DesktopOs, check_peer_uid, socket_path_for};
 
     #[test]
@@ -359,21 +359,21 @@ mod tests {
             socket_path_for(DesktopOs::Unix, 1000, tmp, |k| {
                 (k == "XDG_RUNTIME_DIR").then(|| "/run/user/1000".to_owned())
             }),
-            PathBuf::from("/run/user/1000/f-office/agent.sock")
+            PathBuf::from("/run/user/1000/bluefox/agent.sock")
         );
         assert_eq!(
             socket_path_for(DesktopOs::MacOs, 501, tmp, |k| {
                 (k == "HOME").then(|| "/Users/alice".to_owned())
             }),
-            PathBuf::from("/Users/alice/Library/Application Support/F-Office/agent.sock")
+            PathBuf::from("/Users/alice/Library/Application Support/Bluefox/agent.sock")
         );
         assert_eq!(
             socket_path_for(DesktopOs::Unix, 1000, tmp, |_| None),
-            PathBuf::from("/tmp/f-office-uid-1000/agent.sock")
+            PathBuf::from("/tmp/bluefox-uid-1000/agent.sock")
         );
         assert_eq!(
             socket_path_for(DesktopOs::MacOs, 501, tmp, |k| {
-                (k == "F_OFFICE_AGENT_SOCKET").then(|| "/tmp/custom.sock".to_owned())
+                (k == "BLUEFOX_AGENT_SOCKET").then(|| "/tmp/custom.sock".to_owned())
             }),
             PathBuf::from("/tmp/custom.sock")
         );
@@ -387,7 +387,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn foffice_command_prefers_path_then_sibling_then_default() {
+    fn bluefox_command_prefers_path_then_sibling_then_default() {
         use std::fs;
         use std::os::unix::fs::PermissionsExt as _;
         use std::sync::atomic::{AtomicU64, Ordering};
@@ -395,49 +395,49 @@ mod tests {
         static ID: AtomicU64 = AtomicU64::new(1);
         let id = ID.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("f-office-resolve-cmd-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-resolve-cmd-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let path_dir = root.join("path-bin");
-        let app_dir = root.join("F-Office.app/Contents/MacOS");
+        let app_dir = root.join("Bluefox.app/Contents/MacOS");
         let libexec_dir = root.join("usr/libexec");
         fs::create_dir_all(&path_dir).expect("create path_dir");
         fs::create_dir_all(&app_dir).expect("create app_dir");
         fs::create_dir_all(&libexec_dir).expect("create libexec_dir");
-        let macos_gui = app_dir.join("f-office-desktop");
-        let linux_gui = libexec_dir.join("f-office-desktop");
+        let macos_gui = app_dir.join("bluefox-desktop");
+        let linux_gui = libexec_dir.join("bluefox-desktop");
         fs::write(&macos_gui, b"#!/bin/sh\n").expect("write macos gui");
         fs::write(&linux_gui, b"#!/bin/sh\n").expect("write linux gui");
 
-        // 1. Neither PATH nor sibling has `foffice` -> defaults cleanly to `"foffice"`.
+        // 1. Neither PATH nor sibling has `bluefox` -> defaults cleanly to `"bluefox"`.
         assert_eq!(
-            resolve_foffice_command_with(Some(path_dir.as_os_str()), Some(&macos_gui)),
-            "foffice"
+            resolve_bluefox_command_with(Some(path_dir.as_os_str()), Some(&macos_gui)),
+            "bluefox"
         );
         assert_eq!(
-            resolve_foffice_command_with(Some(path_dir.as_os_str()), Some(&linux_gui)),
-            "foffice"
+            resolve_bluefox_command_with(Some(path_dir.as_os_str()), Some(&linux_gui)),
+            "bluefox"
         );
 
-        // 2. Sibling `foffice` next to macOS `Contents/MacOS/f-office-desktop` -> full sibling path.
-        let sibling = app_dir.join("foffice");
+        // 2. Sibling `bluefox` next to macOS `Contents/MacOS/bluefox-desktop` -> full sibling path.
+        let sibling = app_dir.join("bluefox");
         fs::write(&sibling, b"#!/bin/sh\n").expect("write sibling");
         fs::set_permissions(&sibling, fs::Permissions::from_mode(0o755)).expect("chmod");
         assert_eq!(
-            resolve_foffice_command_with(Some(path_dir.as_os_str()), Some(&macos_gui)),
+            resolve_bluefox_command_with(Some(path_dir.as_os_str()), Some(&macos_gui)),
             sibling.to_string_lossy()
         );
 
-        // 3. `foffice` on PATH -> prefers bare `"foffice"` for both macOS and Linux libexec installs.
-        let on_path = path_dir.join("foffice");
+        // 3. `bluefox` on PATH -> prefers bare `"bluefox"` for both macOS and Linux libexec installs.
+        let on_path = path_dir.join("bluefox");
         fs::write(&on_path, b"#!/bin/sh\n").expect("write on_path");
         fs::set_permissions(&on_path, fs::Permissions::from_mode(0o755)).expect("chmod");
         assert_eq!(
-            resolve_foffice_command_with(Some(OsStr::new(&path_dir)), Some(&macos_gui)),
-            "foffice"
+            resolve_bluefox_command_with(Some(OsStr::new(&path_dir)), Some(&macos_gui)),
+            "bluefox"
         );
         assert_eq!(
-            resolve_foffice_command_with(Some(OsStr::new(&path_dir)), Some(&linux_gui)),
-            "foffice"
+            resolve_bluefox_command_with(Some(OsStr::new(&path_dir)), Some(&linux_gui)),
+            "bluefox"
         );
 
         let _ = fs::remove_dir_all(&root);
@@ -456,7 +456,7 @@ mod tests {
         static ID: AtomicU64 = AtomicU64::new(1);
         let id = ID.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("f-office-agent-sec-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-agent-sec-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).expect("create root");
 
@@ -512,7 +512,7 @@ mod tests {
         static ID: AtomicU64 = AtomicU64::new(1);
         let id = ID.fetch_add(1, Ordering::Relaxed);
         let dir =
-            std::env::temp_dir().join(format!("f-office-agent-live-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("bluefox-agent-live-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let sock = dir.join("agent.sock");
 
@@ -633,7 +633,7 @@ mod tests {
         use super::{AgentActivityState, AgentWireMessage};
 
         // Mirrors the exact serialized JSON frames pinned in
-        // `crates/f-office-cli/src/desktop_bridge.rs::tests::wire_json_contract_matches_desktop_agent_ipc`.
+        // `crates/bluefox-cli/src/desktop_bridge.rs::tests::wire_json_contract_matches_desktop_agent_ipc`.
         let hello: AgentWireMessage = serde_json::from_str(
             r#"{"type":"hello","agent_id":"mcp-1","name":"local-agent","version":"1.0.0","pid":4242}"#,
         )

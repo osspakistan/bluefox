@@ -1,19 +1,19 @@
 ---
 slug: "rust"
 title: "Rust ライブラリ"
-description: "Rust サービスに F-Office を組み込み、Word ドキュメントのレイアウト、警告の検査、PDF やラスタ画像の書き出しを行います。"
+description: "Rust サービスに Bluefox を組み込み、Word ドキュメントのレイアウト、警告の検査、PDF やラスタ画像の書き出しを行います。"
 section: "SDK"
 order: 5
 ---
 
-`f-office` は F-Office の Rust ライブラリです。Rust プログラムはこれを使って Word ドキュメントをレイアウトし、ページを PDF やページ画像として書き出せます。ドキュメントの編集もできます。結果には警告の一覧が付き、たとえばドキュメントが指定したものと別のフォントをライブラリが使ったときに、それがわかります。このライブラリは C への依存がなく、マシンにほかのオフィスソフトを必要としません。
+`bluefox` は Bluefox の Rust ライブラリです。Rust プログラムはこれを使って Word ドキュメントをレイアウトし、ページを PDF やページ画像として書き出せます。ドキュメントの編集もできます。結果には警告の一覧が付き、たとえばドキュメントが指定したものと別のフォントをライブラリが使ったときに、それがわかります。このライブラリは C への依存がなく、マシンにほかのオフィスソフトを必要としません。
 
 このページでは、クレートを追加し、ドキュメントを開き、警告を読み、PDF を書き出す方法を示します。続いて、信頼できないユーザーからのファイルに上限を設ける方法と、同じ書体のフォントファイルが 2 つあるときにライブラリがどちらを選ぶかを説明します。
 
 ## インストール
 
 ```sh
-cargo add f-office
+cargo add bluefox
 ```
 
 ## ドキュメントを開き、警告を確認して PDF を書き出す
@@ -21,7 +21,7 @@ cargo add f-office
 ライブラリにはフォントファイルが同梱されていないため、ローカルフォントや Compatifont のフォントファイルを優先順位どおりに `FontDatabase` へ読み込んでください。
 
 ```rust
-use f_office::{Document, FontDatabase, Options, Warned};
+use bluefox::{Document, FontDatabase, Options, Warned};
 use std::error::Error;
 
 fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> {
@@ -56,7 +56,7 @@ fn render_to_pdf(docx_path: &str, pdf_path: &str) -> Result<(), Box<dyn Error>> 
 外部ユーザーからアップロードされた `.docx` を処理する際は、`Options.limits` を厳しく設定し、過大なパッケージや深くネストされた XML を明確なエラーで即座に停止させてください。
 
 ```rust
-use f_office::Options;
+use bluefox::Options;
 
 let mut options = Options::default();
 options.limits.max_total_size = 64 << 20; // 非圧縮パッケージの上限を 64 MiB に設定

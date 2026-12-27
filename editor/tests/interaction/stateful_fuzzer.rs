@@ -22,24 +22,24 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::time::Duration;
 
-use f_office_docx::Target;
-use f_office_docx::package_check::PackageCheck;
-use f_office_editor::chrome::command::Command;
-use f_office_editor::chrome::command_table::{ClearRecentFiles, OpenRecentFile, TopMenu};
-use f_office_editor::chrome::toolbar::ToolbarGroup;
-use f_office_editor::chrome::{ChromeTarget as _, EditorShell, bind_keys};
-use f_office_editor::clipboard::PasteKind;
-use f_office_editor::contract::{
+use bluefox_docx::Target;
+use bluefox_docx::package_check::PackageCheck;
+use bluefox_editor::chrome::command::Command;
+use bluefox_editor::chrome::command_table::{ClearRecentFiles, OpenRecentFile, TopMenu};
+use bluefox_editor::chrome::toolbar::ToolbarGroup;
+use bluefox_editor::chrome::{ChromeTarget as _, EditorShell, bind_keys};
+use bluefox_editor::clipboard::PasteKind;
+use bluefox_editor::contract::{
     Alignment, BorderStyle, BuiltInStyle, CellBorderSides, DashStyle, DocHost as _, EditorCommand,
     FindQuery, HighlightColor, HostAction, HostActionKind, LineSpacingPreset, LineStyle,
     MeasurementUnit, NullHost, TableEdit, ThemeMode, ZoomLevel,
 };
-use f_office_editor::doc::load_native_system_fonts;
-use f_office_editor::host::desktop::redline::COMPARE_DOCUMENTS_ITEM_ID;
-use f_office_editor::host::desktop::updater::CHECK_FOR_UPDATES_ITEM_ID;
-use f_office_editor::host::{HostedView, font_families, hosted_view, open_document};
-use f_office_editor::view::{EditorView, PageMenuItem};
-use f_office_fonts::FontDb;
+use bluefox_editor::doc::load_native_system_fonts;
+use bluefox_editor::host::desktop::redline::COMPARE_DOCUMENTS_ITEM_ID;
+use bluefox_editor::host::desktop::updater::CHECK_FOR_UPDATES_ITEM_ID;
+use bluefox_editor::host::{HostedView, font_families, hosted_view, open_document};
+use bluefox_editor::view::{EditorView, PageMenuItem};
+use bluefox_fonts::FontDb;
 use gpui::{
     ClipboardItem, Entity, Focusable as _, Modifiers, MouseButton, OperatingSystem, Pixels, Point,
     ScrollDelta, ScrollEvent, SharedString, TestAppContext, TouchPhase, VisualTestContext, point,
@@ -136,7 +136,7 @@ impl InitialDoc {
             Self::MixedFormat => {
                 let mut base = linked("Visit example site now", 6..13, "https://example.com");
                 // Add a styled heading + formatted prose paragraph in a session.
-                let mut session = f_office_editor::contract::EditorSession::from_docx_bytes(&base)
+                let mut session = bluefox_editor::contract::EditorSession::from_docx_bytes(&base)
                     .expect("open linked");
                 let _ = session.dispatch(EditorCommand::SelectAll);
                 let _ = session.dispatch(EditorCommand::ToggleBold);
@@ -319,7 +319,7 @@ fn point_for_offset(
         let p_b = v
             .doc()
             .text_place_of(v.doc().flat_offset_to_edit_position(b)?)?;
-        let range = f_office_docs::TextRange::between(p_a, p_b)?;
+        let range = bluefox_docs::TextRange::between(p_a, p_b)?;
         let rect = v.viewport().range_boxes(range).into_iter().next()?;
         let bounds = v.canvas_bounds();
         let x = bounds.origin.x + px((rect.left + rect.width / 2.0) as f32);

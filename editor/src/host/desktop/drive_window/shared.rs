@@ -24,7 +24,7 @@
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use f_office_docs_collab::CollabDoc;
+use bluefox_docs_collab::CollabDoc;
 use gpui::{App, Context, Entity};
 
 use super::{AfterSave, SaveEnd, SaveState, carry_out_save_end};
@@ -508,8 +508,8 @@ mod tests {
 
     use base64::Engine as _;
     use base64::engine::general_purpose::STANDARD;
-    use f_office_docs_collab::CollabDoc;
-    use f_office_fonts::FontDb;
+    use bluefox_docs_collab::CollabDoc;
+    use bluefox_fonts::FontDb;
     use gpui::{App, TestAppContext};
     use serde_json::{Value, json};
 
@@ -527,7 +527,7 @@ mod tests {
     use crate::host::desktop::ipc::CloudHandle;
     use crate::host::desktop::live_room::room_address;
     use crate::host::desktop::websocket::{self, Message, WebSocket};
-    use f_office_docs::editor::DocHost as _;
+    use bluefox_docs::editor::DocHost as _;
 
     /// A tab of the web app that edits the room's shared document as the site's tabs do: it
     /// asks for what its copy lacks after each hello, joins the epoch of the first answer, takes

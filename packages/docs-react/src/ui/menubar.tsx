@@ -63,7 +63,7 @@ function MenubarContent({
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
         data-slot="menubar-content"
-        data-f-office-theme={theme}
+        data-bluefox-theme={theme}
         align={align}
         sideOffset={sideOffset}
         className={cn(MENU_PANEL, className)}
@@ -154,7 +154,7 @@ function MenubarSubContent({
     <MenuPrimitive.Portal>
       <MenuPrimitive.SubContent
         data-slot="menubar-sub-content"
-        data-f-office-theme={theme}
+        data-bluefox-theme={theme}
         className={cn(MENU_PANEL, "min-w-36", className)}
         {...props}
       />

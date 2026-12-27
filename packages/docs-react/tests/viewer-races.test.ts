@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  defineFOfficeDocsElement,
-  FOfficeDocsElement,
+  defineBluefoxDocsElement,
+  BluefoxDocsElement,
   type DocsDownload,
   type DocsEvents,
   type OpenProgress,
-} from "@f-office/docs";
+} from "@bluefox/docs";
 import { leavePage } from "./page-mount.js";
 
 const RECYCLE_MEMORY_BYTES = 128 * 1024 * 1024;
 
-type WorkerLike = ReturnType<typeof FOfficeDocsElement.createWorker>;
+type WorkerLike = ReturnType<typeof BluefoxDocsElement.createWorker>;
 type ToWorker = Parameters<WorkerLike["postMessage"]>[0];
 type FromWorker = Parameters<NonNullable<WorkerLike["onmessage"]>>[0]["data"];
 type Frame = Extract<FromWorker, { kind: "frame" }>["frame"];
@@ -66,7 +66,7 @@ class MockWorker implements WorkerLike {
   }
 }
 
-function shadowControls(el: FOfficeDocsElement) {
+function shadowControls(el: BluefoxDocsElement) {
   const root = el.shadowRoot!;
   const pager = root.querySelector(".pager")!;
   return {
@@ -80,27 +80,27 @@ function shadowControls(el: FOfficeDocsElement) {
 function mountViewer(
   handler: (msg: ToWorker, worker: MockWorker, workerIndex: number) => void,
 ) {
-  defineFOfficeDocsElement();
+  defineBluefoxDocsElement();
   const workers: MockWorker[] = [];
-  FOfficeDocsElement.createWorker = () => {
+  BluefoxDocsElement.createWorker = () => {
     const worker = new MockWorker();
     const index = workers.length;
     worker.onMessageHandler = (msg, w) => handler(msg, w, index);
     workers.push(worker);
     return worker;
   };
-  const el = document.createElement("f-office-docs") as FOfficeDocsElement;
+  const el = document.createElement("bluefox-docs") as BluefoxDocsElement;
   el.fontSource = () => Promise.resolve([]);
   document.body.append(el);
   return { el, workers };
 }
 
 afterEach(() => {
-  FOfficeDocsElement.clock = undefined;
+  BluefoxDocsElement.clock = undefined;
   leavePage();
 });
 
-describe("FOfficeViewer lifecycle race regressions", () => {
+describe("BluefoxViewer lifecycle race regressions", () => {
   it("clears toolbar name, status, page count, and page input on close (including mid-download)", async () => {
     const { el } = mountViewer((msg, worker) => {
       if (msg.kind === "init") {

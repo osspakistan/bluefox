@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use f_office::transaction::{ChangeSet, Commit, Edit, EditRange, HistoryMode, SourceDocument};
-use f_office::{ArtPictures, EditableLayoutEngine, FontDatabase, IncrementalEditUpdate};
-use f_office_docs::editor::{EditRefusal, LayoutHost, SourceHost};
-use f_office_docs_collab::{CollabDoc, CollabError, CollabHost};
+use bluefox::transaction::{ChangeSet, Commit, Edit, EditRange, HistoryMode, SourceDocument};
+use bluefox::{ArtPictures, EditableLayoutEngine, FontDatabase, IncrementalEditUpdate};
+use bluefox_docs::editor::{EditRefusal, LayoutHost, SourceHost};
+use bluefox_docs_collab::{CollabDoc, CollabError, CollabHost};
 
 /// The source host of the editor's document: the layout host, alone or in a live room.
 #[derive(Debug)]

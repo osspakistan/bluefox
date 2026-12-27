@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use f_office_editor::contract::ThemeMode;
-use f_office_editor::doc::{
+use bluefox_editor::contract::ThemeMode;
+use bluefox_editor::doc::{
     BUNDLED_UI_FONT_FAMILY, DocSession, bundled_ui_font_faces, load_native_system_fonts,
 };
-use f_office_editor::theme;
-use f_office_editor::view::EditorView;
-use f_office_editor::viewport::Viewport;
-use f_office_fonts::FontDb;
+use bluefox_editor::theme;
+use bluefox_editor::view::EditorView;
+use bluefox_editor::viewport::Viewport;
+use bluefox_fonts::FontDb;
 use gpui::{
     AnyWindowHandle, AppContext as _, Focusable as _, HeadlessAppContext, Modifiers, MouseButton,
     MouseDownEvent, MouseUpEvent, Pixels, PlatformInput, Point, Render, Size, WindowAppearance,
