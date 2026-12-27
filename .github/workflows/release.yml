@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    # Binaries built here need the glibc of Ubuntu 24.04 or newer.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the app version
+        run: |
+          version=$(sed -n '/^name = "bluefox-editor"/,/^\[/ s/^version = "\(.*\)"/\1/p' editor/Cargo.toml)
+          test "v$version" = "$GITHUB_REF_NAME"
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: editor -> target
+      - name: Build
+        working-directory: editor
+        run: cargo build --release --locked --bin bluefox-reader
+      - name: Package
+        run: editor/packaging/bluefox/package-linux.sh editor/target/release/bluefox-reader dist "$VERSION"
+      - name: Release notes from the changelog
+        run: |
+          awk -v ver="$VERSION" 'index($0, "## [" ver "]") == 1 { on = 1; next } on && /^## / { exit } on' CHANGELOG.md >notes.md
+      # A draft, so the notes and files can be checked before anyone sees them.
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          body_path: notes.md
+          files: dist/*

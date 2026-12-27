@@ -19,13 +19,17 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev
+          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev poppler-utils pandoc libvulkan1 mesa-vulkan-drivers
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: editor -> target
+      - run: cargo fmt --check
+      - run: cargo fmt --all --check
+        working-directory: .
       - run: cargo build --locked --bin bluefox-reader
       - name: Stage reader and check executable
         run: |
           stage=$(mktemp -d)
           ./packaging/bluefox/stage-linux.sh target/debug/bluefox-reader "$stage"
           "$stage/usr/bin/bluefox-reader" --version
+      - run: cargo test --locked
