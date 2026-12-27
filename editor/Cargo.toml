@@ -97,6 +97,8 @@ stats_alloc = { version = "0.1.10", optional = true }
 web-time = "1.1"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+# The reader prints the warnings of the windowing and graphics libraries.
+log = "0.4"
 cosmic-text = "0.19"
 tiny-skia = "0.12"
 # Metric-compatible Compatifont open faces for the native desktop app so Windows Word documents

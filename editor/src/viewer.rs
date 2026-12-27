@@ -57,6 +57,7 @@ fn bluefox_mark(dark: bool) -> Arc<Image> {
 }
 
 pub fn run(paths: Vec<PathBuf>) {
+    log_to_stderr();
     page_look::load();
     crate::language::load();
     let (fonts, face_count) = load_native_system_fonts();
@@ -97,6 +98,31 @@ pub fn run(paths: Vec<PathBuf>) {
             })
             .detach();
         });
+}
+
+/// Prints warnings and errors, so that a start that fails says why. Set
+/// `BLUEFOX_LOG=debug` for more.
+fn log_to_stderr() {
+    struct Stderr;
+    impl log::Log for Stderr {
+        fn enabled(&self, record: &log::Metadata<'_>) -> bool {
+            record.level() <= log::max_level()
+        }
+        fn log(&self, record: &log::Record<'_>) {
+            if self.enabled(record.metadata()) {
+                eprintln!("{} {}: {}", record.level(), record.target(), record.args());
+            }
+        }
+        fn flush(&self) {}
+    }
+    static LOGGER: Stderr = Stderr;
+    if log::set_logger(&LOGGER).is_ok() {
+        let level = std::env::var("BLUEFOX_LOG")
+            .ok()
+            .and_then(|name| name.parse().ok())
+            .unwrap_or(log::LevelFilter::Warn);
+        log::set_max_level(level);
+    }
 }
 
 /// What a document tells the window.

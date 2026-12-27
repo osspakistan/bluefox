@@ -897,6 +897,7 @@ dependencies = [
  "image",
  "image-compare",
  "js-sys",
+ "log",
  "nix",
  "rfd",
  "ring",
