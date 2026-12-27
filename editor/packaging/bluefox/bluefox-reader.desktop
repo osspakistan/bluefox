@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Bluefox Reader
+Name=Bluefox
 Comment=Read Word documents, PDFs, and text files
 Exec=bluefox-reader %f
 Icon=bluefox-reader

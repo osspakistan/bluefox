@@ -1,4 +1,4 @@
-# Releasing Bluefox Reader
+# Releasing Bluefox
 
 A release is made by pushing a version tag. GitHub does the rest.
 
@@ -11,7 +11,7 @@ A release is made by pushing a version tag. GitHub does the rest.
 5. **Tag and push:**
 
    ```sh
-   git tag -a v0.1.0 -m "Bluefox Reader 0.1.0"
+   git tag -a v0.1.0 -m "Bluefox 0.1.0"
    git push origin v0.1.0
    ```
 

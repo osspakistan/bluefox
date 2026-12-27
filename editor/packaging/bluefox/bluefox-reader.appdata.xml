@@ -3,7 +3,7 @@
   <id>io.github.osspakistan.bluefox</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>Bluefox Reader</name>
+  <name>Bluefox</name>
   <summary>Read and present DOCX, PDF and text files</summary>
   <developer id="io.github.osspakistan">
     <name>OSS Pakistan</name>

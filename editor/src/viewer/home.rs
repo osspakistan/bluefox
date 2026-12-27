@@ -439,7 +439,7 @@ impl Workspace {
                                             div()
                                                 .text_xl()
                                                 .font_weight(FontWeight::SEMIBOLD)
-                                                .child("Bluefox Reader"),
+                                                .child("Bluefox"),
                                         )
                                         .child(
                                             div()

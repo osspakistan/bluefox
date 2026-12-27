@@ -68,7 +68,7 @@ done
 
 # Licences of everything shipped, and where the source of each comes from.
 {
-  echo "Programs and libraries bundled with Bluefox Reader $version, and their source."
+  echo "Programs and libraries bundled with Bluefox $version, and their source."
   echo "Pandoc $PANDOC_VERSION (GPL-2.0-or-later): https://github.com/jgm/pandoc/releases/tag/$PANDOC_VERSION"
 } >"$app/usr/share/licenses/SOURCES.txt"
 {

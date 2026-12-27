@@ -1182,8 +1182,8 @@ impl Render for Workspace {
         let palette = ChromeTheme::palette(cx);
         let active = self.active().filter(|_| !self.home);
         window.set_window_title(&active.map_or_else(
-            || "Bluefox Reader".to_owned(),
-            |doc| format!("{} · Bluefox Reader", doc.name),
+            || "Bluefox".to_owned(),
+            |doc| format!("{} · Bluefox", doc.name),
         ));
         // A presentation takes the whole window, whatever the panes.
         let presenting = active

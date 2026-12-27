@@ -71,7 +71,7 @@ pub fn run(paths: Vec<PathBuf>) {
             gpui_component::init(cx);
             let options = WindowOptions {
                 titlebar: Some(TitlebarOptions {
-                    title: Some("Bluefox Reader".into()),
+                    title: Some("Bluefox".into()),
                     ..TitleBar::title_bar_options()
                 }),
                 window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
