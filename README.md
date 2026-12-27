@@ -55,6 +55,8 @@ Need to edit? Use an office suite. It is good at that.
 2. For AppImage, open its **Properties** and allow it to **run as a program**.
 3. **Double-click** it and open your file.
 
+Using AppImage and want it in your app menu? Press **Add to app menu** on Home.
+
 | Your system | File |
 | --- | --- |
 | Any Linux, nothing to install | [AppImage](https://github.com/osspakistan/bluefox/releases/latest/download/Bluefox-Reader-x86_64.AppImage) |

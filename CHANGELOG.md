@@ -15,3 +15,4 @@ First version of Bluefox Reader, built on F-Office document engine.
 - White, Soft and Dark page colors, light and dark themes, and bars that hide while scrolling.
 - Continuous scrolling for PDF, find in documents, and `Esc` to step back.
 - 18 languages.
+- Menu entry and icons with each package, and **Add to app menu** for AppImage.
