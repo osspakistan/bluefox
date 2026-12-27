@@ -22,7 +22,7 @@ if command -v apt-get >/dev/null; then
   apt-get install -y -qq --no-install-recommends xvfb xauth imagemagick mesa-vulkan-drivers libvulkan1 \
     fontconfig fonts-dejavu-core libx11-6 libx11-xcb1 libxcb1 libwayland-client0 >/dev/null
 elif command -v dnf >/dev/null; then
-  dnf install -y -q xorg-x11-server-Xvfb ImageMagick mesa-vulkan-drivers vulkan-loader fontconfig \
+  dnf install -y -q --disablerepo='*openh264*' xorg-x11-server-Xvfb ImageMagick mesa-vulkan-drivers vulkan-loader fontconfig \
     dejavu-sans-fonts libX11 libX11-xcb libxcb libwayland-client >/dev/null
 else
   pacman -Syu --noconfirm --quiet xorg-server-xvfb imagemagick vulkan-swrast vulkan-icd-loader \
@@ -43,8 +43,8 @@ case $kind in
     case $kind in
       deb) apt-get install -y -qq --no-install-recommends /packages/bluefox-reader.deb >/dev/null ;;
       # Mirrors sometimes fail; the package's own needs are fetched again.
-      rpm) dnf install -y -q --setopt=install_weak_deps=False /packages/bluefox-reader.rpm >/dev/null ||
-        dnf install -y -q --setopt=install_weak_deps=False /packages/bluefox-reader.rpm >/dev/null ;;
+      rpm) dnf install -y -q --setopt=install_weak_deps=False --disablerepo='*openh264*' /packages/bluefox-reader.rpm >/dev/null ||
+        dnf install -y -q --setopt=install_weak_deps=False --disablerepo='*openh264*' /packages/bluefox-reader.rpm >/dev/null ;;
       arch) pacman -U --noconfirm /packages/bluefox-reader.pkg.tar.zst >/dev/null ;;
     esac
     run=bluefox-reader tools=/opt/bluefox-reader/bin ;;
