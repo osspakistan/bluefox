@@ -32,4 +32,10 @@ jobs:
           stage=$(mktemp -d)
           ./packaging/bluefox/stage-linux.sh target/debug/bluefox-reader "$stage"
           "$stage/usr/bin/bluefox-reader" --version
-      - run: cargo test --locked
+      - run: cargo test --locked --no-fail-fast
+      - name: Keep the pictures of a failed visual test
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-test-pictures
+          path: editor/target/tmp/visual
